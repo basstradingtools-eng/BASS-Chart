@@ -829,7 +829,7 @@ $("auForm").addEventListener("submit",e=>{
 /* Ikon mata: tampilkan / sembunyikan isi kolom password */
 function eyeify(el){
   if(!el||el.parentNode.classList.contains("pw"))return;
-  const w=document.createElement("div");w.className="pw";w.style.flexBasis=el.style.flexBasis||"";
+  const w=document.createElement("div");w.className="pw";w.style.flexBasis=el.style.flexBasis||"";w.style.display=el.style.display;el.style.display="";
   el.parentNode.insertBefore(w,el);w.appendChild(el);
   const b=document.createElement("button");b.type="button";b.className="pw-eye";b.tabIndex=-1;b.setAttribute("aria-label","Tampilkan password");b.title="Tampilkan password";b.innerHTML='<i class="bi bi-eye"></i>';
   b.onmousedown=e=>e.preventDefault();
