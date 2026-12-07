@@ -164,6 +164,11 @@ select{border-radius:6px 0 0 6px}
 @media(pointer:coarse){.chzm{opacity:.85;gap:6px}.chzm button{width:38px;height:38px;font-size:17px}}
 @media(max-width:560px){.chleg{font-size:11px}}
 @media(max-width:560px){#chSearch{width:96px}.btn .lbl{display:none}}
+.pw{position:relative}
+.au-card .pw input,.adm-form .pw input{padding-right:44px}
+.pw .pw-eye{position:absolute;top:0;bottom:0;right:2px;width:40px;float:none;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:8px;padding:0;color:#8d9bbd;font-size:18px;line-height:1;cursor:pointer}
+.pw .pw-eye:hover{color:#d6dcec;background:transparent}
+.au-card .pw{margin-bottom:0}
 </style></head>
 <body>
 
@@ -528,7 +533,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="";
+const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 function chFetch(t,mk,tf){
@@ -725,7 +730,8 @@ function pingNow(){
 /* Tampilan layar masuk: login | reg (daftar + email) | fg1 (lupa password: isi email) | fg2 (isi kode dari email + password baru) */
 function setView(v){
   view=v;regMode=v==="reg";
-  const fg=v==="fg1"||v==="fg2",show=(id,on)=>{$(id).style.display=on?"":"none"};
+  const fg=v==="fg1"||v==="fg2",show=(id,on)=>{const e=$(id);(e.parentNode.classList.contains("pw")?e.parentNode:e).style.display=on?"":"none"};
+  eyeReset($("auP"));eyeReset($("auP2"));
   show("auU",!fg);$("auU").required=!fg;
   show("auE",v==="reg"||fg);$("auE").required=v==="reg"||fg;$("auE").readOnly=v==="fg2";
   show("auC",v==="fg2");$("auC").required=v==="fg2";
@@ -820,6 +826,18 @@ $("auForm").addEventListener("submit",e=>{
   $("auGo").disabled=!0;$("auGo").textContent=regMode?"Mendaftar...":"Memeriksa...";er("");
   authReq(regMode?"register":"login",{u,p,e:$("auE").value.trim().toLowerCase(),dev:devId(),dn:devName()}).then(r=>{$("auP2").value="";enter(r)}).catch(err=>{er(sesMsg(err));$("auGo").disabled=!1;$("auGo").textContent=regMode?"Daftar":"Masuk";$("auP").value="";$("auP2").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
 });
+/* Ikon mata: tampilkan / sembunyikan isi kolom password */
+function eyeify(el){
+  if(!el||el.parentNode.classList.contains("pw"))return;
+  const w=document.createElement("div");w.className="pw";w.style.flexBasis=el.style.flexBasis||"";
+  el.parentNode.insertBefore(w,el);w.appendChild(el);
+  const b=document.createElement("button");b.type="button";b.className="pw-eye";b.tabIndex=-1;b.setAttribute("aria-label","Tampilkan password");b.title="Tampilkan password";b.innerHTML='<i class="bi bi-eye"></i>';
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{const s=el.type==="password";el.type=s?"text":"password";b.innerHTML='<i class="bi bi-eye'+(s?"-slash":"")+'"></i>';b.title=s?"Sembunyikan password":"Tampilkan password";b.setAttribute("aria-label",b.title)};
+  w.appendChild(b);
+}
+function eyeReset(el){if(el&&el.type==="text"){el.type="password";const b=el.parentNode.querySelector(".pw-eye");if(b){b.innerHTML='<i class="bi bi-eye"></i>';b.title="Tampilkan password";b.setAttribute("aria-label",b.title)}}}
+eyeify($("auP"));eyeify($("auP2"));
 $("auMode").onclick=()=>{setView(view==="login"?"reg":"login");$("auErr").textContent="";$("auP").value="";$("auP2").value="";$("auC").value=""};
 $("auFg").onclick=()=>{setView("fg1");$("auErr").textContent="";$("auP").value="";$("auP2").value=""};
 if(GAS)$("auSrv").style.display="none";
@@ -894,6 +912,7 @@ function accOpen(){
     '<label>Password saat ini (wajib)</label><input type="password" id="accO" maxlength="64" autocomplete="current-password" style="flex-basis:100%" required>'+
     '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div></div>';
   document.body.appendChild(ov);
+  ["accN","accN2","accO"].forEach(id=>eyeify($(id)));
   const msg=t=>{$("accMsg").textContent=t||""};
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape"&&!/INPUT/.test((e.target||{}).tagName||""))close()};
   $("accU").value=SES.u;
