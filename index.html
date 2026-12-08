@@ -360,8 +360,7 @@ function makeScalable(chart){
         const b=st.base;
         if(!st.on||!b)return r;
         const sp=b.s*st.z,c=b.c+st.o*b.s,lo=c-sp/2,hi=c+sp/2;
-        /* pengaman: bila seluruh candle yang terlihat sudah di luar rentang terkunci (setelah selesai berinteraksi), kembali ke skala otomatis agar tidak tampil kosong */
-        if(Date.now()>st.until&&st.baseFn){let d=null;try{d=st.baseFn()}catch(e){}if(d&&(d.c+d.s/2<lo||d.c-d.s/2>hi)){st.reset();return r}}
+        /* skala terkunci: tetap seperti yang diatur pengguna sampai pengguna sendiri mereset (klik 2x sumbu harga atau tombol reset). Tidak ada reset otomatis. */
         return{priceRange:{minValue:lo,maxValue:hi},margins:r&&r.margins};
       };
       const sr=f(opts);if(!st.s0)st.s0=sr;return sr;
@@ -394,7 +393,7 @@ function buildArd(d,tf){
   const W0=Math.max(100,box.clientWidth);
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
-  [chartS,chartM].forEach(c=>c.applyOptions({handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));
+  [chartS,chartM].forEach(c=>c.applyOptions({handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
   {const visIdx=()=>{let r=null;try{r=chart.timeScale().getVisibleLogicalRange()}catch(e){}return r?[Math.max(0,Math.floor(r.from)),Math.min(n-1,Math.ceil(r.to))]:[Math.max(0,n-160),n-1]};
    const rangeOf=A=>{const v=visIdx();let lo=1/0,hi=-1/0;A.forEach(a=>{for(let i=v[0];i<=v[1];i++){const x=a[i];if(ok(x)){x<lo&&(lo=x);x>hi&&(hi=x)}}});if(!(hi>=lo))return null;let sp=hi-lo;if(sp<=0)sp=Math.max(Math.abs(hi)*.02,1e-6);return{c:(hi+lo)/2,s:sp}};
@@ -466,24 +465,29 @@ function buildArd(d,tf){
   const axisScale=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st);
     let drag=null,lt=0;
+    const stop=()=>{if(!drag)return;const id=drag.id;drag=null;try{el.releasePointerCapture(id)}catch(_){}};
     el.addEventListener("pointerdown",e=>{
       if(e.button>0)return;
       const r=el.getBoundingClientRect();
       if(e.clientX-r.left<r.width-ch.priceScale("right").width()-2)return;
-      e.stopPropagation();
+      e.stopPropagation();e.preventDefault();   /* preventDefault: pustaka chart tidak ikut mengubah skala harga lewat event mouse bawaan (dulu dua sistem berebut skala) */
       const now=Date.now();
-      if(now-lt<350){lt=0;st.reset();refresh();return}
+      if(now-lt<350){lt=0;stop();st.reset();refresh();return}
       lt=now;drag={y:e.clientY,z:null,id:e.pointerId};
       try{el.setPointerCapture(e.pointerId)}catch(_){}
     },true);
     el.addEventListener("pointermove",e=>{
       if(!drag||e.pointerId!==drag.id)return;
-      if(drag.z===null){if(Math.abs(e.clientY-drag.y)<4)return;if(!capState(el,ch,st)){drag=null;return}drag.z=st.z;drag.y=e.clientY}
+      if(e.pointerType==="mouse"&&e.buttons===0){stop();return}   /* tombol sudah dilepas: jangan lanjut mengubah skala hanya karena mouse bergerak */
+      if(drag.z===null){if(Math.abs(e.clientY-drag.y)<4)return;if(!capState(el,ch,st)){stop();return}drag.z=st.z;drag.y=e.clientY}
       st.z=Math.max(.02,Math.min(30,drag.z*Math.exp((e.clientY-drag.y)/160)));
       refresh();e.preventDefault();
     });
-    const end=e=>{if(drag&&e.pointerId===drag.id)drag=null};
-    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+    const end=e=>{if(drag&&e.pointerId===drag.id)stop()};
+    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);el.addEventListener("lostpointercapture",end);
+    /* jaring pengaman: lepas tombol di mana pun (juga di luar jendela / event yang dihentikan elemen lain) selalu mengakhiri tarikan */
+    const wend=e=>{if(!el.isConnected){window.removeEventListener("pointerup",wend,!0);window.removeEventListener("pointercancel",wend,!0);window.removeEventListener("blur",stop);return}end(e)};
+    window.addEventListener("pointerup",wend,!0);window.addEventListener("pointercancel",wend,!0);window.addEventListener("blur",stop);
   };
   axisScale(pS,chartS,stS);axisScale(pM,chartM,stM);axisScale(pP,chart,stP);
   /* geser bebas (atas/bawah/diagonal) 1 jari atau mouse; cubit vertikal 2 jari = zoom skala angka; Ctrl/Shift + scroll = zoom skala; scroll/touchpad biasa = zoom waktu yang halus (mengikuti posisi kursor); tombol di tiap panel. */
