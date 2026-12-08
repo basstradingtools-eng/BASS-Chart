@@ -818,11 +818,16 @@ function buildArd(d,tf){
       const pr=probe[j](),v=pr.v[i];o.setCrosshairPosition&&o.setCrosshairPosition(ok(v)?v:0,T[i],pr.s)})}catch(e){}
     finally{xs=!1}
   };
+  /* Pemilik crosshair ditentukan oleh area yang DITEKAN / dilewati kursor, bukan oleh event chart (event dari posisi yang di-set lewat kode datang
+     terlambat dan dulu salah dianggap sentuhan di panel itu). Event dari panel yang bukan pemilik selalu diabaikan. */
+  const ownerOf=e=>{const t=e.target;for(let j=0;j<3;j++){if(xPanes[j].style.display!=="none"&&xPanes[j].contains(t))return j}return -1};
+  const claim=e=>{const j=ownerOf(e);if(j<0||j===curK)return;setOwner(j);pend={k:j,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
+  wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1)claim(e)},{capture:!0,passive:!0});
+  wrap.addEventListener("pointerdown",claim,!0);
+  wrap.addEventListener("mousemove",e=>{if(!e.buttons||e.buttons===0)claim(e)},!0);
   charts.forEach((c,k)=>c.subscribeCrosshairMove(p=>{
-    if(xs)return;
+    if(xs||k!==curK)return;
     const i=p&&p.time!==void 0?idxOf[p.time]:void 0;
-    if(i===void 0&&k!==curK)return;
-    if(i!==void 0&&k!==curK)setOwner(k);
     pend={k,i};if(!rafX)rafX=requestAnimationFrame(flushX);
   }));
 
