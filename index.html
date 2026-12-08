@@ -807,6 +807,11 @@ function buildArd(d,tf){
     const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
     ctx.save();
     try{
+        if(layer==="b"&&IC.opts.sd){ /* alas tak tembus di bawah zona S/D: garis grid & cloud tidak terlihat memotong zona */
+          const ts0=chart.timeScale();ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.fillStyle="#0b1220";
+          R.zones.forEach(z=>{const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;const xl=ts0.logicalToCoordinate(Math.max(0,Math.min(n-1,z.left))),x1=Math.max(0,xl===null?0:sn(xl)),t=sn(Math.min(y1,y2)),b=sn(Math.max(y1,y2));ctx.fillRect(x1,t,right-x1,Math.max(1/dpr,b-t))});
+          ctx.restore();
+        }
         if(layer!=="f"&&IC.opts.bb&&R.bgAlpha){
           const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();
           if(vr){
