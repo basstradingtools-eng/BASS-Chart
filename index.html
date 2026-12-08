@@ -186,6 +186,28 @@ select{border-radius:6px 0 0 6px}
 .dw-bar,.dw-bar.dw-min{bottom:auto!important;height:auto!important;height:fit-content!important;max-height:calc(100% - 78px)!important}
 /* phone/tablet: sembunyikan tombol zoom - + reset (cubit layar tetap bisa) */
 @media(pointer:coarse){.chzm{display:none!important}}
+/* HP: header 1 baris (ticker, timeframe, ikon) + tombol sembunyikan/tampilkan */
+#hdIcons{display:contents}
+#hdTg{display:none}
+@media(pointer:coarse),(max-width:700px){
+#hd{flex-wrap:nowrap;gap:4px;padding:calc(3px + env(safe-area-inset-top,0px)) calc(40px + env(safe-area-inset-right,0px)) 3px calc(6px + env(safe-area-inset-left,0px))}
+#hd .sp,#chTitle,#who{display:none!important}
+#hd .grp>*{height:28px}
+#hd .btn{height:28px;padding:0 7px;gap:4px;font-size:14px}
+#hd .btn .lbl,#chBarIc{display:none}
+#hd .btn.sq{width:28px;padding:0}
+#chSearch{width:56px;max-width:130px;padding:0 6px;font-size:14px;font-weight:600}
+#tfBtn{padding:0 6px}
+#chSug,.tfmenu{top:31px}
+#hdIcons{display:flex;flex:1 1 0;min-width:0;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#hdIcons::-webkit-scrollbar{display:none}
+#hdIcons::before{content:"";margin-left:auto}
+#hdIcons>*{flex:none}
+#hdTg{display:flex;position:fixed;top:calc(3px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));z-index:8500;width:30px;height:28px;padding:0;justify-content:center;font-size:14px}
+body.hd-off #hd,body.hd-off #chBar,body.hd-off #src,body.hd-off #demoNote{display:none!important}
+body.hd-off{padding-top:env(safe-area-inset-top,0px)}
+body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
+}
 /* safe-area for fullscreen overlays (must stay last) */
 .lim-ov,.au{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 </style></head>
@@ -204,6 +226,7 @@ select{border-radius:6px 0 0 6px}
     <div class="tfmenu" id="tfMenu" hidden></div>
   </div>
   <span class="sp"></span>
+  <div id="hdIcons">
   <span id="who" class="badge" style="display:none"></span>
   <button type="button" class="btn r" id="actBtn" style="display:none" title="Aktivitas tamu"><i class="bi bi-activity"></i><span class="lbl">Aktivitas</span></button>
   <button type="button" class="btn r" id="admBtn" style="display:none" title="Panel admin"><i class="bi bi-shield-lock"></i><span class="lbl">Admin</span></button>
@@ -212,7 +235,9 @@ select{border-radius:6px 0 0 6px}
   <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
   <button type="button" class="btn r" id="chBarToggle" title="Sembunyikan / tampilkan pilihan indikator"><i class="bi bi-sliders"></i><span class="lbl">Indikator</span><i class="bi bi-chevron-up" id="chBarIc"></i></button>
   <button type="button" class="btn r" id="srcBtn" title="Sumber data"><i class="bi bi-gear"></i><span class="lbl">Sumber data</span></button>
+  </div>
 </div>
+<button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
 <div id="src">
   <input type="text" id="srcUrl" placeholder="URL Web App Apps Script (https://script.google.com/macros/s/.../exec)" spellcheck="false">
   <input type="text" id="srcKey" placeholder="API key (opsional)" style="min-width:140px;flex:0 1 180px" spellcheck="false">
@@ -268,6 +293,12 @@ select{border-radius:6px 0 0 6px}
 (function(){"use strict";
 let MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let $=id=>document.getElementById(id);
+(function(){const tg=document.getElementById("hdTg");if(!tg)return;const ic=tg.querySelector("i");let off=false;try{off=localStorage.getItem("bt_hd_off")==="1"}catch(e){}
+const apply=()=>{document.body.classList.toggle("hd-off",off);ic.className="bi "+(off?"bi-chevron-down":"bi-chevron-up");tg.setAttribute("aria-expanded",off?"false":"true");tg.title=off?"Tampilkan toolbar atas":"Sembunyikan toolbar atas"};
+apply();tg.addEventListener("click",()=>{off=!off;try{localStorage.setItem("bt_hd_off",off?"1":"0")}catch(e){}apply()})})();
+(function(){const el=document.getElementById("chSearch");if(!el)return;const mq=window.matchMedia("(pointer:coarse),(max-width:700px)"),ph=el.placeholder;let last=-1;
+function fit(){if(!mq.matches){el.style.width="";el.placeholder=ph;last=-1;return}el.placeholder="Ticker";const n=Math.max(4,el.value.length);if(n===last)return;last=n;el.style.width=Math.min(n*10+16,130)+"px"}
+el.addEventListener("input",fit);setInterval(fit,400);fit()})();
 (function(){function fit(){try{const b=document.body;if(window.navigator.standalone!==true){b.style.height="";return}const por=innerHeight>=innerWidth,sh=por?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),ih=innerHeight;b.style.height=((sh>ih&&sh-ih<=120)?sh:ih)+"px"}catch(e){}}fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300))})();
 let USER=null;
 let isNum=v=>typeof v=="number"&&isFinite(v);
@@ -304,7 +335,7 @@ function buildArd(d,tf){
   const W0=Math.max(100,box.clientWidth);
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
-  [chartS,chartM].forEach(c=>c.applyOptions({handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1}}}));
+  [chartS,chartM].forEach(c=>c.applyOptions({handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0}}));
   IC.chart=chart;IC.charts=charts;
   const line=(c,color,extra)=>c.addLineSeries(Object.assign({color,lineWidth:1,priceLineVisible:!1,lastValueVisible:!1,crosshairMarkerVisible:!1},extra||{}));
   const ser=(arr,mapv)=>T.map((t,i)=>ok(arr[i])?{time:t,value:arr[i]}:{time:t});
