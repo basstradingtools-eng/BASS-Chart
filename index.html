@@ -208,6 +208,9 @@ body.hd-off #hd,body.hd-off #chBar,body.hd-off #src,body.hd-off #demoNote{displa
 body.hd-off{padding-top:env(safe-area-inset-top,0px)}
 body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 }
+/* pemberitahuan versi baru */
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8600;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;background:#131a2b;border:1px solid #2a3a63;border-radius:12px;box-shadow:0 8px 28px #000b;color:var(--tx);font-size:13px;white-space:nowrap}
+#updBar[hidden]{display:none}
 /* safe-area for fullscreen overlays (must stay last) */
 .lim-ov,.au{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 </style></head>
@@ -238,6 +241,11 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
+<div id="updBar" role="status" hidden>
+  <span>Versi baru tersedia</span>
+  <button type="button" class="btn r on" id="updGo">Perbarui</button>
+  <button type="button" class="btn r" id="updNo">Nanti</button>
+</div>
 <div id="src">
   <input type="text" id="srcUrl" placeholder="URL Web App Apps Script (https://script.google.com/macros/s/.../exec)" spellcheck="false">
   <input type="text" id="srcKey" placeholder="API key (opsional)" style="min-width:140px;flex:0 1 180px" spellcheck="false">
@@ -299,6 +307,16 @@ apply();tg.addEventListener("click",()=>{off=!off;try{localStorage.setItem("bt_h
 (function(){const el=document.getElementById("chSearch");if(!el)return;const mq=window.matchMedia("(pointer:coarse),(max-width:700px)"),ph=el.placeholder;let last=-1;
 function fit(){if(!mq.matches){el.style.width="";el.placeholder=ph;last=-1;return}el.placeholder="Ticker";const n=Math.max(4,el.value.length);if(n===last)return;last=n;el.style.width=Math.min(n*10+16,130)+"px"}
 el.addEventListener("input",fit);setInterval(fit,400);fit()})();
+(function(){const bar=document.getElementById("updBar");if(!bar||!window.fetch)return;
+const url=location.href.split("#")[0];
+const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+":"+(h>>>0)};
+const get=mode=>fetch(url,{cache:mode}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(hash);
+let base=null,shown=null,busy=false;
+async function check(){if(busy)return;busy=true;try{if(base===null)base=await get("force-cache");const now=await get("reload");if(now!==base&&now!==shown){shown=now;bar.hidden=false}}catch(e){}busy=false}
+document.getElementById("updGo").addEventListener("click",()=>location.reload());
+document.getElementById("updNo").addEventListener("click",()=>{bar.hidden=true});
+setTimeout(check,4000);setInterval(check,300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();
 (function(){function fit(){try{const b=document.body;if(window.navigator.standalone!==true){b.style.height="";return}const por=innerHeight>=innerWidth,sh=por?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),ih=innerHeight;b.style.height=((sh>ih&&sh-ih<=120)?sh:ih)+"px"}catch(e){}}fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300))})();
 let USER=null;
 let isNum=v=>typeof v=="number"&&isFinite(v);
