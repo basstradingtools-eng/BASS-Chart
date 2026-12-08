@@ -653,11 +653,22 @@ function buildArd(d,tf){
       if(dy>=4&&(dy>=dx*.12||dy>=12)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
       if(Math.hypot(dx,dy)>=7)g.mode="h";
     };
+    /* Geser sentuh yang DIMULAI vertikal: pustaka chart menganggapnya gulir halaman (vertTouchDrag mati) dan berhenti menggeser waktu untuk sisa sentuhan itu,
+       sehingga chart hanya bisa naik-turun. Keputusan pustaka diniru di sini (sentuhan pertama dengan |dx|+|dy| >= 5: |dy| > |dx| = dibuang). Bila dibuang,
+       sumbu waktu digeser oleh kode ini (posisi mutlak dari awal sentuhan, sama seperti pustaka), jadi gerak bebas ke segala arah. Geser yang dimulai horizontal tetap ditangani pustaka. */
+    const tpanInit=g=>{try{const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),W=ts.width();if(vr&&W>40){g.vr0=vr;g.k=(vr.to-vr.from+1)/W}}catch(_){}return g};
+    const tpan=(g,x,y)=>{
+      if(!g.t||!g.vr0)return;
+      const dx=x-g.x,dy=y-g.y;
+      if(g.drop===undefined){if(Math.abs(dx)+Math.abs(dy)<5)return;g.drop=Math.abs(dy)>Math.abs(dx)}
+      if(!g.drop)return;
+      const sh=-dx*g.k;setRng({from:g.vr0.from+sh,to:g.vr0.to+sh});
+    };
     el.addEventListener("touchstart",e=>{
       const t=own(e.touches);
       if(t.length===1){lock=false;pz=null;clearTimeout(lpT);down=null;
         const inP=!(inAxis(t[0])||dwBusy());
-        pan=(inP&&!CRX.on)?{x:t[0].clientX,y:t[0].clientY,mode:null}:null;
+        pan=(inP&&!CRX.on)?tpanInit({x:t[0].clientX,y:t[0].clientY,mode:null,t:1}):null;
         if(inP){const d0=down={t:Date.now(),x:t[0].clientX,y:t[0].clientY,mv:false};lpT=setTimeout(()=>{if(down===d0&&!d0.mv&&!lock&&nT===1){pan=null;CRX.set(true)}},500)}return}
       if(t.length>=2){
         pan=null;clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1);else CRX.clr();
@@ -686,7 +697,7 @@ function buildArd(d,tf){
       }
       if(lock){e.stopPropagation();return}
       if(down&&t.length===1&&!down.mv&&Math.hypot(t[0].clientX-down.x,t[0].clientY-down.y)>6){down.mv=true;clearTimeout(lpT)}
-      if(pan&&t.length===1){if(dwBusy()){pan=null;return}dec(pan,t[0].clientX,t[0].clientY)}
+      if(pan&&t.length===1){if(dwBusy()){pan=null;return}dec(pan,t[0].clientX,t[0].clientY);if(pan)tpan(pan,t[0].clientX,t[0].clientY)}
     },{capture:!0,passive:!1});
     const end=e=>{if(own(e.touches).length===0){clearTimeout(lpT);if(down&&!down.mv&&CRX.on&&e.type==="touchend"&&Date.now()-down.t<250)CRX.set(!1);down=null;pan=null;pz=null;lock=false}else if(lock){pan=null}};
     el.addEventListener("touchend",end,!0);el.addEventListener("touchcancel",end,!0);
