@@ -800,7 +800,7 @@ function buildArd(d,tf){
   charts.forEach((c,k)=>c.subscribeCrosshairMove(p=>{
     const i=p&&p.time!==void 0?idxOf[p.time]:void 0;
     if(xs)return;
-    if(k!==curK){curK=k;try{chart.applyOptions({crosshair:{horzLine:{visible:k===0,labelVisible:k===0}}})}catch(e){}}
+    if(k!==curK){curK=k;charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:j===k,labelVisible:j===k}}})}catch(e){}})}
     showLeg(i===void 0?n-1:i);
     xs=!0;
     try{charts.forEach((o,j)=>{if(j===k||!o.setCrosshairPosition)return;
