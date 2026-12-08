@@ -4,6 +4,10 @@
 <title>BASS Chart</title>
 <meta name="theme-color" content="#061126">
 <link rel="manifest" href="manifest.json?v=3">
+<link rel="preconnect" href="https://financialmodelingprep.com" crossorigin>
+<link rel="dns-prefetch" href="https://financialmodelingprep.com">
+<link rel="preconnect" href="https://flagcdn.com" crossorigin>
+<link rel="dns-prefetch" href="https://assets.coincap.io">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BASS Chart">
@@ -1049,7 +1053,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 function chFetch(t,mk,tf){
@@ -1162,13 +1166,23 @@ const sgLogo=x=>x.m==="GL"?"":"https://financialmodelingprep.com/image-stock/"+e
 const lgFill=(lg,u)=>{if(!lg||lg.querySelector("img"))return;const im=document.createElement("img");im.alt="";im.referrerPolicy="no-referrer";im.decoding="async";im.src=u;lg.textContent="";lg.style.background="#fff";lg.appendChild(im)};
 const sgLogoApply=u=>{document.querySelectorAll('.lg[data-u="'+u+'"]').forEach(lg=>lgFill(lg,u))};
 /* Muat logo di latar belakang begitu ticker dikenal (tanpa menunggu baris digambar); gambar ditahan di memori agar tidak dimuat ulang. */
-const sgLogoLoad=u=>{
-  if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u])return;
-  const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";sgImgHold[u]=im;
-  im.onload=()=>{if(im.naturalWidth>8){sgImgOk[u]=1;sgLogoApply(u)}else sgImgBad[u]=Date.now();lgPersist()};
-  im.onerror=()=>{sgImgBad[u]=Date.now();delete sgImgHold[u];lgPersist()};
+const sgLogoLoad=(u,lo,done)=>{
+  if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u]){done&&done();return}
+  const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";try{im.fetchPriority=lo?"low":"high"}catch(e){}sgImgHold[u]=im;
+  im.onload=()=>{if(im.naturalWidth>8){sgImgOk[u]=1;sgLogoApply(u)}else sgImgBad[u]=Date.now();lgPersist();done&&done()};
+  im.onerror=()=>{sgImgBad[u]=Date.now();delete sgImgHold[u];lgPersist();done&&done()};
   im.src=u;
 };
+/* Antrean pemanasan (prioritas rendah, 4 paralel) supaya tidak menghalangi logo yang sedang dibutuhkan. */
+const lgQ=[];let lgRun=0;
+function lgPump(){while(lgRun<4&&lgQ.length){const u=lgQ.shift();if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u])continue;lgRun++;sgLogoLoad(u,1,()=>{lgRun--;lgPump()})}}
+const sgLogoWarm=u=>{if(u&&!sgImgOk[u]&&!sgImgBad[u]&&!sgImgHold[u]&&lgQ.indexOf(u)<0){lgQ.push(u);lgPump()}};
+/* Saat mengetik: langsung muat logo kode IDX yang cocok dari daftar lokal, tanpa menunggu server / kolam saran. */
+function sgPrefetchLocal(q){
+  const Q=String(q).toUpperCase();if(!/^[A-Z0-9]{1,6}$/.test(Q))return;
+  if(MCS[Q])sgLogoLoad(sgLogo({s:Q,m:"IDX"}));
+  let n=0;for(const k in MCS){if(k!==Q&&k.indexOf(Q)===0){sgLogoLoad(sgLogo({s:k,m:"IDX"}));if(++n>=7)break}}
+}
 /* Daftar saham High Shareholding Concentration (HSC) - Pengumuman BEI/KSEI Peng-HSC-00089/BEI.WAS/12-2026, 3 Des 2026 (data per 30 Nov 2026), 386 kode. */
 const HSC=new Set("ABDA,ACST,ADCP,ADES,ADMF,ADMG,AGAR,AGII,AGRS,AKPI,AKSI,ALII,ALKA,ALMI,AMAG,AMAN,AMAR,AMFG,AMOR,ANJT,APII,APLI,AREA,ARGO,ARTA,ASBI,ASDM,ASRM,AUTO,AWAN,AXIO,BABY,BAJA,BALI,BATA,BATR,BBHI,BBLD,BBMD,BBRM,BBSI,BBSS,BCIC,BDKR,BDMN,BELI,BESS,BIKA,BIKE,BIMA,BINA,BINO,BKDP,BKSW,BLES,BLOG,BLTZ,BLUE,BMAS,BNBA,BNGA,BNII,BNLI,BOAT,BOBA,BOLT,BPFI,BPII,BPTR,BRAM,BREN,BRIS,BRNA,BSSR,BSWD,BTON,BTPN,BUAH,BUDI,BUKK,BYAN,CAKK,CAMP,CANI,CASH,CASS,CBPE,CBUT,CCSI,CDIA,CEKA,CENT,CITA,CITY,CLAY,CLEO,CMNP,CMNT,CMPP,CNMA,CRAB,CRSN,CSAP,CSRA,CTBN,DAAZ,DART,DAYA,DCII,DEPO,DGIK,DGWG,DLTA,DMND,DNAR,DNET,DSSA,DUTI,DVLA,DWGL,ECII,EDGE,EKAD,ELPI,EMDE,ENAK,EPMT,ERTX,ESTA,ESTI,ETWA,FAPA,FAST,FASW,FILM,FISH,FITT,FMII,FOOD,FORE,FORU,FPNI,GDST,GDYR,GEMS,GGRP,GHON,GIAA,GLOB,GMFI,GMTD,GOLD,GOLF,GRIA,GSMF,GTBO,GTRA,GUNA,GWSA,HALO,HATM,HDFA,HERO,HITS,HMSP,HOMI,HOTL,HYGN,IBST,IDPR,IFII,IFSH,IGAR,IKBI,IKPM,IMAS,IMJS,INAF,INDO,INDR,INDS,INPP,INRU,INTD,IPAC,IPCM,IPOL,JARR,JAWA,JECC,JRPT,JSPT,KAEF,KBLM,KDSI,KEJU,KIAS,KING,KINO,KLIN,KMTR,KOBX,KOIN,KONI,KOPI,KSIX,LFLO,LIFE,LINK,LION,LMPI,LPCK,LPGI,LRNA,MAPB,MAPI,MASB,MAYA,MBAP,MBSS,MCOL,MCOR,MDIA,MDKI,MDLA,MEGA,MERK,META,MFMI,MGNA,MGRO,MINE,MKAP,MKNT,MKPI,MKTR,MLBI,MLIA,MLPT,MMLP,MOLI,MORA,MPRO,MPXL,MSJA,MSTI,MTEL,MTMH,MTSM,MTWI,MYOH,MYTX,NCKL,NELY,NEST,NETV,NICE,NICK,NISP,NOBU,NSSS,NZIA,OCAP,OMED,OMRE,PALM,PANI,PANR,PBID,PBSA,PDES,PDPP,PEVE,PGEO,PGUN,PJAA,PLIN,PMJS,PMUI,PNBS,PNGO,PNSE,POLI,POLL,POLU,PORT,PRAY,PSAB,PSAT,PSDN,PSGO,PSSI,PTIS,PTMR,PTPW,PTSN,RAAM,RANC,RDTX,RELI,RISE,RLCO,ROCK,RODA,RONY,ROTI,RSCH,RSGK,SAFE,SAME,SAMF,SAPX,SATU,SCCO,SCNP,SCPI,SDPC,SDRA,SGRO,SHID,SHIP,SILO,SIPD,SKBM,SKLT,SKRN,SMAR,SMCB,SMDM,SMIL,SMKL,SMMT,SOHO,SONA,SOSS,SOTS,SRAJ,SRTG,SSMS,SSTM,STAA,STTP,SUNI,SUPA,SUPR,SURE,SWID,TALF,TAMU,TBIG,TBMS,TCID,TCPI,TFCO,TGKA,TIFA,TIRA,TKIM,TLDN,TMAS,TOTO,TRGU,TRIO,TRIS,TRJA,TRUS,TSPC,TYRE,UANG,UFOE,URBN,VAST,VERN,VICI,VINS,VOKS,VRNA,WBSA,WICO,WIKA,WOMF,YPAS,YUPI,ZBRA,ZONE,ZYRX".split(","));
 const sgHsc=x=>x.m==="IDX"&&HSC.has(String(x.s).toUpperCase().replace(/\.JK$/,""))?'<span class="hsc" title="High Shareholding Concentration (BEI/KSEI, 30 Nov 2026)">HSC</span>':"";
@@ -1191,11 +1205,11 @@ function sgRow(x){
 }
 function sgRender(){
   if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
+  sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
   const rows=sgItems.map((x,i)=>{const r=sgRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r});
   const same=rows.length===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
   if(!same)sgBox.replaceChildren(...rows);
   sgBox.classList.add("show");
-  sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
 }
 function sgMerge(q){
   /* Peringkat: 0 kode persis, 1 kode diawali ketikan, 2 kode memuat ketikan, 3 kata nama diawali ketikan, 4 nama memuat ketikan.
@@ -1212,6 +1226,7 @@ function sgInput(){
   clearTimeout(sgTimer);sgPend=!1;
   if(!q||!/^[A-Za-z0-9.\-\/^= &]{1,20}$/.test(q)){sgItems=[];sgRender();return}
   const K=q.toUpperCase(),my=++sgSeq;
+  sgPrefetchLocal(q);
   if(isDemo()||!SES||sgDone[K]||!/^[A-Za-z0-9.\- ]{1,20}$/.test(q)){sgMerge(q);return}
   sgPend=!0;sgMerge(q);
   sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgMerge(q)})},70);
@@ -1219,7 +1234,10 @@ function sgInput(){
 function sgPick(x){sgBox.classList.remove("show");sgItems=[];$("chSearch").value=x.s;chSetTicker(x.s,x.m,!1);chRemember(x.s,x.m);renderArd()}
 $("chSearch").addEventListener("input",sgInput);
 let sgWarm=0;
-$("chSearch").addEventListener("focus",()=>{if(sgWarm)return;sgWarm=1;SG_LOCAL.concat(Object.keys(sgPool).slice(-40).map(k=>sgPool[k])).forEach((x,i)=>setTimeout(()=>sgLogoLoad(sgLogo(x)),i*35))});
+const sgWarmAll=()=>{if(sgWarm)return;sgWarm=1;Object.keys(sgPool).slice(-40).map(k=>sgPool[k]).concat(SG_LOCAL.map(a=>({s:a[0],m:a[2]||"IDX"}))).forEach(x=>sgLogoWarm(sgLogo(x)))};
+$("chSearch").addEventListener("focus",sgWarmAll);
+$("chSearch").addEventListener("pointerdown",sgWarmAll,{passive:true});
+(window.requestIdleCallback||function(f){setTimeout(f,1200)})(sgWarmAll,{timeout:3000});
 $("chSearch").addEventListener("focus",()=>{if($("chSearch").value.trim()&&sgItems.length)sgBox.classList.add("show")});
 $("chSearch").addEventListener("keydown",e=>{
   const open=sgBox.classList.contains("show")&&sgItems.length;
