@@ -651,7 +651,7 @@ function buildArd(d,tf){
       if(t.length===1){lock=false;pz=null;clearTimeout(lpT);down=null;
         const inP=!(inAxis(t[0])||dwBusy());
         pan=(inP&&!CRX.on)?{x:t[0].clientX,y:t[0].clientY,mode:null}:null;
-        if(inP){const d0=down={t:Date.now(),x:t[0].clientX,y:t[0].clientY,mv:false};lpT=setTimeout(()=>{if(down===d0&&!d0.mv&&!lock){pan=null;CRX.set(true)}},250)}return}
+        if(inP){const d0=down={t:Date.now(),x:t[0].clientX,y:t[0].clientY,mv:false};lpT=setTimeout(()=>{if(down===d0&&!d0.mv&&!lock&&nT===1){pan=null;CRX.set(true)}},500)}return}
       if(t.length===2){
         pan=null;clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1);else CRX.clr();
         const dx=Math.abs(t[0].clientX-t[1].clientX),dy=Math.abs(t[0].clientY-t[1].clientY);
@@ -683,6 +683,9 @@ function buildArd(d,tf){
     },{capture:!0,passive:!1});
     const end=e=>{if(!e.touches||e.touches.length===0){clearTimeout(lpT);if(down&&!down.mv&&CRX.on&&e.type==="touchend"&&Date.now()-down.t<250)CRX.set(!1);down=null;pan=null;pz=null;lock=false}else if(lock){pan=null}};
     el.addEventListener("touchend",end,!0);el.addEventListener("touchcancel",end,!0);
+    /* Hitung jari yang menyentuh layar (dari seluruh dokumen): crosshair hanya boleh muncul bila TEPAT 1 jari; 2 jari atau lebih = batal/tutup. */
+    let nT=0;const tcN=e=>{if(!document.body.contains(el)){["touchstart","touchend","touchcancel"].forEach(n=>document.removeEventListener(n,tcN,!0));return}nT=e.touches?e.touches.length:0;if(nT>=2){clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1)}};
+    ["touchstart","touchend","touchcancel"].forEach(n=>document.addEventListener(n,tcN,{capture:!0,passive:!0}));
     el.addEventListener("mousedown",e=>{
       mp=null;
       if(e.button!==0||inAxis(e)||dwBusy()||(e.target.closest&&e.target.closest(".chzm,.dw-bar,.dw-fly,button")))return;
