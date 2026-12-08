@@ -598,6 +598,8 @@ function buildArd(d,tf){
     vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});
   };
   IC.layout=layout;
+  /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
+  const CRX={on:!1,set(on){this.on=on;charts.forEach(c=>{try{c.applyOptions({handleScroll:on?{pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}:{pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!1}})}catch(e){}});[pP,pS,pM].forEach(e=>e.style.touchAction=on?"none":"");if(!on)this.clr()},clr(){charts.forEach(c=>{try{c.clearCrosshairPosition&&c.clearCrosshairPosition()}catch(e){}})}};
   const axisScale=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st);
     let drag=null,lt=0;
@@ -634,7 +636,7 @@ function buildArd(d,tf){
     const clampZ=z=>Math.max(.02,Math.min(30,z));
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
     const doPan=(o0,dy,DZ)=>{const eff=dy-Math.sign(dy)*DZ;st.o=Math.max(-10,Math.min(10,o0+eff/hpx()*st.z));refresh()};
-    let pan=null,pz=null,lock=false,mp=null,lpT=0;
+    let pan=null,pz=null,lock=false,mp=null,lpT=0,down=null;
     /* Geser bebas ke segala arah (diagonal juga): waktu digeser oleh pustaka chart, harga oleh kode ini. Skala harga baru "dilepas dari auto" bila ada gerak
        vertikal berarti (>=10 px dan bukan sekadar goyangan saat menggeser horizontal); sesudah aktif, gerakan ke arah mana pun diikuti terus. */
     const dec=(g,x,y)=>{
@@ -646,10 +648,12 @@ function buildArd(d,tf){
     };
     el.addEventListener("touchstart",e=>{
       const t=e.touches;
-      if(t.length===1){lock=false;pz=null;clearTimeout(lpT);pan=(inAxis(t[0])||dwBusy())?null:{x:t[0].clientX,y:t[0].clientY,mode:null};
-        if(pan){const pn=pan;lpT=setTimeout(()=>{if(pan===pn&&pn.mode===null)pan=null},250)}return}
+      if(t.length===1){lock=false;pz=null;clearTimeout(lpT);down=null;
+        const inP=!(inAxis(t[0])||dwBusy());
+        pan=(inP&&!CRX.on)?{x:t[0].clientX,y:t[0].clientY,mode:null}:null;
+        if(inP){const d0=down={t:Date.now(),x:t[0].clientX,y:t[0].clientY,mv:false};lpT=setTimeout(()=>{if(down===d0&&!d0.mv&&!lock){pan=null;CRX.set(true)}},250)}return}
       if(t.length===2){
-        pan=null;
+        pan=null;clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1);else CRX.clr();
         const dx=Math.abs(t[0].clientX-t[1].clientX),dy=Math.abs(t[0].clientY-t[1].clientY);
         if(!inAxis(t[0])&&!dwBusy()){
           const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),r=el.getBoundingClientRect(),mx=(t[0].clientX+t[1].clientX)/2-r.left;
@@ -674,9 +678,10 @@ function buildArd(d,tf){
         e.stopPropagation();e.cancelable&&e.preventDefault();return;
       }
       if(lock){e.stopPropagation();return}
+      if(down&&t.length===1&&!down.mv&&Math.hypot(t[0].clientX-down.x,t[0].clientY-down.y)>6){down.mv=true;clearTimeout(lpT)}
       if(pan&&t.length===1){if(dwBusy()){pan=null;return}dec(pan,t[0].clientX,t[0].clientY)}
     },{capture:!0,passive:!1});
-    const end=e=>{if(!e.touches||e.touches.length===0){pan=null;pz=null;lock=false}else if(lock){pan=null}};
+    const end=e=>{if(!e.touches||e.touches.length===0){clearTimeout(lpT);if(down&&!down.mv&&CRX.on&&e.type==="touchend"&&Date.now()-down.t<250)CRX.set(!1);down=null;pan=null;pz=null;lock=false}else if(lock){pan=null}};
     el.addEventListener("touchend",end,!0);el.addEventListener("touchcancel",end,!0);
     el.addEventListener("mousedown",e=>{
       mp=null;
