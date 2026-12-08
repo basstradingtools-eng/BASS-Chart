@@ -526,7 +526,7 @@ function buildArd(d,tf){
   const wrap=mkDiv("chp"),pP=mkDiv("chpane"),sp1=mkDiv("chsp"),pS=mkDiv("chpane"),sp2=mkDiv("chsp"),pM=mkDiv("chpane");
   wrap.append(pP,sp1,pS,sp2,pM);box.appendChild(wrap);
   const W0=Math.max(100,box.clientWidth);
-  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:1},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
+  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
@@ -581,9 +581,10 @@ function buildArd(d,tf){
 
   /* ---------- tata letak: tinggi tiap panel + pemisah yang bisa diseret ---------- */
   const SP=5,FR=IC.FR=IC.FR||{s:.22,m:.22};
-  let curH={p:0,s:0,m:0},curAvail=0;
+  let curH={p:0,s:0,m:0},curAvail=0,lastLK="";
   const layout=()=>{
     const o=IC.opts,H=Math.max(220,box.clientHeight),Wd=Math.max(100,box.clientWidth);
+    {const lk=H+"|"+Wd+"|"+(o.srsi&&!IC.full)+"|"+(o.macd&&!IC.full)+"|"+FR.s+"|"+FR.m;if(lk===lastLK)return;lastLK=lk}
     const vis=[{k:"p",el:pP,c:chart}];
     if(o.srsi&&!IC.full)vis.push({k:"s",el:pS,c:chartS});
     if(o.macd&&!IC.full)vis.push({k:"m",el:pM,c:chartM});
@@ -599,7 +600,7 @@ function buildArd(d,tf){
   };
   IC.layout=layout;
   /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
-  const CRX={on:!1,set(on){this.on=on;charts.forEach(c=>{try{c.applyOptions({handleScroll:on?{pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}:{pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!1}})}catch(e){}});[pP,pS,pM].forEach(e=>e.style.touchAction=on?"none":"");if(!on)this.clr();this.vis&&this.vis()},vis:null,clr(){charts.forEach(c=>{try{c.clearCrosshairPosition&&c.clearCrosshairPosition()}catch(e){}})}};
+  const CRX={on:!1,set(on){this.on=on;charts.forEach(c=>{try{c.applyOptions({handleScroll:on?{pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}:{pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!1},trackingMode:{exitMode:on?1:0}})}catch(e){}});[pP,pS,pM].forEach(e=>e.style.touchAction=on?"none":"");if(!on)this.clr();this.vis&&this.vis()},vis:null,clr(){charts.forEach(c=>{try{c.clearCrosshairPosition&&c.clearCrosshairPosition()}catch(e){}})}};
   const axisScale=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st);
     let drag=null,lt=0;
@@ -637,23 +638,24 @@ function buildArd(d,tf){
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
     const doPan=(o0,dy,DZ)=>{const eff=dy-Math.sign(dy)*DZ;st.o=Math.max(-10,Math.min(10,o0+eff/hpx()*st.z));refresh()};
     let pan=null,pz=null,lock=false,mp=null,lpT=0,down=null;
+    const own=l=>{const a=[];if(l)for(let i=0;i<l.length;i++){if(el.contains(l[i].target))a.push(l[i])}return a};
     /* Geser bebas ke segala arah (diagonal juga): waktu digeser oleh pustaka chart, harga oleh kode ini. Skala harga baru "dilepas dari auto" bila ada gerak
        vertikal berarti (>=10 px dan bukan sekadar goyangan saat menggeser horizontal); sesudah aktif, gerakan ke arah mana pun diikuti terus. */
     const dec=(g,x,y)=>{
       if(g.mode==="v"){doPan(g.o0,y-g.y0,0);return}
       const dx=Math.abs(x-g.x),dy=Math.abs(y-g.y);
-      if(Math.hypot(dx,dy)<3)return;
-      if(g.mode==="h"){if(dy>=14&&dy>=dx*.3&&ensure()){g.mode="v";g.y0=y;g.o0=st.o}return}
-      if(dy>=5&&(dy>=dx*.15||dy>=20)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
-      g.mode="h";
+      if(Math.hypot(dx,dy)<4)return;
+      if(g.mode==="h"){if(dy>=8&&dy>=dx*.2&&ensure()){g.mode="v";g.y0=y;g.o0=st.o}return}
+      if(dy>=4&&(dy>=dx*.12||dy>=12)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
+      if(Math.hypot(dx,dy)>=7)g.mode="h";
     };
     el.addEventListener("touchstart",e=>{
-      const t=e.touches;
+      const t=own(e.touches);
       if(t.length===1){lock=false;pz=null;clearTimeout(lpT);down=null;
         const inP=!(inAxis(t[0])||dwBusy());
         pan=(inP&&!CRX.on)?{x:t[0].clientX,y:t[0].clientY,mode:null}:null;
         if(inP){const d0=down={t:Date.now(),x:t[0].clientX,y:t[0].clientY,mv:false};lpT=setTimeout(()=>{if(down===d0&&!d0.mv&&!lock&&nT===1){pan=null;CRX.set(true)}},500)}return}
-      if(t.length===2){
+      if(t.length>=2){
         pan=null;clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1);else CRX.clr();
         const dx=Math.abs(t[0].clientX-t[1].clientX),dy=Math.abs(t[0].clientY-t[1].clientY);
         if(!inAxis(t[0])&&!dwBusy()){
@@ -665,8 +667,8 @@ function buildArd(d,tf){
       }
     },{capture:!0,passive:!1});
     el.addEventListener("touchmove",e=>{
-      const t=e.touches;
-      if(lock&&pz&&t.length===2){
+      const t=own(e.touches);
+      if(lock&&pz&&t.length>=2){
         const dx=Math.max(24,Math.abs(t[0].clientX-t[1].clientX)),dy=Math.max(24,Math.abs(t[0].clientY-t[1].clientY));
         if(pz.pOn){
           if(!pz.eng&&Math.abs(dy-pz.dy0)>=8&&ensure()){pz.eng=true;pz.z0=st.z;pz.dy0=dy}
@@ -682,10 +684,10 @@ function buildArd(d,tf){
       if(down&&t.length===1&&!down.mv&&Math.hypot(t[0].clientX-down.x,t[0].clientY-down.y)>6){down.mv=true;clearTimeout(lpT)}
       if(pan&&t.length===1){if(dwBusy()){pan=null;return}dec(pan,t[0].clientX,t[0].clientY)}
     },{capture:!0,passive:!1});
-    const end=e=>{if(!e.touches||e.touches.length===0){clearTimeout(lpT);if(down&&!down.mv&&CRX.on&&e.type==="touchend"&&Date.now()-down.t<250)CRX.set(!1);down=null;pan=null;pz=null;lock=false}else if(lock){pan=null}};
+    const end=e=>{if(own(e.touches).length===0){clearTimeout(lpT);if(down&&!down.mv&&CRX.on&&e.type==="touchend"&&Date.now()-down.t<250)CRX.set(!1);down=null;pan=null;pz=null;lock=false}else if(lock){pan=null}};
     el.addEventListener("touchend",end,!0);el.addEventListener("touchcancel",end,!0);
     /* Hitung jari yang menyentuh layar (dari seluruh dokumen): crosshair hanya boleh muncul bila TEPAT 1 jari; 2 jari atau lebih = batal/tutup. */
-    let nT=0;const tcN=e=>{if(!document.body.contains(el)){["touchstart","touchend","touchcancel"].forEach(n=>document.removeEventListener(n,tcN,!0));return}nT=e.touches?e.touches.length:0;if(nT>=2){clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1)}};
+    let nT=0;const tcN=e=>{if(!document.body.contains(el)){["touchstart","touchend","touchcancel"].forEach(n=>document.removeEventListener(n,tcN,!0));return}nT=e.touches?own(e.touches).length:0;if(nT>=2){clearTimeout(lpT);down=null;if(CRX.on)CRX.set(!1)}};
     ["touchstart","touchend","touchcancel"].forEach(n=>document.addEventListener(n,tcN,{capture:!0,passive:!0}));
     el.addEventListener("mousedown",e=>{
       mp=null;
@@ -797,7 +799,9 @@ function buildArd(d,tf){
 
   /* ---------- legenda tiap panel ---------- */
   const mkLeg=el=>{const l=mkDiv("chleg");el.appendChild(l);return l},legP=mkLeg(pP);
+  let lastLegI=-2;
   const showLeg=i=>{
+    if(i===lastLegI)return;lastLegI=i;
     legP.textContent=chFmtT(T[i])+"  O "+fmtNum(R.O[i])+"  H "+fmtNum(R.H[i])+"  L "+fmtNum(R.L[i])+"  C "+fmtNum(R.C[i])+"  Vol "+Math.round(R.V[i]).toLocaleString("en-US")+(ok(R.volMA[i])&&R.volMA[i]>0?"  ("+(R.V[i]/R.volMA[i]).toFixed(1)+"x MA20)":"");
   };
   showLeg(n-1);
@@ -834,11 +838,13 @@ function buildArd(d,tf){
   const claim=e=>{if(pinch)return;const j=ownerOf(e);if(j<0||j===curK)return;setOwner(j);pend={k:j,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
   /* Cubit (2 jari) = zoom: crosshair tidak boleh muncul selama cubitan; baru boleh lagi setelah semua jari diangkat. */
   const pinchKick=()=>{pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
-  wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>=2){pinch=!0;try{CRX.on?CRX.set(!1):(CRX.clr(),applyVis())}catch(_){}pinchKick()}},{capture:!0,passive:!0});
+  const wCnt=l=>{let c=0;if(l)for(let i=0;i<l.length;i++)if(wrap.contains(l[i].target))c++;return c};
+  wrap.addEventListener("touchstart",e=>{if(wCnt(e.touches)>=2){pinch=!0;try{CRX.on?CRX.set(!1):(CRX.clr(),applyVis())}catch(_){}pinchKick()}},{capture:!0,passive:!0});
   wrap.addEventListener("touchmove",e=>{if(pinch)pinchKick()},{capture:!0,passive:!0});
-  const pinchEnd=e=>{if(!e.touches||e.touches.length===0){pinch=!1}};
+  const pinchEnd=e=>{if(wCnt(e.touches)===0){pinch=!1}};
   wrap.addEventListener("touchend",pinchEnd,!0);wrap.addEventListener("touchcancel",pinchEnd,!0);
   wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1)claim(e)},{capture:!0,passive:!0});
+  ["touchstart","touchmove"].forEach(n=>wrap.addEventListener(n,()=>{window.__tchAt=Date.now()},{capture:!0,passive:!0}));
   wrap.addEventListener("pointerdown",claim,!0);
   wrap.addEventListener("mousemove",e=>{if(!e.buttons||e.buttons===0)claim(e)},!0);
   charts.forEach((c,k)=>c.subscribeCrosshairMove(p=>{
@@ -863,13 +869,14 @@ function buildArd(d,tf){
   /* Overlay (zona S/D, BOS, sinyal Buy/Sell, roket, pita Bollinger, gambar) digambar lewat "primitive" Lightweight Charts:
      digambar di pass render yang SAMA dengan candle, jadi selalu sinkron (tidak ada bayangan / tertinggal 1 frame) dan tidak ada canvas ekstra
      seukuran layar yang dibersihkan + digambar ulang 60x/detik. Bila primitive tidak tersedia / tidak jalan, otomatis pakai canvas lama (cadangan). */
+  const bgCache=[];
   const paintP=(ctx,w,h,right,pb,layer)=>{
     const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
     ctx.save();
     try{
         if(layer==="b"&&IC.opts.sd){ /* alas tak tembus di bawah zona S/D: garis grid & cloud tidak terlihat memotong zona */
           const ts0=chart.timeScale();ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.fillStyle="#0b1220";
-          R.zones.forEach(z=>{const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;const xl=ts0.logicalToCoordinate(Math.max(0,Math.min(n-1,z.left))),x1=Math.max(0,xl===null?0:sn(xl)),t=sn(Math.min(y1,y2)),b=sn(Math.max(y1,y2));ctx.fillRect(x1,t,right-x1,Math.max(1/dpr,b-t))});
+          R.zones.forEach(z=>{const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null||Math.max(y1,y2)<0||Math.min(y1,y2)>pb)return;const xl=ts0.logicalToCoordinate(Math.max(0,Math.min(n-1,z.left))),x1=Math.max(0,xl===null?0:sn(xl)),t=sn(Math.min(y1,y2)),b=sn(Math.max(y1,y2));ctx.fillRect(x1,t,right-x1,Math.max(1/dpr,b-t))});
           ctx.restore();
         }
         if(layer!=="f"&&IC.opts.bb&&R.bgAlpha){
@@ -880,7 +887,7 @@ function buildArd(d,tf){
               const sp=xb-xa,eg=i=>sn(ts.logicalToCoordinate(i)+sp/2);
               ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
               let ePrev=eg(i0-1);
-              for(let i=i0;i<=i1;i++){const e=eg(i);if(R.bgAlpha[i]>0){ctx.fillStyle="rgba(41,98,255,"+R.bgAlpha[i].toFixed(3)+")";ctx.fillRect(ePrev,0,Math.max(1/dpr,e-ePrev),pb)}ePrev=e}
+              for(let i=i0;i<=i1;i++){const e=eg(i);if(R.bgAlpha[i]>0){ctx.fillStyle=bgCache[i]||(bgCache[i]="rgba(41,98,255,"+R.bgAlpha[i].toFixed(3)+")");ctx.fillRect(ePrev,0,Math.max(1/dpr,e-ePrev),pb)}ePrev=e}
               ctx.restore();
             }
           }
@@ -897,7 +904,7 @@ function buildArd(d,tf){
           const ts=chart.timeScale(),X=i=>{const x=ts.logicalToCoordinate(Math.max(0,Math.min(n-1,i)));return x===null?0:sn(x)},Y=p=>cs.priceToCoordinate(p);
           ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
           const px1=1/dpr;
-          R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null)return;const x1=Math.max(0,X(z.left)),top=sn(Math.min(y1,y2)),bot=sn(Math.max(y1,y2)),hh=Math.max(px1,bot-top);
+          R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null||Math.max(y1,y2)<0||Math.min(y1,y2)>pb+2)return;const x1=Math.max(0,X(z.left)),top=sn(Math.min(y1,y2)),bot=sn(Math.max(y1,y2)),hh=Math.max(px1,bot-top);
             if(bot<-2||top>pb+2)return;
             ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.30)":"rgba(0,255,255,0.30)";ctx.fillRect(x1,top,right-x1,hh);
             ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.fillRect(x1,top,right-x1,px1);ctx.fillRect(x1,top+hh-px1,right-x1,px1);ctx.fillRect(x1,top,px1,hh);
@@ -971,7 +978,7 @@ function buildArd(d,tf){
     /* jaring pengaman: bila setelah 2 detik primitive belum pernah menggambar, pakai cara lama */
     setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{bg.detachPrimitive(primB)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
   }else startLoop();
-  if(window.ResizeObserver){IC.ro=new ResizeObserver(()=>{IC.chart&&layout()});IC.ro.observe(box)}
+  if(window.ResizeObserver){let roRaf=0;IC.ro=new ResizeObserver(()=>{if(roRaf)return;roRaf=requestAnimationFrame(()=>{roRaf=0;IC.chart&&layout()})});IC.ro.observe(box)}
 
   /* ---------- tombol zoom (+ / - / reset), selain scroll mouse, drag, dan cubit layar ---------- */
   const zb=mkDiv("chzm");
@@ -1528,6 +1535,7 @@ async function alTick(){
       if(!SES)break;
       const now=Date.now();if(alLast[a.id]&&now-alLast[a.id]<alIntervalMs(a.tf))continue;
       alLast[a.id]=now;
+      while(Date.now()-(window.__tchAt||0)<1500)await new Promise(r=>setTimeout(r,500));
       try{await alRun(a)}catch(e){if(/SESSION/.test(e&&e.message))break}
       await new Promise(r=>setTimeout(r,500));
     }
