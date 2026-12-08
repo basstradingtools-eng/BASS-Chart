@@ -493,7 +493,9 @@ const capState=(el,ch,st)=>{
     st.base={c:d.c,s:d.s};st.z=Math.max(.02,Math.min(30,Math.abs(a-b)/d.s));st.o=((a+b)/2-d.c)/d.s;st.on=!0;return!0;
   }catch(e){return!1}
 };
-const mkRefresh=(el,ch,st)=>()=>{st.until=Date.now()+800;const ps=ch.priceScale("right");ps.applyOptions({autoScale:false});ps.applyOptions({autoScale:true})};
+/* Pembatas frekuensi: panggilan pertama langsung jalan (tanpa jeda), panggilan beruntun < ms dirapikan jadi satu panggilan terakhir. Di layar 120 Hz event sentuh datang tiap ~8 ms; tanpa ini tiap event memicu hitung ulang skala + gambar ulang 3 panel. */
+const frameGate=(fn,ms)=>{let last=-1e9,t=0,pend=null;return function(){const a=arguments,now=performance.now();if(now-last>=ms){last=now;if(t){clearTimeout(t);t=0}pend=null;fn.apply(null,a)}else{pend=a;if(!t)t=setTimeout(()=>{t=0;if(pend){const p=pend;pend=null;last=performance.now();fn.apply(null,p)}},Math.max(1,ms-(now-last)))}}};
+const mkRefresh=(el,ch,st)=>frameGate(()=>{st.until=Date.now()+800;const ps=ch.priceScale("right");ps.applyOptions({autoScale:false});ps.applyOptions({autoScale:true})},14);
 /* Tiga panel terpisah seperti TradingView: harga (candle + overlay), Stoch RSI, MACD. Satu sumbu waktu (di panel paling bawah), zoom/geser/crosshair tersinkron. */
 function buildArd(d,tf){
   const box=$("chBox"),LW=window.LightweightCharts;CH_CUR_TF=tf;
@@ -607,7 +609,7 @@ function buildArd(d,tf){
   /* geser bebas (atas/bawah/kiri/kanan/diagonal) 1 jari atau mouse; cubit 2 jari = zoom waktu (sumbu X) dan skala harga (sumbu Y) sekaligus, ikut arah cubitan; Alt + scroll = geser harga; Ctrl/Shift + scroll = zoom skala; scroll/touchpad biasa = zoom waktu yang halus (mengikuti posisi kursor); tombol di tiap panel. */
   const dwBusy=()=>{const S=IC.dwS;return!!(S&&(S.tool||S.cur||S.drag))};
   const paneGesture=(el,ch,st)=>{
-    const refresh=mkRefresh(el,ch,st),ensure=()=>capState(el,ch,st);
+    const refresh=mkRefresh(el,ch,st),ensure=()=>capState(el,ch,st),setRng=frameGate(r=>ch.timeScale().setVisibleLogicalRange(r),14);
     const inAxis=t=>{const r=el.getBoundingClientRect();return t.clientX-r.left>r.width-ch.priceScale("right").width()-2};
     const clampZ=z=>Math.max(.02,Math.min(30,z));
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
@@ -646,7 +648,7 @@ function buildArd(d,tf){
         }
         if(pz.tOn){
           const f=pz.dx0/dx,v=pz.vr0,from=pz.l0-(pz.l0-v.from)*f,to=pz.l0+(v.to-pz.l0)*f,sp=to-from;
-          if(sp>=8&&sp<=Math.max(60,n*3))ch.timeScale().setVisibleLogicalRange({from,to});
+          if(sp>=8&&sp<=Math.max(60,n*3))setRng({from,to});
         }
         e.stopPropagation();e.cancelable&&e.preventDefault();return;
       }
@@ -787,7 +789,7 @@ function buildArd(d,tf){
 
   /* ---------- kanvas overlay: zona S/D, sinyal (panel harga) dan pita 20-80 (Stoch RSI) ---------- */
   const mkCv=el=>{const c=document.createElement("canvas");c.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none";el.appendChild(c);return{c,x:c.getContext("2d")}};
-  const cvP=mkCv(pP),cvS=mkCv(pS);
+  let cvP=null,cvS=null; /* canvas cadangan, hanya dibuat bila primitive tidak jalan */
   const fit=(cv,el)=>{const w=el.clientWidth,h=el.clientHeight,dpr=window.devicePixelRatio||1;
     if(cv.c.width!==Math.round(w*dpr)||cv.c.height!==Math.round(h*dpr)){cv.c.width=Math.round(w*dpr);cv.c.height=Math.round(h*dpr)}
     cv.x.setTransform(dpr,0,0,dpr,0,0);cv.x.clearRect(0,0,w,h);return[w,h]};
@@ -798,57 +800,94 @@ function buildArd(d,tf){
   const alignW=()=>{const o=IC.opts;let m=mw;[chart].concat(o.srsi?[chartS]:[],o.macd?[chartM]:[]).forEach(c=>{try{m=Math.max(m,c.priceScale("right").width())}catch(e){}});
     if(m>mw){mw=m;charts.forEach(c=>c.applyOptions({rightPriceScale:{minimumWidth:mw}}))}};
 
-  const loop=()=>{
-    if(!IC.chart)return;
-    alignW();
-    {
-      const ctx=cvP.x,wh=fit(cvP,pP),w=wh[0],h=wh[1],pb=Math.max(40,h-(pP.__tsh||0));
-      if(IC.opts.bol&&R.bb){
-        const right=w-chart.priceScale("right").width(),ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();
-        if(vr){
-          const i0=Math.max(0,Math.floor(vr.from)-1),i1=Math.min(n-1,Math.ceil(vr.to)+1),xs=[],yu=[],yl=[];
-          for(let i=i0;i<=i1;i++){if(!ok(R.bb.u[i])||!ok(R.bb.l[i]))continue;const x=ts.timeToCoordinate(T[i]),a=cs.priceToCoordinate(R.bb.u[i]),b=cs.priceToCoordinate(R.bb.l[i]);if(x===null||a===null||b===null)continue;xs.push(x);yu.push(a);yl.push(b)}
-          if(xs.length>1){ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.beginPath();ctx.moveTo(xs[0],yu[0]);for(let k=1;k<xs.length;k++)ctx.lineTo(xs[k],yu[k]);for(let k=xs.length-1;k>=0;k--)ctx.lineTo(xs[k],yl[k]);ctx.closePath();ctx.fillStyle="rgba(33,150,243,0.05)";ctx.fill();ctx.restore()}
+  /* Overlay (zona S/D, BOS, sinyal Buy/Sell, roket, pita Bollinger, gambar) digambar lewat "primitive" Lightweight Charts:
+     digambar di pass render yang SAMA dengan candle, jadi selalu sinkron (tidak ada bayangan / tertinggal 1 frame) dan tidak ada canvas ekstra
+     seukuran layar yang dibersihkan + digambar ulang 60x/detik. Bila primitive tidak tersedia / tidak jalan, otomatis pakai canvas lama (cadangan). */
+  const paintP=(ctx,w,h,right,pb)=>{
+    ctx.save();
+    try{
+        if(IC.opts.bol&&R.bb){
+          const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();
+          if(vr){
+            const i0=Math.max(0,Math.floor(vr.from)-1),i1=Math.min(n-1,Math.ceil(vr.to)+1),xs=[],yu=[],yl=[];
+            for(let i=i0;i<=i1;i++){if(!ok(R.bb.u[i])||!ok(R.bb.l[i]))continue;const x=ts.logicalToCoordinate(i),a=cs.priceToCoordinate(R.bb.u[i]),b=cs.priceToCoordinate(R.bb.l[i]);if(x===null||a===null||b===null)continue;xs.push(x);yu.push(a);yl.push(b)}
+            if(xs.length>1){ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.beginPath();ctx.moveTo(xs[0],yu[0]);for(let k=1;k<xs.length;k++)ctx.lineTo(xs[k],yu[k]);for(let k=xs.length-1;k>=0;k--)ctx.lineTo(xs[k],yl[k]);ctx.closePath();ctx.fillStyle="rgba(33,150,243,0.05)";ctx.fill();ctx.restore()}
+          }
         }
-      }
-      if(IC.opts.sd){
-        const right=w-chart.priceScale("right").width(),ts=chart.timeScale(),X=i=>{const x=ts.timeToCoordinate(T[Math.max(0,Math.min(n-1,i))]);return x===null?0:x},Y=p=>cs.priceToCoordinate(p);
-        ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
-        R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null)return;const x1=Math.max(0,X(z.left)),top=Math.min(y1,y2),hh=Math.abs(y2-y1);
-          ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.30)":"rgba(0,255,255,0.30)";ctx.fillRect(x1,top,right-x1,hh);
-          ctx.strokeStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.lineWidth=1;ctx.strokeRect(x1+.5,top+.5,right-x1,hh);
-          const ym=(y1+y2)/2;ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.beginPath();ctx.moveTo(x1,ym);ctx.lineTo(right,ym);ctx.stroke()});
-        R.bos.forEach(b=>{const y=Y(b.mid);if(y===null)return;ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
-        ctx.restore();
-      }
-      if(IC.opts.ut||IC.opts.rk){
-        const right=w-chart.priceScale("right").width(),ts=chart.timeScale(),px=i=>{const x=ts.timeToCoordinate(T[i]);return x===null?NaN:x},
-          rr=(x,y,ww,hh,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+ww,y,x+ww,y+hh,r);ctx.arcTo(x+ww,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+ww,y,r);ctx.closePath()};
-        ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.textAlign="center";ctx.textBaseline="middle";
-        IC.opts.ut&&R.utKeep.forEach(s=>{const x=px(s.i);if(!(x>-30&&x<right+30))return;
-          const a=ok(R.atr5[s.i])?R.atr5[s.i]:0,buy=s.t==="Buy",y=cs.priceToCoordinate(buy?R.L[s.i]-a*.3:R.H[s.i]+a*.3);if(y===null)return;
-          const bw=30,bh=16,pt=5,col=buy?"#4caf50":"#ff5252";ctx.fillStyle=col;ctx.beginPath();
-          buy?(ctx.moveTo(x,y),ctx.lineTo(x-5,y+pt+1),ctx.lineTo(x+5,y+pt+1)):(ctx.moveTo(x,y),ctx.lineTo(x-5,y-pt-1),ctx.lineTo(x+5,y-pt-1));
-          ctx.closePath();ctx.fill();rr(x-bw/2,buy?y+pt:y-pt-bh,bw,bh,3);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 11px Arial,sans-serif";ctx.fillText(s.t,x,(buy?y+pt:y-pt-bh)+bh/2+.5)});
-        IC.opts.rk&&R.rocks.forEach(r=>{const x=px(r.i);if(!(x>-30&&x<right+30))return;
-          const a=ok(R.atr50[r.i])?R.atr50[r.i]:0;let y=cs.priceToCoordinate(R.L[r.i]-a*.6);if(y===null)return;
-          if(IC.opts.ut){const bs=R.utKeep.find(q=>q.i===r.i&&q.t==="Buy");if(bs){const a5=ok(R.atr5[bs.i])?R.atr5[bs.i]:0,yb=cs.priceToCoordinate(R.L[bs.i]-a5*.3);if(yb!==null)y=Math.max(y,yb+5+16+3+14)}} /* rocket di bawah label Buy bila satu bar */
-          ctx.fillStyle="#FFD600";rr(x-17,y-14,34,28,4);ctx.fill();ctx.fillStyle=r.done?"#234fdf":"#2152d8";rr(x-12,y-10,24,20,4);ctx.fill();
-          ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
-        ctx.restore();
-      }
-      if(IC.dw)try{IC.dw.draw(ctx,w,h,w-chart.priceScale("right").width())}catch(e){}
+        if(IC.opts.sd){
+          const ts=chart.timeScale(),X=i=>{const x=ts.logicalToCoordinate(Math.max(0,Math.min(n-1,i)));return x===null?0:x},Y=p=>cs.priceToCoordinate(p);
+          ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
+          R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null)return;const x1=Math.max(0,X(z.left)),top=Math.min(y1,y2),hh=Math.abs(y2-y1);
+            ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.30)":"rgba(0,255,255,0.30)";ctx.fillRect(x1,top,right-x1,hh);
+            ctx.strokeStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.lineWidth=1;ctx.strokeRect(x1+.5,top+.5,right-x1,hh);
+            const ym=(y1+y2)/2;ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.beginPath();ctx.moveTo(x1,ym);ctx.lineTo(right,ym);ctx.stroke()});
+          R.bos.forEach(b=>{const y=Y(b.mid);if(y===null)return;ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
+          ctx.restore();
+        }
+        if(IC.opts.ut||IC.opts.rk){
+          const ts=chart.timeScale(),vr0=ts.getVisibleLogicalRange(),vi0=vr0?Math.floor(vr0.from)-60:-1e9,vi1=vr0?Math.ceil(vr0.to)+60:1e9,px=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:x},
+            rr=(x,y,ww,hh,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+ww,y,x+ww,y+hh,r);ctx.arcTo(x+ww,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+ww,y,r);ctx.closePath()};
+          ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.textAlign="center";ctx.textBaseline="middle";
+          IC.opts.ut&&R.utKeep.forEach(s=>{if(s.i<vi0||s.i>vi1)return;const x=px(s.i);if(!(x>-30&&x<right+30))return;
+            const a=ok(R.atr5[s.i])?R.atr5[s.i]:0,buy=s.t==="Buy",y=cs.priceToCoordinate(buy?R.L[s.i]-a*.3:R.H[s.i]+a*.3);if(y===null)return;
+            const bw=30,bh=16,pt=5,col=buy?"#4caf50":"#ff5252";ctx.fillStyle=col;ctx.beginPath();
+            buy?(ctx.moveTo(x,y),ctx.lineTo(x-5,y+pt+1),ctx.lineTo(x+5,y+pt+1)):(ctx.moveTo(x,y),ctx.lineTo(x-5,y-pt-1),ctx.lineTo(x+5,y-pt-1));
+            ctx.closePath();ctx.fill();rr(x-bw/2,buy?y+pt:y-pt-bh,bw,bh,3);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 11px Arial,sans-serif";ctx.fillText(s.t,x,(buy?y+pt:y-pt-bh)+bh/2+.5)});
+          IC.opts.rk&&R.rocks.forEach(r=>{if(r.i<vi0||r.i>vi1)return;const x=px(r.i);if(!(x>-30&&x<right+30))return;
+            const a=ok(R.atr50[r.i])?R.atr50[r.i]:0;let y=cs.priceToCoordinate(R.L[r.i]-a*.6);if(y===null)return;
+            if(IC.opts.ut){const bs=R.utKeep.find(q=>q.i===r.i&&q.t==="Buy");if(bs){const a5=ok(R.atr5[bs.i])?R.atr5[bs.i]:0,yb=cs.priceToCoordinate(R.L[bs.i]-a5*.3);if(yb!==null)y=Math.max(y,yb+5+16+3+14)}} /* rocket di bawah label Buy bila satu bar */
+            ctx.fillStyle="#FFD600";rr(x-17,y-14,34,28,4);ctx.fill();ctx.fillStyle=r.done?"#234fdf":"#2152d8";rr(x-12,y-10,24,20,4);ctx.fill();
+            ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
+          ctx.restore();
+        }
+        if(IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
+    }catch(e){}
+    ctx.restore();
+  };
+  const paintS=(ctx,w,right)=>{
+    if(!IC.opts.srsi)return;
+    const y80=srKS.priceToCoordinate(80),y20=srKS.priceToCoordinate(20);
+    if(y80===null||y20===null)return;
+    ctx.save();ctx.fillStyle="rgba(33,150,243,0.10)";ctx.fillRect(0,y80,right,y20-y80);ctx.restore();
+  };
+  let usePrim=false,primDrew=false,reqUpd=null;
+  const tsH=()=>{try{return chart.timeScale().height()||0}catch(e){return 26}};
+  const rendP={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{primDrew=true;const W=sc.mediaSize.width,H=sc.mediaSize.height;paintP(sc.context,W,H+tsH(),W,H)})}};
+  const rendS={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{paintS(sc.context,sc.mediaSize.width,sc.mediaSize.width)})}};
+  const primP={attached(p){reqUpd=p&&p.requestUpdate||null},detached(){reqUpd=null},updateAllViews(){},paneViews(){return[{zOrder(){return"top"},renderer(){return rendP}}]}};
+  const primS={updateAllViews(){},paneViews(){return[{zOrder(){return"bottom"},renderer(){return rendS}}]}};
+  try{
+    if(typeof cs.attachPrimitive==="function"&&typeof srKS.attachPrimitive==="function"){cs.attachPrimitive(primP);srKS.attachPrimitive(primS);usePrim=true}
+  }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
+
+  /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar (dicek berkala, bukan tiap frame) */
+  const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW()},300);IC.alignT=alignT;
+  setTimeout(()=>{if(IC.chart===chart)alignW()},60);
+
+  /* Alat gambar (garis, fib, dll.) berubah karena sentuhan/klik, bukan karena data: minta gambar ulang saat ada interaksi. */
+  const kick=()=>{if(usePrim&&reqUpd){try{reqUpd()}catch(e){}}};
+  const kickEv=e=>{const S=IC.dwS;if(e.type==="pointermove"&&!(S&&(S.tool||S.cur||S.drag)))return;kick()};
+  ["pointerdown","pointermove","pointerup","pointercancel","click","change","input","dblclick"].forEach(n=>wrap.addEventListener(n,kickEv,true));
+  const wKick=e=>{if(!wrap.isConnected){["pointerup","pointercancel","keydown"].forEach(n=>window.removeEventListener(n,wKick,true));return}kick()};
+  ["pointerup","pointercancel","keydown"].forEach(n=>window.addEventListener(n,wKick,true));
+
+  const loop=()=>{
+    if(!IC.chart||usePrim)return;
+    {
+      const wh=fit(cvP,pP),w=wh[0],h=wh[1],pb=Math.max(40,h-(pP.__tsh||0));
+      paintP(cvP.x,w,h,w-chart.priceScale("right").width(),pb);
     }
     {
       const wh=fit(cvS,pS);
-      if(IC.opts.srsi&&wh[1]>10){
-        const ctx=cvS.x,right=wh[0]-chartS.priceScale("right").width(),y80=srKS.priceToCoordinate(80),y20=srKS.priceToCoordinate(20);
-        if(y80!==null&&y20!==null){ctx.fillStyle="rgba(33,150,243,0.10)";ctx.fillRect(0,y80,right,y20-y80)}
-      }
+      if(wh[1]>10)paintS(cvS.x,wh[0],wh[0]-chartS.priceScale("right").width());
     }
     IC.raf=requestAnimationFrame(loop);
   };
-  IC.raf=requestAnimationFrame(loop);
+  const startLoop=()=>{if(!cvP){cvP=mkCv(pP);cvS=mkCv(pS)}IC.raf=requestAnimationFrame(loop)};
+  if(usePrim){
+    /* jaring pengaman: bila setelah 2 detik primitive belum pernah menggambar, pakai cara lama */
+    setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
+  }else startLoop();
   if(window.ResizeObserver){IC.ro=new ResizeObserver(()=>{IC.chart&&layout()});IC.ro.observe(box)}
 
   /* ---------- tombol zoom (+ / - / reset), selain scroll mouse, drag, dan cubit layar ---------- */
@@ -953,6 +992,7 @@ function chLimitPop(kind,stale){
 function destroyArd(){
   chSeq++;
   if(IC.raf)cancelAnimationFrame(IC.raf);IC.raf=0;
+  if(IC.alignT){clearInterval(IC.alignT);IC.alignT=0}
   if(IC.ro){try{IC.ro.disconnect()}catch(e){}IC.ro=null}
   if(IC.dw){try{IC.dw.off()}catch(e){}IC.dw=null}
   if(IC.charts){IC.charts.forEach(c=>{try{c.remove()}catch(e){}});IC.charts=null}else if(IC.chart){try{IC.chart.remove()}catch(e){}}IC.chart=null
