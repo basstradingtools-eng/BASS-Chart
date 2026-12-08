@@ -806,11 +806,12 @@ function buildArd(d,tf){
   const probe=[()=>({s:cs,v:R.C}),()=>({s:srKS,v:R.srK}),()=>({s:mcLine,v:mcd.m})];
   const xPanes=[pP,pS,pM];
   const botK=()=>{for(let j=2;j>=0;j--){if(xPanes[j].__tsh>0)return j}return 0};
-  let xs=!1,curK=-1,rafX=0,pend=null;
+  let xs=!1,curK=-1,rafX=0,pend=null,pinch=!1;
   const setOwner=k=>{curK=k;charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:j===k,labelVisible:j===k},vertLine:{visible:j===k,labelVisible:!0}}})}catch(e){}})};
   const flushX=()=>{
     rafX=0;const q=pend;pend=null;if(!q)return;
     const k=q.k,i=q.i;
+    if(pinch){xs=!0;try{charts.forEach(o=>{o.clearCrosshairPosition&&o.clearCrosshairPosition()})}catch(e){}finally{xs=!1}showLeg(n-1);return}
     showLeg(i===void 0?n-1:i);
     xs=!0;
     try{const b=botK();charts.forEach((o,j)=>{if(j===k)return;
@@ -821,7 +822,13 @@ function buildArd(d,tf){
   /* Pemilik crosshair ditentukan oleh area yang DITEKAN / dilewati kursor, bukan oleh event chart (event dari posisi yang di-set lewat kode datang
      terlambat dan dulu salah dianggap sentuhan di panel itu). Event dari panel yang bukan pemilik selalu diabaikan. */
   const ownerOf=e=>{const t=e.target;for(let j=0;j<3;j++){if(xPanes[j].style.display!=="none"&&xPanes[j].contains(t))return j}return -1};
-  const claim=e=>{const j=ownerOf(e);if(j<0||j===curK)return;setOwner(j);pend={k:j,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
+  const claim=e=>{if(pinch)return;const j=ownerOf(e);if(j<0||j===curK)return;setOwner(j);pend={k:j,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
+  /* Cubit (2 jari) = zoom: crosshair tidak boleh muncul selama cubitan; baru boleh lagi setelah semua jari diangkat. */
+  const pinchKick=()=>{pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
+  wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>=2){pinch=!0;try{CRX.on&&CRX.set(!1)}catch(_){}pinchKick()}},{capture:!0,passive:!0});
+  wrap.addEventListener("touchmove",e=>{if(pinch)pinchKick()},{capture:!0,passive:!0});
+  const pinchEnd=e=>{if(!e.touches||e.touches.length===0){pinch=!1}};
+  wrap.addEventListener("touchend",pinchEnd,!0);wrap.addEventListener("touchcancel",pinchEnd,!0);
   wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1)claim(e)},{capture:!0,passive:!0});
   wrap.addEventListener("pointerdown",claim,!0);
   wrap.addEventListener("mousemove",e=>{if(!e.buttons||e.buttons===0)claim(e)},!0);
