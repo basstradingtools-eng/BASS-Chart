@@ -523,7 +523,7 @@ function buildArd(d,tf){
   /* ---------- panel harga ---------- */
   const bg=chart.addHistogramSeries({priceScaleId:"bg",priceLineVisible:!1,lastValueVisible:!1,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:1}})});
   chart.priceScale("bg").applyOptions({scaleMargins:{top:0,bottom:0},visible:!1});
-  bg.setData([]);
+  bg.setData([{time:T[0],value:0,color:"rgba(0,0,0,0)"}]);
   const volP=chart.addHistogramSeries({priceScaleId:"vol",priceFormat:{type:"volume"},priceLineVisible:!1,lastValueVisible:!1});
   chart.priceScale("vol").applyOptions({scaleMargins:{top:.82,bottom:0},visible:!1});
   volP.setData(T.map((t,i)=>({time:t,value:R.V[i],color:R.C[i]>=R.O[i]?"rgba(8,153,129,0.45)":"rgba(242,54,70,0.45)"})));
@@ -877,11 +877,11 @@ function buildArd(d,tf){
   const rendB={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{primDrew=true;const W=sc.mediaSize.width,H=sc.mediaSize.height;paintP(sc.context,W,H+tsH(),W,H,"b")})}};
   const rendS={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{paintS(sc.context,sc.mediaSize.width,sc.mediaSize.width)})}};
   const primP={attached(p){reqUpd=p&&p.requestUpdate||null},detached(){reqUpd=null},updateAllViews(){},paneViews(){return[{zOrder(){return"top"},renderer(){return rendP}}]}};
-  const primB={updateAllViews(){},paneViews(){return[{zOrder(){return"bottom"},renderer(){return rendB}}]}};
+  const primB={updateAllViews(){},paneViews(){return[{zOrder(){return"normal"},renderer(){return rendB}}]}};
   const primS={updateAllViews(){},paneViews(){return[{zOrder(){return"bottom"},renderer(){return rendS}}]}};
   try{
-    if(typeof cs.attachPrimitive==="function"&&typeof srKS.attachPrimitive==="function"){cs.attachPrimitive(primP);cs.attachPrimitive(primB);srKS.attachPrimitive(primS);usePrim=true}
-  }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{cs.detachPrimitive(primB)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
+    if(typeof cs.attachPrimitive==="function"&&typeof bg.attachPrimitive==="function"&&typeof srKS.attachPrimitive==="function"){cs.attachPrimitive(primP);bg.attachPrimitive(primB);srKS.attachPrimitive(primS);usePrim=true}
+  }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{bg.detachPrimitive(primB)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
 
   /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar (dicek berkala, bukan tiap frame) */
   const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW()},300);IC.alignT=alignT;
@@ -909,7 +909,7 @@ function buildArd(d,tf){
   const startLoop=()=>{if(!cvP){cvP=mkCv(pP);cvS=mkCv(pS)}IC.raf=requestAnimationFrame(loop)};
   if(usePrim){
     /* jaring pengaman: bila setelah 2 detik primitive belum pernah menggambar, pakai cara lama */
-    setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{cs.detachPrimitive(primB)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
+    setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{bg.detachPrimitive(primB)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
   }else startLoop();
   if(window.ResizeObserver){IC.ro=new ResizeObserver(()=>{IC.chart&&layout()});IC.ro.observe(box)}
 
