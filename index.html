@@ -604,7 +604,7 @@ function buildArd(d,tf){
     window.addEventListener("pointerup",wend,!0);window.addEventListener("pointercancel",wend,!0);window.addEventListener("blur",stop);
   };
   axisScale(pS,chartS,stS);axisScale(pM,chartM,stM);axisScale(pP,chart,stP);
-  /* geser bebas (atas/bawah/diagonal) 1 jari atau mouse; cubit vertikal 2 jari = zoom skala angka; Ctrl/Shift + scroll = zoom skala; scroll/touchpad biasa = zoom waktu yang halus (mengikuti posisi kursor); tombol di tiap panel. */
+  /* geser bebas (atas/bawah/kiri/kanan/diagonal) 1 jari atau mouse; cubit 2 jari = zoom waktu (sumbu X) dan skala harga (sumbu Y) sekaligus, ikut arah cubitan; Alt + scroll = geser harga; Ctrl/Shift + scroll = zoom skala; scroll/touchpad biasa = zoom waktu yang halus (mengikuti posisi kursor); tombol di tiap panel. */
   const dwBusy=()=>{const S=IC.dwS;return!!(S&&(S.tool||S.cur||S.drag))};
   const paneGesture=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st),ensure=()=>capState(el,ch,st);
@@ -613,15 +613,14 @@ function buildArd(d,tf){
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
     const doPan=(o0,dy,DZ)=>{const eff=dy-Math.sign(dy)*DZ;st.o=Math.max(-10,Math.min(10,o0+eff/hpx()*st.z));refresh()};
     let pan=null,pz=null,lock=false,mp=null;
-    /* Kunci arah: skala harga baru berubah bila gerakan awal (>=10 px) dominan vertikal. Geser horizontal tidak pernah menyentuh skala harga, dan klik/tahan biasa tidak mengubah apa pun. */
+    /* Geser bebas ke segala arah (diagonal juga): waktu digeser oleh pustaka chart, harga oleh kode ini. Skala harga baru "dilepas dari auto" bila ada gerak
+       vertikal berarti (>=10 px dan bukan sekadar goyangan saat menggeser horizontal); sesudah aktif, gerakan ke arah mana pun diikuti terus. */
     const dec=(g,x,y)=>{
-      if(g.mode==="h")return;
-      if(!g.mode){
-        if(Math.hypot(x-g.x,y-g.y)<10)return;
-        if(Math.abs(y-g.y)<=Math.abs(x-g.x)*.6||!ensure()){g.mode="h";return}
-        g.mode="v";g.y0=y;g.o0=st.o;
-      }
-      doPan(g.o0,y-g.y0,0);
+      if(g.mode==="v"){doPan(g.o0,y-g.y0,0);return}
+      const dx=Math.abs(x-g.x),dy=Math.abs(y-g.y);
+      if(Math.hypot(dx,dy)<6)return;
+      if(dy>=10&&(dy>=dx*.2||dy>=30)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
+      g.mode="h";
     };
     el.addEventListener("touchstart",e=>{
       const t=e.touches;
@@ -629,15 +628,26 @@ function buildArd(d,tf){
       if(t.length===2){
         pan=null;
         const dx=Math.abs(t[0].clientX-t[1].clientX),dy=Math.abs(t[0].clientY-t[1].clientY);
-        if(dy>dx*.8&&!inAxis(t[0])&&!dwBusy()&&ensure()){pz={d0:Math.max(24,dy),z0:st.z};lock=true;e.stopPropagation();e.cancelable&&e.preventDefault()}
-        else{pz=null;lock=false}
+        if(!inAxis(t[0])&&!dwBusy()&&(dx>=28||dy>=28)){
+          const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),r=el.getBoundingClientRect(),mx=(t[0].clientX+t[1].clientX)/2-r.left;
+          let l=ts.coordinateToLogical(mx);if(l==null&&vr)l=vr.to;
+          pz={dx0:Math.max(24,dx),dy0:Math.max(24,dy),vr0:vr,l0:l,tOn:dx>=28&&!!vr&&l!=null,pOn:dy>=28,eng:false,z0:1};
+          lock=true;e.stopPropagation();e.cancelable&&e.preventDefault();
+        }else{pz=null;lock=false}
       }
     },{capture:!0,passive:!1});
     el.addEventListener("touchmove",e=>{
       const t=e.touches;
       if(lock&&pz&&t.length===2){
-        const dy=Math.max(24,Math.abs(t[0].clientY-t[1].clientY));
-        st.z=clampZ(pz.z0*pz.d0/dy);refresh();
+        const dx=Math.max(24,Math.abs(t[0].clientX-t[1].clientX)),dy=Math.max(24,Math.abs(t[0].clientY-t[1].clientY));
+        if(pz.pOn){
+          if(!pz.eng&&Math.abs(dy-pz.dy0)>=8&&ensure()){pz.eng=true;pz.z0=st.z;pz.dy0=dy}
+          if(pz.eng){st.z=clampZ(pz.z0*pz.dy0/dy);refresh()}
+        }
+        if(pz.tOn){
+          const f=pz.dx0/dx,v=pz.vr0,from=pz.l0-(pz.l0-v.from)*f,to=pz.l0+(v.to-pz.l0)*f,sp=to-from;
+          if(sp>=8&&sp<=Math.max(60,n*3))ch.timeScale().setVisibleLogicalRange({from,to});
+        }
         e.stopPropagation();e.cancelable&&e.preventDefault();return;
       }
       if(lock){e.stopPropagation();return}
@@ -669,6 +679,10 @@ function buildArd(d,tf){
       if(e.target.closest&&e.target.closest(".chzm"))return;
       const r=el.getBoundingClientRect();
       if(e.clientX-r.left>r.width-ch.priceScale("right").width()-2)return;
+      if(e.altKey){
+        e.stopPropagation();e.preventDefault();
+        if(!ensure())return;const dyy=e.deltaMode===1?e.deltaY*16:e.deltaY;st.o=Math.max(-10,Math.min(10,st.o-dyy/hpx()*st.z));refresh();return;
+      }
       if(e.ctrlKey||e.shiftKey){
         e.stopPropagation();e.preventDefault();
         if(!ensure())return;st.z=clampZ(st.z*Math.exp((e.deltaY||e.deltaX)/400));refresh();return;
