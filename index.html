@@ -686,10 +686,11 @@ const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],
 })();
 $("chBarToggle").onclick=()=>{const bar=$("chBar"),hid=bar.style.display==="none";bar.style.display=hid?"":"none";$("chBarIc").className="bi "+(hid?"bi-chevron-up":"bi-chevron-down");LS.set("bc_bar3",hid?"1":"0")};
 $("chBar").addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.o)LS.set("bc_opts",JSON.stringify(IC.opts))});
-$("srcBtn").onclick=()=>$("src").classList.toggle("show");
+$("srcBtn").onclick=()=>{if(GAS||apiUrl())return;$("src").classList.toggle("show")};
 $("srcSave").onclick=()=>{LS.set("bc_api",$("srcUrl").value.trim());LS.set("bc_key",$("srcKey").value.trim());LS.set("bc_demo","0");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
 $("srcDemo").onclick=()=>{LS.set("bc_demo","1");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
-if(GAS)$("srcBtn").style.display="none";
+/* Tombol & panel "Sumber data" disembunyikan untuk semua akun (admin & tamu) begitu alamat server sudah ada (DEFAULT_API atau tersimpan di browser). Muncul hanya bila belum ada alamat sama sekali, supaya halaman baru tetap bisa disetel. */
+if(GAS||apiUrl()){$("srcBtn").style.display="none";$("src").classList.remove("show");if(!GAS)LS.set("bc_demo","0")}
 $("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");
 try{Object.assign(IC.opts,JSON.parse(LS.get("bc_opts","{}"))||{})}catch(e){}
 {if(LS.get("bc_bar3","0")!=="1"){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
