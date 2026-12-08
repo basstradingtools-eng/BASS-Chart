@@ -189,7 +189,8 @@ select{border-radius:6px 0 0 6px}
 /* toolbar gambar: tinggi mengikuti isi, bukan ditarik sampai bawah; kalau isi lebih tinggi dari chart, bisa di-scroll */
 .dw-bar,.dw-bar.dw-min{bottom:auto!important;height:auto!important;height:fit-content!important;max-height:calc(100% - 78px)!important}
 /* phone/tablet: sembunyikan tombol zoom - + reset (cubit layar tetap bisa) */
-@media(pointer:coarse){.chzm{display:none!important}}
+/* tombol zoom - +, reset, dan layar penuh: hanya tampil di browser laptop/PC (mouse), disembunyikan di HP/tablet */
+@media(pointer:coarse),(hover:none){.chzm,.chzm.pzb{display:none!important}}
 /* HP: header 1 baris (ticker, timeframe, ikon) + tombol sembunyikan/tampilkan */
 #hdIcons{display:contents}
 #hdTg{display:none}
