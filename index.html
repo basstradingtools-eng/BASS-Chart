@@ -206,6 +206,8 @@ select{border-radius:6px 0 0 6px}
 #tfBtn .bi{font-size:10px}
 #hd>.grp,#hd>.tfwrap,#hd>.btn{flex:none}
 #chSug,.tfmenu{top:31px}
+#hd .grp>#chSug{height:auto;max-height:calc(100vh - 96px - env(safe-area-inset-top,0px));max-width:calc(100vw - 12px)}
+@supports(height:100dvh){#hd .grp>#chSug{max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px))}}
 #hdIcons{display:flex;flex:1 1 0;min-width:0;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #hdIcons::-webkit-scrollbar{display:none}
 #hdIcons::before{content:"";margin-left:auto}
@@ -276,12 +278,12 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
   <span class="sp"></span>
   <div id="hdIcons">
   <span id="who" class="badge" style="display:none"></span>
+  <button type="button" class="btn r" id="favBtn" style="display:none" title="Daftar favorit"><i class="bi bi-star"></i></button>
+  <button type="button" class="btn r" id="chBarToggle" title="Sembunyikan / tampilkan pilihan indikator"><i class="bi bi-sliders"></i><span class="lbl">Indikator</span><i class="bi bi-chevron-up" id="chBarIc"></i></button>
+  <button type="button" class="btn r" id="accBtn" style="display:none" title="Akun saya (ubah username / password)"><i class="bi bi-person-gear"></i><span class="lbl">Akun</span></button>
+  <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
   <button type="button" class="btn r" id="actBtn" style="display:none" title="Aktivitas tamu"><i class="bi bi-activity"></i><span class="lbl">Aktivitas</span></button>
   <button type="button" class="btn r" id="admBtn" style="display:none" title="Panel admin"><i class="bi bi-shield-lock"></i><span class="lbl">Admin</span></button>
-  <button type="button" class="btn r" id="accBtn" style="display:none" title="Akun saya (ubah username / password)"><i class="bi bi-person-gear"></i><span class="lbl">Akun</span></button>
-  <button type="button" class="btn r" id="favBtn" style="display:none" title="Daftar favorit"><i class="bi bi-star"></i></button>
-  <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
-  <button type="button" class="btn r" id="chBarToggle" title="Sembunyikan / tampilkan pilihan indikator"><i class="bi bi-sliders"></i><span class="lbl">Indikator</span><i class="bi bi-chevron-up" id="chBarIc"></i></button>
   <button type="button" class="btn r" id="srcBtn" title="Sumber data"><i class="bi bi-gear"></i><span class="lbl">Sumber data</span></button>
   </div>
 </div>
@@ -1465,7 +1467,7 @@ function ntInit(msg){
   const box=$("ntBox");if(!box)return;
   if(isDemo()){box.style.display="none";return}
   const note=$("ntNote"),tp=$("ntTp");
-  const show=r=>{tp.value=r&&r.topic||"";note.textContent=(r&&r.topic?"Berlangganan topik ini di aplikasi ntfy (Android / iOS), lalu alert dikirim ke HP walau BASS Chart ditutup. ":"Buat topik, lalu berlangganan topik itu di aplikasi ntfy (Android / iOS). ")+(r&&r.on?"Pengecekan server aktif (tiap 1 menit).":"Pengecekan server belum diaktifkan oleh admin (jalankan pasangTriggerAlert di Apps Script).")+" Anggap topik seperti password: siapa pun yang tahu topik bisa membacanya."};
+  const show=r=>{tp.value=r&&r.topic||"";note.textContent=(r&&r.server&&r.server.indexOf("https://ntfy.sh")!==0?"Server: "+r.server+". ":"")+(r&&r.topic?"Berlangganan topik ini di aplikasi ntfy (Android / iOS), lalu alert dikirim ke HP walau BASS Chart ditutup. ":"Buat topik, lalu berlangganan topik itu di aplikasi ntfy (Android / iOS). ")+(r&&r.on?"Pengecekan server aktif (tiap 1 menit).":"Pengecekan server belum diaktifkan oleh admin (jalankan pasangTriggerAlert di Apps Script).")+" Anggap topik seperti password: siapa pun yang tahu topik bisa membacanya."};
   const err=e=>{if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}msg(sesMsg(e)||(e&&e.message)||"Gagal.")};
   favReq("ntfyGet").then(show).catch(e=>{note.textContent="Notifikasi ntfy belum tersedia di server ini (perbarui Code.gs).";err(e)});
   $("ntGen").onclick=()=>favReq("ntfySet",{gen:1}).then(r=>{show(r);msg("Topik dibuat. Salin ke aplikasi ntfy.")}).catch(err);
