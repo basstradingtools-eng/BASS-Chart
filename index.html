@@ -39,6 +39,8 @@ select{border-radius:6px 0 0 6px}
 .sg .nm{font-size:12px;color:#8d9bbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sg .mk{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:#26335a;color:#9db4ff}
 .sg .mk.us{background:#1f3b36;color:#6fe0c0}
+.sg .mkw{flex:none;display:flex;align-items:center;gap:5px}
+.sg .hsc{flex:none;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:5px;background:#e11d2e;color:#fff;border:1px solid #fff}
 .sg-note{white-space:nowrap;padding:6px 10px;color:#8d9bbd;font-size:12px}
 #chSearch{width:150px;text-transform:uppercase;border-radius:6px 0 0 6px}
 #chFav{border-radius:0;border-left:0;width:34px;justify-content:center;padding:0;color:var(--mu)}
@@ -1102,7 +1104,10 @@ const sgLogoLoad=u=>{
   im.onerror=()=>{sgImgBad[u]=Date.now();delete sgImgHold[u];lgPersist()};
   im.src=u;
 };
-const sgMk=x=>'<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span>";
+/* Daftar saham High Shareholding Concentration (HSC) - Pengumuman BEI/KSEI Peng-HSC-00089/BEI.WAS/12-2026, 3 Des 2026 (data per 30 Nov 2026), 386 kode. */
+const HSC=new Set("ABDA,ACST,ADCP,ADES,ADMF,ADMG,AGAR,AGII,AGRS,AKPI,AKSI,ALII,ALKA,ALMI,AMAG,AMAN,AMAR,AMFG,AMOR,ANJT,APII,APLI,AREA,ARGO,ARTA,ASBI,ASDM,ASRM,AUTO,AWAN,AXIO,BABY,BAJA,BALI,BATA,BATR,BBHI,BBLD,BBMD,BBRM,BBSI,BBSS,BCIC,BDKR,BDMN,BELI,BESS,BIKA,BIKE,BIMA,BINA,BINO,BKDP,BKSW,BLES,BLOG,BLTZ,BLUE,BMAS,BNBA,BNGA,BNII,BNLI,BOAT,BOBA,BOLT,BPFI,BPII,BPTR,BRAM,BREN,BRIS,BRNA,BSSR,BSWD,BTON,BTPN,BUAH,BUDI,BUKK,BYAN,CAKK,CAMP,CANI,CASH,CASS,CBPE,CBUT,CCSI,CDIA,CEKA,CENT,CITA,CITY,CLAY,CLEO,CMNP,CMNT,CMPP,CNMA,CRAB,CRSN,CSAP,CSRA,CTBN,DAAZ,DART,DAYA,DCII,DEPO,DGIK,DGWG,DLTA,DMND,DNAR,DNET,DSSA,DUTI,DVLA,DWGL,ECII,EDGE,EKAD,ELPI,EMDE,ENAK,EPMT,ERTX,ESTA,ESTI,ETWA,FAPA,FAST,FASW,FILM,FISH,FITT,FMII,FOOD,FORE,FORU,FPNI,GDST,GDYR,GEMS,GGRP,GHON,GIAA,GLOB,GMFI,GMTD,GOLD,GOLF,GRIA,GSMF,GTBO,GTRA,GUNA,GWSA,HALO,HATM,HDFA,HERO,HITS,HMSP,HOMI,HOTL,HYGN,IBST,IDPR,IFII,IFSH,IGAR,IKBI,IKPM,IMAS,IMJS,INAF,INDO,INDR,INDS,INPP,INRU,INTD,IPAC,IPCM,IPOL,JARR,JAWA,JECC,JRPT,JSPT,KAEF,KBLM,KDSI,KEJU,KIAS,KING,KINO,KLIN,KMTR,KOBX,KOIN,KONI,KOPI,KSIX,LFLO,LIFE,LINK,LION,LMPI,LPCK,LPGI,LRNA,MAPB,MAPI,MASB,MAYA,MBAP,MBSS,MCOL,MCOR,MDIA,MDKI,MDLA,MEGA,MERK,META,MFMI,MGNA,MGRO,MINE,MKAP,MKNT,MKPI,MKTR,MLBI,MLIA,MLPT,MMLP,MOLI,MORA,MPRO,MPXL,MSJA,MSTI,MTEL,MTMH,MTSM,MTWI,MYOH,MYTX,NCKL,NELY,NEST,NETV,NICE,NICK,NISP,NOBU,NSSS,NZIA,OCAP,OMED,OMRE,PALM,PANI,PANR,PBID,PBSA,PDES,PDPP,PEVE,PGEO,PGUN,PJAA,PLIN,PMJS,PMUI,PNBS,PNGO,PNSE,POLI,POLL,POLU,PORT,PRAY,PSAB,PSAT,PSDN,PSGO,PSSI,PTIS,PTMR,PTPW,PTSN,RAAM,RANC,RDTX,RELI,RISE,RLCO,ROCK,RODA,RONY,ROTI,RSCH,RSGK,SAFE,SAME,SAMF,SAPX,SATU,SCCO,SCNP,SCPI,SDPC,SDRA,SGRO,SHID,SHIP,SILO,SIPD,SKBM,SKLT,SKRN,SMAR,SMCB,SMDM,SMIL,SMKL,SMMT,SOHO,SONA,SOSS,SOTS,SRAJ,SRTG,SSMS,SSTM,STAA,STTP,SUNI,SUPA,SUPR,SURE,SWID,TALF,TAMU,TBIG,TBMS,TCID,TCPI,TFCO,TGKA,TIFA,TIRA,TKIM,TLDN,TMAS,TOTO,TRGU,TRIO,TRIS,TRJA,TRUS,TSPC,TYRE,UANG,UFOE,URBN,VAST,VERN,VICI,VINS,VOKS,VRNA,WBSA,WICO,WIKA,WOMF,YPAS,YUPI,ZBRA,ZONE,ZYRX".split(","));
+const sgHsc=x=>x.m==="IDX"&&HSC.has(String(x.s).toUpperCase().replace(/\.JK$/,""))?'<span class="hsc" title="High Shareholding Concentration (BEI/KSEI, 30 Nov 2026)">HSC</span>':"";
+const sgMk=x=>'<span class="mkw">'+sgHsc(x)+'<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span></span>";
 const sgLg=x=>{if(x.m==="GL")return glIcon(x.s);const u=sgLogo(x);return'<span class="lg" data-u="'+u+'" style="background:'+(sgImgOk[u]?"#fff":sgColor(x.s))+'">'+(sgImgOk[u]?'<img alt="" referrerpolicy="no-referrer" decoding="async" src="'+u+'">':esc(x.s.slice(0,2)))+'</span>'};
 /* Baris saran dipakai ulang (tidak dibuat ulang tiap ketikan / tombol panah), jadi logo tidak berkedip dan tidak dimuat ulang. */
 const sgRows={};
