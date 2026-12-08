@@ -514,7 +514,7 @@ const capState=(el,ch,st)=>{
   }catch(e){return!1}
 };
 /* Pembatas frekuensi: panggilan pertama langsung jalan (tanpa jeda), panggilan beruntun < ms dirapikan jadi satu panggilan terakhir. Di layar 120 Hz event sentuh datang tiap ~8 ms; tanpa ini tiap event memicu hitung ulang skala + gambar ulang 3 panel. */
-const frameGate=(fn,ms)=>{let last=-1e9,t=0,pend=null;return function(){const a=arguments,now=performance.now();if(now-last>=ms){last=now;if(t){clearTimeout(t);t=0}pend=null;fn.apply(null,a)}else{pend=a;if(!t)t=setTimeout(()=>{t=0;if(pend){const p=pend;pend=null;last=performance.now();fn.apply(null,p)}},Math.max(1,ms-(now-last)))}}};
+const frameGate=(fn,ms)=>{let pend=null,raf=0;const run=()=>{raf=0;const p=pend;pend=null;if(p)fn.apply(null,p)};return function(){pend=arguments;if(!raf)raf=requestAnimationFrame(run)}};
 const mkRefresh=(el,ch,st)=>frameGate(()=>{st.until=Date.now()+800;const ps=ch.priceScale("right");ps.applyOptions({autoScale:false});ps.applyOptions({autoScale:true})},14);
 /* Tiga panel terpisah seperti TradingView: harga (candle + overlay), Stoch RSI, MACD. Satu sumbu waktu (di panel paling bawah), zoom/geser/crosshair tersinkron. */
 function buildArd(d,tf){
@@ -642,8 +642,9 @@ function buildArd(d,tf){
     const dec=(g,x,y)=>{
       if(g.mode==="v"){doPan(g.o0,y-g.y0,0);return}
       const dx=Math.abs(x-g.x),dy=Math.abs(y-g.y);
-      if(Math.hypot(dx,dy)<6)return;
-      if(dy>=10&&(dy>=dx*.2||dy>=30)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
+      if(Math.hypot(dx,dy)<3)return;
+      if(g.mode==="h"){if(dy>=14&&dy>=dx*.3&&ensure()){g.mode="v";g.y0=y;g.o0=st.o}return}
+      if(dy>=5&&(dy>=dx*.15||dy>=20)&&ensure()){g.mode="v";g.y0=y;g.o0=st.o;return}
       g.mode="h";
     };
     el.addEventListener("touchstart",e=>{
