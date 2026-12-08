@@ -231,7 +231,6 @@ select{border-radius:6px 0 0 6px}
     <div class="au-logo" aria-hidden="true"><svg viewBox="0 0 512 512" width="52" height="52"><defs><linearGradient id="auG" gradientUnits="userSpaceOnUse" x1="70" y1="404" x2="412" y2="124"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#5ec8ff"/></linearGradient><linearGradient id="auB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2145"/><stop offset="1" stop-color="#061126"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#auB)"/><path d="M70 404L178 278L236 334L330 216L388 274L404 148" fill="none" stroke="url(#auG)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="412" cy="124" r="38" fill="#5ec8ff"/></svg></div>
     <h1 id="auH" class="au-title">BASS <span>Chart</span></h1>
     <div class="au-rule" aria-hidden="true"></div>
-    <p class="au-sub" id="auSub">Masuk untuk melanjutkan</p>
     <form id="auForm">
       <input type="text" id="auU" inputmode="text" enterkeyhint="next" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
       <input type="email" id="auE" inputmode="email" enterkeyhint="next" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" style="display:none">
@@ -249,6 +248,7 @@ select{border-radius:6px 0 0 6px}
       <input type="text" id="aKey" placeholder="API key (opsional)" spellcheck="false">
       <div class="row2"><button type="button" class="btn r on" id="aSave" style="flex:1;justify-content:center">Simpan</button><button type="button" class="btn r" id="aDemo" style="flex:1;justify-content:center">Mode demo</button></div>
     </details>
+    <p class="au-sub" id="auSub" style="margin:22px 0 -14px;text-transform:none;letter-spacing:.02em">Your Trading Tool Basstie</p>
   </div>
 </div>
 
@@ -749,7 +749,6 @@ function setView(v){
   show("auFg",v==="login");
   $("auGo").textContent={login:"Masuk",reg:"Daftar",fg1:"Kirim kode",fg2:"Ganti password"}[v];
   $("auMode").textContent=v==="login"?"Belum punya akun? Daftar":v==="reg"?"Sudah punya akun? Masuk":"Kembali ke halaman masuk";
-  $("auSub").textContent={login:"Masuk untuk melanjutkan",reg:"Buat akun baru",fg1:"Reset password",fg2:"Masukkan kode dari email"}[v];
   $("auErr").style.color="";
 }
 const setMode=r=>setView(r?"reg":"login");
