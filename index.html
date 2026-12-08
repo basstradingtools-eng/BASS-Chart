@@ -506,7 +506,7 @@ function buildArd(d,tf){
   const wrap=mkDiv("chp"),pP=mkDiv("chpane"),sp1=mkDiv("chsp"),pS=mkDiv("chpane"),sp2=mkDiv("chsp"),pM=mkDiv("chpane");
   wrap.append(pP,sp1,pS,sp2,pM);box.appendChild(wrap);
   const W0=Math.max(100,box.clientWidth);
-  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
+  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!0}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
   [chartS,chartM].forEach(c=>c.applyOptions({handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
@@ -803,10 +803,11 @@ function buildArd(d,tf){
   /* Overlay (zona S/D, BOS, sinyal Buy/Sell, roket, pita Bollinger, gambar) digambar lewat "primitive" Lightweight Charts:
      digambar di pass render yang SAMA dengan candle, jadi selalu sinkron (tidak ada bayangan / tertinggal 1 frame) dan tidak ada canvas ekstra
      seukuran layar yang dibersihkan + digambar ulang 60x/detik. Bila primitive tidak tersedia / tidak jalan, otomatis pakai canvas lama (cadangan). */
-  const paintP=(ctx,w,h,right,pb)=>{
+  const paintP=(ctx,w,h,right,pb,layer)=>{
+    const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
     ctx.save();
     try{
-        if(IC.opts.bol&&R.bb){
+        if(layer!=="f"&&IC.opts.bol&&R.bb){
           const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();
           if(vr){
             const i0=Math.max(0,Math.floor(vr.from)-1),i1=Math.min(n-1,Math.ceil(vr.to)+1),xs=[],yu=[],yl=[];
@@ -814,33 +815,35 @@ function buildArd(d,tf){
             if(xs.length>1){ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.beginPath();ctx.moveTo(xs[0],yu[0]);for(let k=1;k<xs.length;k++)ctx.lineTo(xs[k],yu[k]);for(let k=xs.length-1;k>=0;k--)ctx.lineTo(xs[k],yl[k]);ctx.closePath();ctx.fillStyle="rgba(33,150,243,0.05)";ctx.fill();ctx.restore()}
           }
         }
-        if(IC.opts.sd){
-          const ts=chart.timeScale(),X=i=>{const x=ts.logicalToCoordinate(Math.max(0,Math.min(n-1,i)));return x===null?0:x},Y=p=>cs.priceToCoordinate(p);
+        if(layer!=="f"&&IC.opts.sd){
+          const ts=chart.timeScale(),X=i=>{const x=ts.logicalToCoordinate(Math.max(0,Math.min(n-1,i)));return x===null?0:sn(x)},Y=p=>cs.priceToCoordinate(p);
           ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
-          R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null)return;const x1=Math.max(0,X(z.left)),top=Math.min(y1,y2),hh=Math.abs(y2-y1);
+          const px1=1/dpr;
+          R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null)return;const x1=Math.max(0,X(z.left)),top=sn(Math.min(y1,y2)),bot=sn(Math.max(y1,y2)),hh=Math.max(px1,bot-top);
+            if(bot<-2||top>pb+2)return;
             ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.30)":"rgba(0,255,255,0.30)";ctx.fillRect(x1,top,right-x1,hh);
-            ctx.strokeStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.lineWidth=1;ctx.strokeRect(x1+.5,top+.5,right-x1,hh);
-            const ym=(y1+y2)/2;ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.beginPath();ctx.moveTo(x1,ym);ctx.lineTo(right,ym);ctx.stroke()});
-          R.bos.forEach(b=>{const y=Y(b.mid);if(y===null)return;ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
+            ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.fillRect(x1,top,right-x1,px1);ctx.fillRect(x1,top+hh-px1,right-x1,px1);ctx.fillRect(x1,top,px1,hh);
+            const ym=cr((top+top+hh)/2,px1);ctx.fillStyle="rgba(255,255,255,0.35)";ctx.fillRect(x1,ym-px1/2,right-x1,px1)});
+          R.bos.forEach(b=>{const y0=Y(b.mid);if(y0===null)return;const y=cr(y0,px1);ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.lineWidth=px1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
           ctx.restore();
         }
-        if(IC.opts.ut||IC.opts.rk){
-          const ts=chart.timeScale(),vr0=ts.getVisibleLogicalRange(),vi0=vr0?Math.floor(vr0.from)-60:-1e9,vi1=vr0?Math.ceil(vr0.to)+60:1e9,px=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:x},
+        if(layer!=="b"&&(IC.opts.ut||IC.opts.rk)){
+          const ts=chart.timeScale(),vr0=ts.getVisibleLogicalRange(),vi0=vr0?Math.floor(vr0.from)-60:-1e9,vi1=vr0?Math.ceil(vr0.to)+60:1e9,px=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:sn(x)},
             rr=(x,y,ww,hh,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+ww,y,x+ww,y+hh,r);ctx.arcTo(x+ww,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+ww,y,r);ctx.closePath()};
           ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.textAlign="center";ctx.textBaseline="middle";
           IC.opts.ut&&R.utKeep.forEach(s=>{if(s.i<vi0||s.i>vi1)return;const x=px(s.i);if(!(x>-30&&x<right+30))return;
-            const a=ok(R.atr5[s.i])?R.atr5[s.i]:0,buy=s.t==="Buy",y=cs.priceToCoordinate(buy?R.L[s.i]-a*.3:R.H[s.i]+a*.3);if(y===null)return;
+            let a=ok(R.atr5[s.i])?R.atr5[s.i]:0,buy=s.t==="Buy",y=cs.priceToCoordinate(buy?R.L[s.i]-a*.3:R.H[s.i]+a*.3);if(y===null)return;y=sn(y);
             const bw=30,bh=16,pt=5,col=buy?"#4caf50":"#ff5252";ctx.fillStyle=col;ctx.beginPath();
             buy?(ctx.moveTo(x,y),ctx.lineTo(x-5,y+pt+1),ctx.lineTo(x+5,y+pt+1)):(ctx.moveTo(x,y),ctx.lineTo(x-5,y-pt-1),ctx.lineTo(x+5,y-pt-1));
             ctx.closePath();ctx.fill();rr(x-bw/2,buy?y+pt:y-pt-bh,bw,bh,3);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 11px Arial,sans-serif";ctx.fillText(s.t,x,(buy?y+pt:y-pt-bh)+bh/2+.5)});
           IC.opts.rk&&R.rocks.forEach(r=>{if(r.i<vi0||r.i>vi1)return;const x=px(r.i);if(!(x>-30&&x<right+30))return;
-            const a=ok(R.atr50[r.i])?R.atr50[r.i]:0;let y=cs.priceToCoordinate(R.L[r.i]-a*.6);if(y===null)return;
+            const a=ok(R.atr50[r.i])?R.atr50[r.i]:0;let y=cs.priceToCoordinate(R.L[r.i]-a*.6);if(y===null)return;y=sn(y);
             if(IC.opts.ut){const bs=R.utKeep.find(q=>q.i===r.i&&q.t==="Buy");if(bs){const a5=ok(R.atr5[bs.i])?R.atr5[bs.i]:0,yb=cs.priceToCoordinate(R.L[bs.i]-a5*.3);if(yb!==null)y=Math.max(y,yb+5+16+3+14)}} /* rocket di bawah label Buy bila satu bar */
             ctx.fillStyle="#FFD600";rr(x-17,y-14,34,28,4);ctx.fill();ctx.fillStyle=r.done?"#234fdf":"#2152d8";rr(x-12,y-10,24,20,4);ctx.fill();
             ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
           ctx.restore();
         }
-        if(IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
+        if(layer!=="b"&&IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
     }catch(e){}
     ctx.restore();
   };
@@ -848,17 +851,19 @@ function buildArd(d,tf){
     if(!IC.opts.srsi)return;
     const y80=srKS.priceToCoordinate(80),y20=srKS.priceToCoordinate(20);
     if(y80===null||y20===null)return;
-    ctx.save();ctx.fillStyle="rgba(33,150,243,0.10)";ctx.fillRect(0,y80,right,y20-y80);ctx.restore();
+    const d=window.devicePixelRatio||1,a=Math.round(y80*d)/d,b=Math.round(y20*d)/d;ctx.save();ctx.fillStyle="rgba(33,150,243,0.10)";ctx.fillRect(0,a,right,b-a);ctx.restore();
   };
   let usePrim=false,primDrew=false,reqUpd=null;
   const tsH=()=>{try{return chart.timeScale().height()||0}catch(e){return 26}};
-  const rendP={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{primDrew=true;const W=sc.mediaSize.width,H=sc.mediaSize.height;paintP(sc.context,W,H+tsH(),W,H)})}};
+  const rendP={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{primDrew=true;const W=sc.mediaSize.width,H=sc.mediaSize.height;paintP(sc.context,W,H+tsH(),W,H,"f")})}};
+  const rendB={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{primDrew=true;const W=sc.mediaSize.width,H=sc.mediaSize.height;paintP(sc.context,W,H+tsH(),W,H,"b")})}};
   const rendS={draw(target){if(!target||!target.useMediaCoordinateSpace)return;target.useMediaCoordinateSpace(sc=>{paintS(sc.context,sc.mediaSize.width,sc.mediaSize.width)})}};
   const primP={attached(p){reqUpd=p&&p.requestUpdate||null},detached(){reqUpd=null},updateAllViews(){},paneViews(){return[{zOrder(){return"top"},renderer(){return rendP}}]}};
+  const primB={updateAllViews(){},paneViews(){return[{zOrder(){return"bottom"},renderer(){return rendB}}]}};
   const primS={updateAllViews(){},paneViews(){return[{zOrder(){return"bottom"},renderer(){return rendS}}]}};
   try{
-    if(typeof cs.attachPrimitive==="function"&&typeof srKS.attachPrimitive==="function"){cs.attachPrimitive(primP);srKS.attachPrimitive(primS);usePrim=true}
-  }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
+    if(typeof cs.attachPrimitive==="function"&&typeof srKS.attachPrimitive==="function"){cs.attachPrimitive(primP);cs.attachPrimitive(primB);srKS.attachPrimitive(primS);usePrim=true}
+  }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{cs.detachPrimitive(primB)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
 
   /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar (dicek berkala, bukan tiap frame) */
   const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW()},300);IC.alignT=alignT;
@@ -886,7 +891,7 @@ function buildArd(d,tf){
   const startLoop=()=>{if(!cvP){cvP=mkCv(pP);cvS=mkCv(pS)}IC.raf=requestAnimationFrame(loop)};
   if(usePrim){
     /* jaring pengaman: bila setelah 2 detik primitive belum pernah menggambar, pakai cara lama */
-    setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
+    setTimeout(()=>{if(IC.chart===chart&&usePrim&&!primDrew){usePrim=false;try{cs.detachPrimitive(primP)}catch(e){}try{cs.detachPrimitive(primB)}catch(e){}try{srKS.detachPrimitive(primS)}catch(e){}startLoop()}},2000);
   }else startLoop();
   if(window.ResizeObserver){IC.ro=new ResizeObserver(()=>{IC.chart&&layout()});IC.ro.observe(box)}
 
