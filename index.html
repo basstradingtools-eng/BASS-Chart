@@ -201,7 +201,9 @@ select{border-radius:6px 0 0 6px}
 #hd .btn .lbl,#chBarIc{display:none}
 #hd .btn.sq{width:28px;padding:0}
 #chSearch{width:56px;max-width:130px;padding:0 6px;font-size:14px;font-weight:600}
-#tfBtn{padding:0 6px}
+#tfBtn{min-width:0;width:auto;padding:0 5px;gap:3px;justify-content:center}
+#tfBtn .bi{font-size:10px}
+#hd>.grp,#hd>.tfwrap,#hd>.btn{flex:none}
 #chSug,.tfmenu{top:31px}
 #hdIcons{display:flex;flex:1 1 0;min-width:0;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #hdIcons::-webkit-scrollbar{display:none}
@@ -219,6 +221,15 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .lim-ov,.au{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 
 .sg .lg.gl{background:#26335a;font-size:15px;color:#fff}
+.sg .lg.gl{position:relative}
+.sg .lg.gl img{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;object-fit:cover;border-radius:50%}
+.sg .lg.gl.cr img{object-fit:contain}
+.sg .lg.gl.fx{background:transparent;overflow:visible}
+.sg .lg.gl.fx .fl{position:absolute;width:20px;height:20px;border-radius:50%;overflow:hidden;background:#26335a;border:1.5px solid #0f1626;box-sizing:border-box}
+.sg .lg.gl.fx .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg .lg.gl.fx .fl.a{left:0;top:0;z-index:1}
+.sg .lg.gl.fx .fl.b{right:0;bottom:0;z-index:2}
+.sg .lg.gl.mt{font-size:12px;font-weight:800;letter-spacing:-.02em;text-shadow:none}
 .sg .mk.gl{background:#3a2f1f;color:#ffcf7a}
 .mkp-box{max-width:600px}
 .mkp-q{width:100%;box-sizing:border-box;margin:0 0 8px;height:34px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit}
@@ -390,6 +401,32 @@ const GL_CAT=[
 ];
 const GL_FLAT=[],GL_MAP={};
 GL_CAT.forEach((c,ci)=>c.gr.forEach(g=>g[1].forEach(x=>{const o={s:x[0],l:x[1],n:x[2]||"",m:"GL",ci,e:c.e,k:c.k,g:g[0]};GL_FLAT.push(o);GL_MAP[o.s]=o})));
+/* ===== Ikon instrumen GL: bendera (indeks & FX), logo koin (kripto), lencana logam / emoji (komoditas) ===== */
+const GL_FLAG={"^JKSE":"id","^STI":"sg","^KLSE":"my","^SET.BK":"th","PSEI.PS":"ph","^N225":"jp","^HSI":"hk","000001.SS":"cn","399001.SZ":"cn","^KS11":"kr","^TWII":"tw","^AXJO":"au","^NZ50":"nz","^BSESN":"in","^NSEI":"in","^GSPC":"us","^DJI":"us","^IXIC":"us","^NDX":"us","^RUT":"us","^VIX":"us","^GSPTSE":"ca","^BVSP":"br","^MXX":"mx","^MERV":"ar","^FTSE":"gb","^GDAXI":"de","^FCHI":"fr","^STOXX50E":"eu","^STOXX":"eu","^IBEX":"es","FTSEMIB.MI":"it","^AEX":"nl","^SSMI":"ch","^BFX":"be","^OMXS30":"se","^TA125.TA":"il","^TASI.SR":"sa","^J203.JO":"za","^CASE30":"eg","EIDO":"id","DX-Y.NYB":"us"};
+const GL_CFLAG={USD:"us",EUR:"eu",GBP:"gb",JPY:"jp",CHF:"ch",AUD:"au",CAD:"ca",NZD:"nz",IDR:"id",SGD:"sg",CNY:"cn",MYR:"my",HKD:"hk",KRW:"kr",THB:"th",INR:"in",PHP:"ph",TWD:"tw",VND:"vn",TRY:"tr",ZAR:"za",MXN:"mx",BRL:"br"};
+const GL_METAL={"GC=F":["Au","#e8b923","#5a4300"],"SI=F":["Ag","#c3ccd8","#2f3a4a"],"PL=F":["Pt","#dfe5ec","#3a4658"],"PA=F":["Pd","#a9b4c2","#26313f"],"HG=F":["Cu","#c8793a","#fff"]};
+const GL_CEMO={"CL=F":"🛢️","BZ=F":"🛢️","NG=F":"🔥","HO=F":"🌡️","RB=F":"⛽","ZC=F":"🌽","ZW=F":"🌾","ZS=F":"🌱","ZL=F":"🌱","ZM=F":"🌱","ZO=F":"🌾","ZR=F":"🍚","KC=F":"☕","CC=F":"🍫","SB=F":"🍬","CT=F":"🧶","OJ=F":"🍊","LE=F":"🐄","GF=F":"🐂","HE=F":"🐖"};
+function glImgErr(im){const a=im.getAttribute("data-alt");if(a){im.removeAttribute("data-alt");im.src=a}else im.remove()}
+const glFlagImg=c=>c?'<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://flagcdn.com/w80/'+c+'.png" onerror="glImgErr(this)">':"";
+function glIcon(sym){
+  const x=glInfo(sym),k=x.k;
+  if(k==="FX"){
+    const p=String(x.l||"").split("/");
+    if(p.length===2&&GL_CFLAG[p[0]]&&GL_CFLAG[p[1]])return'<span class="lg gl fx"><span class="fl a">'+glFlagImg(GL_CFLAG[p[0]])+'</span><span class="fl b">'+glFlagImg(GL_CFLAG[p[1]])+'</span></span>';
+    return'<span class="lg gl">'+glFlagImg(GL_FLAG[sym])+(GL_FLAG[sym]?"":x.e)+'</span>';
+  }
+  if(k==="KRIPTO"){
+    const c=String(x.l||"").split("/")[0].toLowerCase().replace(/[^a-z0-9]/g,"");
+    return'<span class="lg gl cr" style="font-size:11px">'+esc(c.slice(0,3).toUpperCase())+'<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://assets.coincap.io/assets/icons/'+c+'@2x.png" data-alt="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/'+c+'.png" onerror="glImgErr(this)"></span>';
+  }
+  if(k==="KOMODITI"){
+    const m=GL_METAL[sym];
+    if(m)return'<span class="lg gl mt" style="background:linear-gradient(145deg,'+m[1]+',#00000033 140%);color:'+m[2]+'">'+m[0]+'</span>';
+    return'<span class="lg gl">'+(GL_CEMO[sym]||x.e)+'</span>';
+  }
+  if(GL_FLAG[sym])return'<span class="lg gl">'+glFlagImg(GL_FLAG[sym])+'</span>';
+  return'<span class="lg gl">'+(x.ci<0?"🌐":"🌍")+'</span>';
+}
 const GL_NORM=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const glInfo=sym=>GL_MAP[sym]||{s:sym,l:sym,n:"",m:"GL",e:"🌐",k:"GL",g:"",ci:-1};
 const glLabel=sym=>glInfo(sym).l;
@@ -986,7 +1023,7 @@ const sgLogoLoad=u=>{
   im.src=u;
 };
 const sgMk=x=>'<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span>";
-const sgLg=x=>{if(x.m==="GL")return'<span class="lg gl">'+glInfo(x.s).e+'</span>';const u=sgLogo(x);return'<span class="lg" data-u="'+u+'" style="background:'+(sgImgOk[u]?"#fff":sgColor(x.s))+'">'+(sgImgOk[u]?'<img alt="" referrerpolicy="no-referrer" decoding="async" src="'+u+'">':esc(x.s.slice(0,2)))+'</span>'};
+const sgLg=x=>{if(x.m==="GL")return glIcon(x.s);const u=sgLogo(x);return'<span class="lg" data-u="'+u+'" style="background:'+(sgImgOk[u]?"#fff":sgColor(x.s))+'">'+(sgImgOk[u]?'<img alt="" referrerpolicy="no-referrer" decoding="async" src="'+u+'">':esc(x.s.slice(0,2)))+'</span>'};
 /* Baris saran dipakai ulang (tidak dibuat ulang tiap ketikan / tombol panah), jadi logo tidak berkedip dan tidak dimuat ulang. */
 const sgRows={};
 function sgRow(x){
@@ -1282,7 +1319,7 @@ function mkOpen(){
       let ch="";
       c.gr.forEach(g=>{
         const it=g[1].filter(x=>!q||glScore(Object.assign({},x,{}),q)<9||GL_NORM(x[1]+x[0]+x[2]).indexOf(GL_NORM(q))>=0);
-        const rows=it.map(x=>'<div class="sg'+(chCur.mk==="GL"&&chCur.t===x[0]?" cur":"")+'" data-s="'+esc(x[0])+'"><span class="lg gl">'+c.e+'</span><span class="tx"><div class="tk">'+esc(x[1])+'</div><div class="nm">'+esc(x[2]||x[0])+'</div></span></div>').join("");
+        const rows=it.map(x=>'<div class="sg'+(chCur.mk==="GL"&&chCur.t===x[0]?" cur":"")+'" data-s="'+esc(x[0])+'">'+glIcon(x[0])+'<span class="tx"><div class="tk">'+esc(x[1])+'</div><div class="nm">'+esc(x[2]||x[0])+'</div></span></div>').join("");
         if(rows)ch+='<div class="mkp-g">'+esc(g[0])+'</div><div class="mkp-grid">'+rows+'</div>';
       });
       if(ch)h+=(mkCat?"":'<div class="mkp-c">'+c.e+" "+esc(c.n)+'</div>')+ch;
