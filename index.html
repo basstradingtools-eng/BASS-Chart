@@ -1433,6 +1433,9 @@ function alDlg(){
    +'<div class="al-f"><label>Beri tahu bila muncul sinyal</label><div class="al-sg"><label><input type="checkbox" id="alB" checked> BUY</label><label><input type="checkbox" id="alS" checked> SELL</label><label><input type="checkbox" id="alR" checked> \u{1F680} Rocket</label></div></div>'
    +'<div class="al-f"><label class="al-ck"><input type="checkbox" id="alCc"> Tunggu candle close (lebih pasti, telat satu candle)</label></div>'
    +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'
+   +'<div id="ntBox"><div class="al-h">Notifikasi ke HP (ntfy.sh)</div><div class="al-note" id="ntNote">Memuat...</div>'
+   +'<div class="al-f" style="display:flex;gap:6px;flex-wrap:wrap"><input type="text" id="ntTp" maxlength="64" placeholder="Topik ntfy" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 180px;min-width:0;height:34px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit;padding:0 8px">'
+   +'<button type="button" class="btn r" id="ntGen" style="float:none">Buat topik</button><button type="button" class="btn r" id="ntSave" style="float:none">Simpan</button><button type="button" class="btn r" id="ntTest" style="float:none">Kirim tes</button></div></div>'
    +'<div class="al-h">Alert aktif</div><div id="alList"></div></div>';
   document.body.appendChild(ov);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()},msg=t=>{$("alMsg").textContent=t||""};
@@ -1441,7 +1444,7 @@ function alDlg(){
     if(!chCur.t){msg("Buka sebuah ticker dulu.");return}
     const sig={b:$("alB").checked,s:$("alS").checked,r:$("alR").checked};
     if(!sig.b&&!sig.s&&!sig.r){msg("Pilih minimal satu sinyal.");return}
-    const item={t:chCur.t,m:chCur.mk,tf:$("alTf").value,sig,cc:$("alCc").checked};
+    const item={t:chCur.t,m:chCur.mk,tf:$("alTf").value,sig,cc:$("alCc").checked,lb:chCur.mk==="GL"?glLabel(chCur.t):chCur.t};
     if("Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{const n=ov.querySelector(".al-note");if(n)n.textContent=alNoteTxt()})}catch(e){}}
     try{const C=window.AudioContext||window.webkitAudioContext;if(C){alAudio=alAudio||new C();if(alAudio.state==="suspended")alAudio.resume()}}catch(e){}
     $("alAdd").disabled=!0;msg("Menyimpan...");
@@ -1456,7 +1459,18 @@ function alDlg(){
     if(rm){e.stopPropagation();const a=AL[+rm.dataset.d];if(!a)return;alReq("alertDel",{id:a.id}).then(r=>{AL=r&&r.list||[];delete alSeen[a.id];alSeenSave();alCount();alRender();msg("Alert dihapus.")}).catch(err=>msg(sesMsg(err)||"Gagal menghapus alert."));return}
     if(row){const a=AL[+row.dataset.i];if(a){close();alOpenChart(a)}}
   });
-  alRender();alLoad();
+  ntInit(msg);alRender();alLoad();
+}
+function ntInit(msg){
+  const box=$("ntBox");if(!box)return;
+  if(isDemo()){box.style.display="none";return}
+  const note=$("ntNote"),tp=$("ntTp");
+  const show=r=>{tp.value=r&&r.topic||"";note.textContent=(r&&r.topic?"Berlangganan topik ini di aplikasi ntfy (Android / iOS), lalu alert dikirim ke HP walau BASS Chart ditutup. ":"Buat topik, lalu berlangganan topik itu di aplikasi ntfy (Android / iOS). ")+(r&&r.on?"Pengecekan server aktif (tiap 1 menit).":"Pengecekan server belum diaktifkan oleh admin (jalankan pasangTriggerAlert di Apps Script).")+" Anggap topik seperti password: siapa pun yang tahu topik bisa membacanya."};
+  const err=e=>{if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}msg(sesMsg(e)||(e&&e.message)||"Gagal.")};
+  favReq("ntfyGet").then(show).catch(e=>{note.textContent="Notifikasi ntfy belum tersedia di server ini (perbarui Code.gs).";err(e)});
+  $("ntGen").onclick=()=>favReq("ntfySet",{gen:1}).then(r=>{show(r);msg("Topik dibuat. Salin ke aplikasi ntfy.")}).catch(err);
+  $("ntSave").onclick=()=>favReq("ntfySet",{topic:tp.value.trim()}).then(r=>{show(r);msg(r.topic?"Topik disimpan.":"Topik dihapus, notifikasi ntfy mati.")}).catch(err);
+  $("ntTest").onclick=()=>{msg("Mengirim tes...");favReq("ntfyTest").then(()=>msg("Tes terkirim. Cek aplikasi ntfy di HP.")).catch(err)};
 }
 $("alBtn").onclick=alDlg;
 
