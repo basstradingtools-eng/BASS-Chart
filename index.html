@@ -182,6 +182,8 @@ select{border-radius:6px 0 0 6px}
 #hd{padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:3px;gap:4px}
 #chBar{padding-top:2px;padding-bottom:2px}
 }
+/* toolbar gambar: tinggi mengikuti isi, bukan ditarik sampai bawah; kalau isi lebih tinggi dari chart, bisa di-scroll */
+.dw-bar{bottom:auto;height:auto;max-height:calc(100% - 44px - 34px)}
 /* phone/tablet: sembunyikan tombol zoom - + reset (cubit layar tetap bisa) */
 @media(pointer:coarse){.chzm{display:none!important}}
 /* safe-area for fullscreen overlays (must stay last) */
