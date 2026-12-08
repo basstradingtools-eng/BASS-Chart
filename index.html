@@ -599,7 +599,7 @@ function buildArd(d,tf){
   };
   IC.layout=layout;
   /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
-  const CRX={on:!1,set(on){this.on=on;charts.forEach(c=>{try{c.applyOptions({handleScroll:on?{pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}:{pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!1}})}catch(e){}});[pP,pS,pM].forEach(e=>e.style.touchAction=on?"none":"");if(!on)this.clr()},clr(){charts.forEach(c=>{try{c.clearCrosshairPosition&&c.clearCrosshairPosition()}catch(e){}})}};
+  const CRX={on:!1,set(on){this.on=on;charts.forEach(c=>{try{c.applyOptions({handleScroll:on?{pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}:{pressedMouseMove:!0,horzTouchDrag:!0,vertTouchDrag:!1}})}catch(e){}});[pP,pS,pM].forEach(e=>e.style.touchAction=on?"none":"");if(!on)this.clr();this.vis&&this.vis()},vis:null,clr(){charts.forEach(c=>{try{c.clearCrosshairPosition&&c.clearCrosshairPosition()}catch(e){}})}};
   const axisScale=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st);
     let drag=null,lt=0;
@@ -810,7 +810,12 @@ function buildArd(d,tf){
   const xPanes=[pP,pS,pM];
   const botK=()=>{for(let j=2;j>=0;j--){if(xPanes[j].__tsh>0)return j}return 0};
   let xs=!1,curK=-1,rafX=0,pend=null,pinch=!1;
-  const setOwner=k=>{curK=k;charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:j===k,labelVisible:j===k},vertLine:{visible:j===k,labelVisible:!0}}})}catch(e){}})};
+  /* Di layar sentuh, garis crosshair HANYA tampil saat mode tekan-tahan 1 jari aktif (CRX.on); crosshair bawaan chart (long-tap 240ms / saat cubit) disembunyikan. */
+  const crxShow=()=>!TCH||CRX.on;
+  const applyVis=()=>{const sh=crxShow();charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:sh&&j===curK,labelVisible:sh&&j===curK},vertLine:{visible:sh,labelVisible:sh}}})}catch(e){}})};
+  const setOwner=k=>{curK=k;applyVis()};
+  CRX.vis=()=>{applyVis();pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
+  if(TCH)applyVis();
   const flushX=()=>{
     rafX=0;const q=pend;pend=null;if(!q)return;
     const k=q.k,i=q.i;
@@ -828,7 +833,7 @@ function buildArd(d,tf){
   const claim=e=>{if(pinch)return;const j=ownerOf(e);if(j<0||j===curK)return;setOwner(j);pend={k:j,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
   /* Cubit (2 jari) = zoom: crosshair tidak boleh muncul selama cubitan; baru boleh lagi setelah semua jari diangkat. */
   const pinchKick=()=>{pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
-  wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>=2){pinch=!0;try{CRX.on&&CRX.set(!1)}catch(_){}pinchKick()}},{capture:!0,passive:!0});
+  wrap.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>=2){pinch=!0;try{CRX.on?CRX.set(!1):(CRX.clr(),applyVis())}catch(_){}pinchKick()}},{capture:!0,passive:!0});
   wrap.addEventListener("touchmove",e=>{if(pinch)pinchKick()},{capture:!0,passive:!0});
   const pinchEnd=e=>{if(!e.touches||e.touches.length===0){pinch=!1}};
   wrap.addEventListener("touchend",pinchEnd,!0);wrap.addEventListener("touchcancel",pinchEnd,!0);
@@ -837,7 +842,7 @@ function buildArd(d,tf){
   wrap.addEventListener("mousemove",e=>{if(!e.buttons||e.buttons===0)claim(e)},!0);
   charts.forEach((c,k)=>c.subscribeCrosshairMove(p=>{
     if(xs||k!==curK)return;
-    const i=p&&p.time!==void 0?idxOf[p.time]:void 0;
+    const i=(!crxShow()||pinch)?void 0:(p&&p.time!==void 0?idxOf[p.time]:void 0);
     pend={k,i};if(!rafX)rafX=requestAnimationFrame(flushX);
   }));
 
