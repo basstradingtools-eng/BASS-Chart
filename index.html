@@ -266,6 +266,8 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 #updBar[hidden]{display:none}
 /* safe-area for fullscreen overlays (must stay last) */
 .lim-ov,.au{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+/* Window Pasang Alert di HP: turun di bawah jam / baterai / sinyal (min. 68px dari atas layar, atau safe-area + 30px bila lebih besar); tinggi kotak menyesuaikan sisa layar. */
+@media (pointer:coarse),(max-width:700px){#alOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#alOv .lim-box{max-height:100%}}
 
 .sg .lg.gl{background:#26335a;font-size:15px;color:#fff}
 .sg .lg.gl{position:relative}
@@ -727,6 +729,9 @@ function buildArd(d,tf){
   const paneGesture=(el,ch,st)=>{
     const refresh=mkRefresh(el,ch,st),ensure=()=>capState(el,ch,st),setRng=frameGate(r=>ch.timeScale().setVisibleLogicalRange(r),14);
     const inAxis=t=>{const r=el.getBoundingClientRect();return t.clientX-r.left>r.width-ch.priceScale("right").width()-2};
+    /* Lebar area plot dihitung dari panel sendiri: ts.width() mengembalikan 0 untuk panel yang sumbu waktunya disembunyikan (panel harga & Stoch RSI saat ada panel di bawahnya),
+       sehingga dulu faktor geser waktu = 0 dan chart tidak bergeser sama sekali. */
+    const plotW=()=>{let w=0;try{w=el.clientWidth-ch.priceScale("right").width()-ch.priceScale("left").width()}catch(_){}return w>0?w:el.clientWidth};
     const clampZ=z=>Math.max(.02,Math.min(30,z));
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
     const doPan=(o0,dy,DZ)=>{const eff=dy-Math.sign(dy)*DZ;st.o=Math.max(-10,Math.min(10,o0+eff/hpx()*st.z));refresh()};
@@ -745,7 +750,7 @@ function buildArd(d,tf){
     /* Geser sentuh yang DIMULAI vertikal: pustaka chart menganggapnya gulir halaman (vertTouchDrag mati) dan berhenti menggeser waktu untuk sisa sentuhan itu,
        sehingga chart hanya bisa naik-turun. Keputusan pustaka diniru di sini (sentuhan pertama dengan |dx|+|dy| >= 5: |dy| > |dx| = dibuang). Bila dibuang,
        sumbu waktu digeser oleh kode ini (posisi mutlak dari awal sentuhan, sama seperti pustaka), jadi gerak bebas ke segala arah. Geser yang dimulai horizontal tetap ditangani pustaka. */
-    const tpanInit=g=>{try{const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),W=ts.width();if(vr&&W>40){g.vr0=vr;g.k=(vr.to-vr.from+1)/W}}catch(_){}return g};
+    const tpanInit=g=>{try{const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),W=plotW();if(vr&&W>40){g.vr0=vr;g.k=(vr.to-vr.from+1)/W}}catch(_){}return g};
     const tpan=(g,x,y)=>{
       if(!g.t||!g.vr0)return;
       const dx=x-g.x,dy=y-g.y;
@@ -824,7 +829,7 @@ function buildArd(d,tf){
         if(inAxis(e)||(e.target.closest&&e.target.closest(".chzm,.dw-bar,.dw-fly,.dw-ft,.dw-hint,.dw-pop,button,input")))return;
         const r=el.getBoundingClientRect();if(e.clientY-r.top>r.height-(el.__tsh||0))return;
         g={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:!1,v:!1,dx:0,dy:0,k:0,vr0:null};
-        try{const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),W=ts.width();if(vr&&W>40){g.vr0=vr;g.k=(vr.to-vr.from+1)/W}}catch(_){}
+        try{const ts=ch.timeScale(),vr=ts.getVisibleLogicalRange(),W=plotW();if(vr&&W>40){g.vr0=vr;g.k=(vr.to-vr.from+1)/W}}catch(_){}
       };
       const pm=e=>{
         if(!el.isConnected){off();return}
