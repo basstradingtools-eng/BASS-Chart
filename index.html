@@ -725,7 +725,7 @@ function buildArd(d,tf){
     if(el===pP)mk("bi-fullscreen","Mode candle penuh: sembunyikan / tampilkan Stoch RSI & MACD",()=>{IC.full=!IC.full;IC.layout&&IC.layout()});
     el.appendChild(zb2);
     el.addEventListener("wheel",e=>{
-      if(e.target.closest&&e.target.closest(".chzm"))return;
+      if(e.target.closest&&e.target.closest(".chzm,.dw-bar,.dw-fly"))return;
       const r=el.getBoundingClientRect();
       if(e.clientX-r.left>r.width-ch.priceScale("right").width()-2)return;
       if(e.altKey){
@@ -836,9 +836,12 @@ function buildArd(d,tf){
   const setOwner=k=>{curK=k;applyVis()};
   CRX.vis=()=>{applyVis();pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
   if(TCH)applyVis();
+  const xLn=xPanes.map(el=>{const l=document.createElement("div");l.style.cssText="position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #9aa7c4;pointer-events:none;z-index:4;display:none";el.appendChild(l);return l});
+  const setXLn=(k,x)=>{xLn.forEach((l,j)=>{const on=x!==void 0&&j!==k&&xPanes[j].style.display!=="none";if(on){l.style.left=Math.round(x)+"px";l.style.bottom=(xPanes[j].__tsh||0)+"px"}l.style.display=on?"":"none"})};
   const flushX=()=>{
     rafX=0;const q=pend;pend=null;if(!q)return;
     const k=q.k,i=q.i;
+    setXLn(k,pinch?void 0:q.x);
     if(pinch){xs=!0;try{charts.forEach(o=>{o.clearCrosshairPosition&&o.clearCrosshairPosition()})}catch(e){}finally{xs=!1}showLeg(n-1);return}
     showLeg(i===void 0?n-1:i);
     xs=!0;
@@ -865,7 +868,7 @@ function buildArd(d,tf){
   charts.forEach((c,k)=>c.subscribeCrosshairMove(p=>{
     if(xs||k!==curK)return;
     const i=(!crxShow()||pinch)?void 0:(p&&p.time!==void 0?idxOf[p.time]:void 0);
-    pend={k,i};if(!rafX)rafX=requestAnimationFrame(flushX);
+    pend={k,i,x:(i===void 0&&!pinch&&crxShow()&&p&&p.point)?p.point.x:void 0};if(!rafX)rafX=requestAnimationFrame(flushX);
   }));
 
   /* ---------- kanvas overlay: zona S/D, sinyal (panel harga) dan pita 20-80 (Stoch RSI) ---------- */
