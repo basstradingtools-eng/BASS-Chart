@@ -40,8 +40,8 @@ select{border-radius:6px 0 0 6px}
 #chSug.show{display:block}
 .sg{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:7px;cursor:pointer}
 .sg.on,.sg:hover{background:#1c2a4e}
-.sg .lg{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;object-fit:contain;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
-.sg .lg img{width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}
+.sg .lg,.wl-r .lg{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;object-fit:contain;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+.sg .lg img,.wl-r .lg img{width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}
 .sg .tx{flex:1 1 auto;min-width:0}
 .sg .tk{font-weight:700;font-size:13.5px;color:#f2f6ff}
 .sg .nm{font-size:12px;color:#8d9bbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -273,16 +273,16 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 /* Window Pasang Alert di HP: turun di bawah jam / baterai / sinyal (min. 68px dari atas layar, atau safe-area + 30px bila lebih besar); tinggi kotak menyesuaikan sisa layar. */
 @media (pointer:coarse),(max-width:700px){#alOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#alOv .lim-box{max-height:100%}}
 
-.sg .lg.gl{background:#26335a;font-size:15px;color:#fff}
-.sg .lg.gl{position:relative}
-.sg .lg.gl img{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;object-fit:cover;border-radius:50%}
-.sg .lg.gl.cr img{object-fit:contain}
-.sg .lg.gl.fx{background:transparent;overflow:visible}
-.sg .lg.gl.fx .fl{position:absolute;width:20px;height:20px;border-radius:50%;overflow:hidden;background:#26335a;border:1.5px solid #0f1626;box-sizing:border-box}
-.sg .lg.gl.fx .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sg .lg.gl.fx .fl.a{left:0;top:0;z-index:1}
-.sg .lg.gl.fx .fl.b{right:0;bottom:0;z-index:2}
-.sg .lg.gl.mt{font-size:12px;font-weight:800;letter-spacing:-.02em;text-shadow:none}
+.sg .lg.gl,.wl-r .lg.gl{background:#26335a;font-size:15px;color:#fff}
+.sg .lg.gl,.wl-r .lg.gl{position:relative}
+.sg .lg.gl img,.wl-r .lg.gl img{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;object-fit:cover;border-radius:50%}
+.sg .lg.gl.cr img,.wl-r .lg.gl.cr img{object-fit:contain}
+.sg .lg.gl.fx,.wl-r .lg.gl.fx{background:transparent;overflow:visible}
+.sg .lg.gl.fx .fl,.wl-r .lg.gl.fx .fl{position:absolute;width:20px;height:20px;border-radius:50%;overflow:hidden;background:#26335a;border:1.5px solid #0f1626;box-sizing:border-box}
+.sg .lg.gl.fx .fl img,.wl-r .lg.gl.fx .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg .lg.gl.fx .fl.a,.wl-r .lg.gl.fx .fl.a{left:0;top:0;z-index:1}
+.sg .lg.gl.fx .fl.b,.wl-r .lg.gl.fx .fl.b{right:0;bottom:0;z-index:2}
+.sg .lg.gl.mt,.wl-r .lg.gl.mt{font-size:12px;font-weight:800;letter-spacing:-.02em;text-shadow:none}
 .sg .mk.gl{background:#3a2f1f;color:#ffcf7a}
 .mkp-box{max-width:600px}
 .mkp-q{width:100%;box-sizing:border-box;margin:0 0 8px;height:34px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit}
@@ -490,6 +490,7 @@ const GL_CFLAG={USD:"us",EUR:"eu",GBP:"gb",JPY:"jp",CHF:"ch",AUD:"au",CAD:"ca",N
 const GL_METAL={"GC=F":["Au","#e8b923","#5a4300"],"SI=F":["Ag","#c3ccd8","#2f3a4a"],"PL=F":["Pt","#dfe5ec","#3a4658"],"PA=F":["Pd","#a9b4c2","#26313f"],"HG=F":["Cu","#c8793a","#fff"]};
 const GL_CEMO={"CL=F":"🛢️","BZ=F":"🛢️","NG=F":"🔥","HO=F":"🌡️","RB=F":"⛽","ZC=F":"🌽","ZW=F":"🌾","ZS=F":"🌱","ZL=F":"🌱","ZM=F":"🌱","ZO=F":"🌾","ZR=F":"🍚","KC=F":"☕","CC=F":"🍫","SB=F":"🍬","CT=F":"🧶","OJ=F":"🍊","LE=F":"🐄","GF=F":"🐂","HE=F":"🐖"};
 const tvDate=t=>{const iso=typeof t=="number"?chIso(t):String(t),d=new Date(iso.slice(0,10)+"T00:00:00Z"),M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getUTCMonth()],y="'"+iso.slice(2,4);return /^(M|3M|6M|12M)$/.test(CH_CUR_TF)?M+" "+y:"Sun Mon Tue Wed Thu Fri Sat".split(" ")[d.getUTCDay()]+" "+iso.slice(8,10)+" "+M+" "+y+(typeof t=="number"?"  "+iso.slice(11,16):"")};
+window.glImgErr=glImgErr;
 function glImgErr(im){const a=im.getAttribute("data-alt");if(a){im.removeAttribute("data-alt");im.src=a}else im.remove()}
 const glFlagImg=c=>c?'<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://flagcdn.com/w80/'+c+'.png" onerror="glImgErr(this)">':"";
 function glIcon(sym){
