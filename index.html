@@ -364,8 +364,10 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .ip-r[aria-checked=true] .ip-sw{background:var(--ac)}.ip-r[aria-checked=true] .ip-sw::after{transform:translateX(14px);background:#fff}
 .ip-sum{padding:10px 14px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);margin-top:6px}.ip-sum:empty{display:none}
 @media(min-width:900px){#indP{width:340px}body.ind-on{right:340px}body.ind-on #hdTg{right:346px}}
-@media(orientation:portrait){body.ios-bar #chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),34px)}}
-@media(orientation:landscape){body.ios-bar #chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),21px)}}
+@media(orientation:portrait){body.ios-bar #chBox{margin-bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 18px + var(--iosx,0px))}}
+@media(orientation:landscape){body.ios-bar #chBox{margin-bottom:calc(max(env(safe-area-inset-bottom,0px),21px) + 18px + var(--iosx,0px))}}
+/* HP lain / browser biasa: sisakan sedikit ruang bawah agar label tanggal tidak menempel di tepi layar */
+@media(pointer:coarse){body:not(.ios-bar) #chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),8px)}}
 </style></head>
 <body>
 
@@ -473,9 +475,19 @@ document.getElementById("updGo").addEventListener("click",()=>location.reload())
 document.getElementById("updNo").addEventListener("click",()=>{bar.hidden=true});
 setTimeout(check,4000);setInterval(check,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();
+/* Cegah dialog iOS "Undo / Cancel" (muncul saat HP bergoyang karena sisa riwayat ketikan di kolom cari/login). */
+(function(){var TX='input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]),textarea',dirty=new Set();
+function flush(el){try{if(!el||!el.matches||!el.matches(TX)||!dirty.has(el))return;dirty.delete(el);var v=el.value;el.value=v+"\u200b";el.value=v}catch(e){}}
+function sweep(){dirty.forEach(function(el){if(el!==document.activeElement)el.isConnected?flush(el):dirty.delete(el)})}
+addEventListener("beforeinput",function(e){if(e.inputType==="historyUndo"||e.inputType==="historyRedo")e.preventDefault()},true);
+addEventListener("input",function(e){var t=e.target;t&&t.matches&&t.matches(TX)&&dirty.add(t)},true);
+addEventListener("focusout",function(e){flush(e.target)},true);
+addEventListener("touchstart",function(){setTimeout(sweep,0)},{capture:true,passive:true});
+addEventListener("pagehide",sweep);document.addEventListener("visibilitychange",function(){if(document.hidden)sweep()});
+window.__undoFlush=function(root){try{(root||document).querySelectorAll(TX).forEach(function(el){dirty.add(el);flush(el)})}catch(e){}}})();
 /* iPhone terpasang: sisakan ruang garis beranda supaya sumbu waktu & label tanggal tidak tertutup. */
 if(window.navigator.standalone===true&&Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>1.9)document.body.classList.add("ios-bar");
-(function(){function fit(){try{const b=document.body;if(window.navigator.standalone!==true){b.style.height="";return}const por=innerHeight>=innerWidth,sh=por?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),ih=innerHeight;b.style.height=((sh>ih&&sh-ih<=120)?sh:ih)+"px"}catch(e){}}fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300))})();
+(function(){function fit(){try{const b=document.body;if(window.navigator.standalone!==true){b.style.height="";return}const por=innerHeight>=innerWidth,sh=por?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),ih=innerHeight;b.style.height=((sh>ih&&sh-ih<=120)?sh:ih)+"px";try{const vv=window.visualViewport,ae=document.activeElement;if(vv&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){const ex=Math.round(b.getBoundingClientRect().bottom-(vv.offsetTop+vv.height));document.documentElement.style.setProperty("--iosx",Math.max(0,Math.min(ex,60))+"px")}}catch(e){}}catch(e){}}fit();setTimeout(fit,400);addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300))})();
 let USER=null;
 let isNum=v=>typeof v=="number"&&isFinite(v);
 let esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1831,7 +1843,7 @@ function wlSize(w,save){
   document.documentElement.style.setProperty(wide?"--wlw":"--wlwm",w+"px");if(save)LS.set(key,String(w));
 }
 addEventListener("resize",()=>wlSize());
-function wlClose(){const el=$("wl");if(el)el.remove();clearInterval(wlTm);document.body.classList.remove("wl-on")}
+function wlClose(){const el=$("wl");if(el){try{window.__undoFlush&&window.__undoFlush(el)}catch(e){}el.remove()}clearInterval(wlTm);document.body.classList.remove("wl-on")}
 function wlOpen(){
   if(!SES||$("wl"))return;
   wlQ="";
