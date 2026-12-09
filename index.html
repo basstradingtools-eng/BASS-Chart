@@ -351,6 +351,7 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 @media(max-width:899px){#wl{left:auto;width:var(--wlwm,100%);padding-left:14px;border-left:1px solid var(--ln);box-shadow:-8px 0 24px #0009}
 .wl-rs{display:block;left:0;width:18px}.wl-rs::after{content:"";position:absolute;left:5px;top:calc(50% - 24px);width:5px;height:48px;border-radius:9px;background:#5b6a90}.wl-rs.drag::after{background:var(--ac)}}
 @media(max-width:899px){body.wl-on #hdTg{display:none}}
+.lg-attr{display:block;flex:none;padding:6px 12px;text-align:center;font-size:16px;color:var(--mu)}
 </style></head>
 <body>
 
@@ -1287,7 +1288,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1425,13 +1426,14 @@ const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgP
 const sgColor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return"hsl("+h%360+",55%,42%)"};
 const sgImgOk={},sgImgBad={},sgImgHold={};
 /* Status logo diingat di perangkat: logo yang sudah pernah dimuat langsung tampil, logo yang tidak ada (404) tidak diminta ulang selama 7 hari. */
-try{JSON.parse(LS.get("bc_lgok2","[]")||"[]").forEach(p=>{sgImgOk[p[0]]=p[1]});const b=JSON.parse(LS.get("bc_lgbad2","{}")||"{}"),t0=Date.now();Object.keys(b).forEach(u=>{if(t0-b[u]<6e5)sgImgBad[u]=b[u]})}catch(e){}
-let lgSave=0;const lgPersist=()=>{clearTimeout(lgSave);lgSave=setTimeout(()=>{try{LS.set("bc_lgok2",JSON.stringify(Object.entries(sgImgOk).slice(-400)));LS.set("bc_lgbad2",JSON.stringify(sgImgBad))}catch(e){}},1500)};
+try{JSON.parse(LS.get("bc_lgok3","[]")||"[]").forEach(p=>{sgImgOk[p[0]]=p[1]});const b=JSON.parse(LS.get("bc_lgbad3","{}")||"{}"),t0=Date.now();Object.keys(b).forEach(u=>{if(t0-b[u]<6e5)sgImgBad[u]=b[u]})}catch(e){}
+let lgSave=0;const lgPersist=()=>{clearTimeout(lgSave);lgSave=setTimeout(()=>{try{LS.set("bc_lgok3",JSON.stringify(Object.entries(sgImgOk).slice(-400)));LS.set("bc_lgbad3",JSON.stringify(sgImgBad))}catch(e){}},1500)};
 const sgLogo=x=>x.m==="GL"?"":"https://financialmodelingprep.com/image-stock/"+encodeURIComponent(x.s+(x.m==="IDX"?".JK":""))+".png";
 const lgFill=(lg,u)=>{if(!lg||lg.querySelector("img"))return;const im=document.createElement("img");im.alt="";im.referrerPolicy="no-referrer";im.src=sgImgOk[u]||u;lg.textContent="";lg.style.background="#fff";lg.appendChild(im)};
 const sgLogoApply=u=>{document.querySelectorAll('.lg[data-u="'+u+'"]').forEach(lg=>lgFill(lg,u))};
 /* Saham IDX: coba CDN logo Stockbit dulu, lalu FMP sebagai cadangan. */
-const lgSrcs=u=>{const m=/image-stock\/([A-Z0-9]+)\.JK\.png$/.exec(u);return m?["https://assets.stockbit.com/logos/companies/"+m[1]+".png",u]:[u]};
+const lgSrcs=u=>{const m=/image-stock\/(.+?)(\.JK)?\.png$/.exec(u);if(!m)return[u];return[(m[2]?"https://assets.stockbit.com/logos/companies/"+m[1]+".png":"https://api.elbstream.com/logos/symbol/"+m[1]+"?format=png&size=128"),u]};
+const LG_ATTR='<a class="lg-attr" href="https://elbstream.com" target="_blank" rel="noopener">Logo saham US oleh Elbstream</a>';
 const sgLogoLoad=(u,lo,done)=>{
   if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u]){done&&done();return}
   const list=lgSrcs(u);
@@ -1478,8 +1480,8 @@ function sgRender(){
   if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
   sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
   const rows=sgItems.map((x,i)=>{const r=sgRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r});
-  const same=rows.length===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
-  if(!same)sgBox.replaceChildren(...rows);
+  const same=rows.length+1===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
+  if(!same){sgBox.replaceChildren(...rows);sgBox.insertAdjacentHTML("beforeend",LG_ATTR)}
   sgBox.classList.add("show");
 }
 let sgMC=null;
@@ -1793,7 +1795,7 @@ function wlOpen(){
   if(!SES||$("wl"))return;
   wlQ="";
   const el=document.createElement("aside");el.id="wl";el.setAttribute("aria-label","Watchlist");
-  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div>';
+  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div>'+LG_ATTR;
   document.body.appendChild(el);document.body.classList.add("wl-on");
   el.querySelector(".wl-x").onclick=wlClose;
   wlSize();
