@@ -351,7 +351,19 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 @media(max-width:899px){#wl{left:auto;width:var(--wlwm,100%);padding-left:14px;border-left:1px solid var(--ln);box-shadow:-8px 0 24px #0009}
 .wl-rs{display:block;left:0;width:18px}.wl-rs::after{content:"";position:absolute;left:5px;top:calc(50% - 24px);width:5px;height:48px;border-radius:9px;background:#5b6a90}.wl-rs.drag::after{background:var(--ac)}}
 @media(max-width:899px){body.wl-on #hdTg{display:none}}
-.lg-attr{display:block;flex:none;padding:6px 12px;text-align:center;font-size:16px;color:var(--mu)}
+#indP{position:fixed;top:0;right:0;bottom:0;z-index:8600;width:min(340px,92vw);display:flex;flex-direction:column;background:#0b1220;border-left:1px solid var(--ln);box-shadow:-10px 0 30px #0009;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ip-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 14px;border-bottom:1px solid var(--ln);font-size:15px}
+.ip-b{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 0}
+.ip-r{display:flex;width:100%;align-items:center;gap:12px;padding:8px 14px;background:none;border:0;color:var(--tx);text-align:left;font:inherit;cursor:pointer}
+.ip-r:hover{background:#141d33}.ip-r:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.ip-i{flex:none;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ip-r[aria-checked=true] .ip-i{box-shadow:inset 0 0 0 1px currentColor}
+.ip-t{flex:1;min-width:0}.ip-t b{display:block;font-size:13px}.ip-t small{display:block;color:var(--mu);font-size:12px}
+.ip-sw{flex:none;position:relative;width:34px;height:20px;border-radius:20px;background:#2b3550;transition:background .15s}
+.ip-sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#c3cbe0;transition:transform .15s}
+.ip-r[aria-checked=true] .ip-sw{background:var(--ac)}.ip-r[aria-checked=true] .ip-sw::after{transform:translateX(14px);background:#fff}
+.ip-sum{padding:10px 14px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);margin-top:6px}.ip-sum:empty{display:none}
+@media(min-width:900px){#indP{width:340px}body.ind-on{right:340px}body.ind-on #hdTg{right:346px}}
 </style></head>
 <body>
 
@@ -1288,7 +1300,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1426,14 +1438,13 @@ const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgP
 const sgColor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return"hsl("+h%360+",55%,42%)"};
 const sgImgOk={},sgImgBad={},sgImgHold={};
 /* Status logo diingat di perangkat: logo yang sudah pernah dimuat langsung tampil, logo yang tidak ada (404) tidak diminta ulang selama 7 hari. */
-try{JSON.parse(LS.get("bc_lgok3","[]")||"[]").forEach(p=>{sgImgOk[p[0]]=p[1]});const b=JSON.parse(LS.get("bc_lgbad3","{}")||"{}"),t0=Date.now();Object.keys(b).forEach(u=>{if(t0-b[u]<6e5)sgImgBad[u]=b[u]})}catch(e){}
-let lgSave=0;const lgPersist=()=>{clearTimeout(lgSave);lgSave=setTimeout(()=>{try{LS.set("bc_lgok3",JSON.stringify(Object.entries(sgImgOk).slice(-400)));LS.set("bc_lgbad3",JSON.stringify(sgImgBad))}catch(e){}},1500)};
+try{JSON.parse(LS.get("bc_lgok4","[]")||"[]").forEach(p=>{sgImgOk[p[0]]=p[1]});const b=JSON.parse(LS.get("bc_lgbad4","{}")||"{}"),t0=Date.now();Object.keys(b).forEach(u=>{if(t0-b[u]<6e5)sgImgBad[u]=b[u]})}catch(e){}
+let lgSave=0;const lgPersist=()=>{clearTimeout(lgSave);lgSave=setTimeout(()=>{try{LS.set("bc_lgok4",JSON.stringify(Object.entries(sgImgOk).slice(-400)));LS.set("bc_lgbad4",JSON.stringify(sgImgBad))}catch(e){}},1500)};
 const sgLogo=x=>x.m==="GL"?"":"https://financialmodelingprep.com/image-stock/"+encodeURIComponent(x.s+(x.m==="IDX"?".JK":""))+".png";
 const lgFill=(lg,u)=>{if(!lg||lg.querySelector("img"))return;const im=document.createElement("img");im.alt="";im.referrerPolicy="no-referrer";im.src=sgImgOk[u]||u;lg.textContent="";lg.style.background="#fff";lg.appendChild(im)};
 const sgLogoApply=u=>{document.querySelectorAll('.lg[data-u="'+u+'"]').forEach(lg=>lgFill(lg,u))};
 /* Saham IDX: coba CDN logo Stockbit dulu, lalu FMP sebagai cadangan. */
-const lgSrcs=u=>{const m=/image-stock\/(.+?)(\.JK)?\.png$/.exec(u);if(!m)return[u];return[(m[2]?"https://assets.stockbit.com/logos/companies/"+m[1]+".png":"https://api.elbstream.com/logos/symbol/"+m[1]+"?format=png&size=128"),u]};
-const LG_ATTR='<a class="lg-attr" href="https://elbstream.com" target="_blank" rel="noopener">Logo saham US oleh Elbstream</a>';
+const lgSrcs=u=>{const m=/image-stock\/(.+?)(\.JK)?\.png$/.exec(u);if(!m)return[u];return m[2]?["https://assets.stockbit.com/logos/companies/"+m[1]+".png",u]:[u]};
 const sgLogoLoad=(u,lo,done)=>{
   if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u]){done&&done();return}
   const list=lgSrcs(u);
@@ -1480,8 +1491,8 @@ function sgRender(){
   if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
   sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
   const rows=sgItems.map((x,i)=>{const r=sgRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r});
-  const same=rows.length+1===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
-  if(!same){sgBox.replaceChildren(...rows);sgBox.insertAdjacentHTML("beforeend",LG_ATTR)}
+  const same=rows.length===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
+  if(!same)sgBox.replaceChildren(...rows);
   sgBox.classList.add("show");
 }
 let sgMC=null;
@@ -1546,7 +1557,33 @@ const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],
   document.addEventListener("pointerdown",tfOut,true);document.addEventListener("touchstart",tfOut,{capture:true,passive:true});document.addEventListener("mousedown",tfOut,true);document.addEventListener("click",tfOut,true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 })();
-$("chBarToggle").onclick=()=>{const bar=$("chBar"),hid=bar.style.display==="none";bar.style.display=hid?"":"none";$("chBarIc").className="bi "+(hid?"bi-chevron-up":"bi-chevron-down");LS.set("bc_bar3",hid?"1":"0")};
+/* ---- Panel indikator (kanan, PC & HP): saklarnya menggerakkan checkbox asli di #chBar ---- */
+const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"]];
+const indCb=k=>$("chBar").querySelector('[data-o="'+k+'"]');
+let indWl=!1;
+function indClose(back){
+  const el=$("indP");if(!el)return;el.remove();document.body.classList.remove("ind-on");
+  if(back!==!1&&indWl)wlOpen();indWl=!1;
+}
+function indOpen(){
+  if($("indP")){indClose();return}
+  if(matchMedia("(min-width:900px)").matches){indWl=!!$("wl");wlClose();document.body.classList.add("ind-on")}
+  const el=document.createElement("aside");el.id="indP";el.setAttribute("aria-label","Indikator");
+  el.innerHTML='<div class="ip-h"><b>Indikator</b><button type="button" class="wl-x" title="Tutup">&times;</button></div><div class="ip-b">'+IND.map(x=>
+    '<button type="button" class="ip-r" role="switch" data-k="'+x[0]+'" aria-checked="'+!!(indCb(x[0])||{}).checked+'"><span class="ip-i" style="color:'+x[2]+';background:'+x[2]+'22"><i class="bi bi-'+x[1]+'"></i></span><span class="ip-t"><b>'+esc(x[3])+'</b><small>'+esc(x[4])+'</small></span><span class="ip-sw"></span></button>').join("")
+    +'<div class="ip-sum">'+$("chSum").innerHTML+'</div></div>';
+  document.body.appendChild(el);
+  el.querySelector(".wl-x").onclick=()=>indClose();
+  el.querySelector(".ip-b").onclick=e=>{
+    const r=e.target.closest(".ip-r");if(!r)return;
+    const cb=indCb(r.dataset.k);if(!cb)return;
+    cb.checked=!cb.checked;cb.onchange&&cb.onchange();
+    r.setAttribute("aria-checked",cb.checked);el.querySelector(".ip-sum").innerHTML=$("chSum").innerHTML;
+  };
+}
+addEventListener("keydown",e=>{if(e.key==="Escape")indClose()});
+$("chBarToggle").onclick=indOpen;
+
 $("chBar").addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.o)LS.set("bc_opts",JSON.stringify(IC.opts))});
 $("srcBtn").onclick=()=>{if(GAS||apiUrl())return;$("src").classList.toggle("show")};
 $("srcSave").onclick=()=>{LS.set("bc_api",$("srcUrl").value.trim());LS.set("bc_key",$("srcKey").value.trim());LS.set("bc_demo","0");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
@@ -1555,7 +1592,7 @@ $("srcDemo").onclick=()=>{LS.set("bc_demo","1");Object.keys(CH_CACHE).forEach(k=
 if(GAS||apiUrl()){$("srcBtn").style.display="none";$("src").classList.remove("show");if(!GAS)LS.set("bc_demo","0")}
 $("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");
 try{Object.assign(IC.opts,JSON.parse(LS.get("bc_opts","{}"))||{})}catch(e){}
-{if(LS.get("bc_bar3","0")!=="1"){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
+{if(!0){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
 updateDemoNote();
 
 /* Auto refresh dihapus. CH_SIG/CH_N/arLast tetap dipakai renderArd. */
@@ -1625,7 +1662,7 @@ function authReq(action,args){
   return fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args,key}),cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data});
 }
 function setHdr(on){
-  if(!on)wlClose();
+  if(!on){indClose(!1);wlClose()}
   $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";$("favBtn").style.display=on?"":"none";
   $("admBtn").style.display=$("actBtn").style.display=on&&SES&&SES.role==="admin"?"":"none";
   $("accBtn").style.display=on&&SES&&SES.role!=="admin"?"":"none";
@@ -1795,7 +1832,7 @@ function wlOpen(){
   if(!SES||$("wl"))return;
   wlQ="";
   const el=document.createElement("aside");el.id="wl";el.setAttribute("aria-label","Watchlist");
-  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div>'+LG_ATTR;
+  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div>';
   document.body.appendChild(el);document.body.classList.add("wl-on");
   el.querySelector(".wl-x").onclick=wlClose;
   wlSize();
@@ -1824,7 +1861,7 @@ function wlOpen(){
   wlTm=setInterval(wlQuotes,12e4);
 }
 function favOpen(){wlOpen()}
-$("favBtn").onclick=()=>$("wl")?wlClose():wlOpen();
+$("favBtn").onclick=()=>(indClose(!1),$("wl"))?wlClose():wlOpen();
 $("chFav").onclick=()=>{if(chCur&&chCur.t)favToggle(chCur.t,chCur.mk)};
 
 /* ===================== PASAR: indeks dunia, komoditas, kripto, mata uang ===================== */

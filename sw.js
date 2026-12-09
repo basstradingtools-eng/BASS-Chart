@@ -2,7 +2,7 @@
    - index.html / manifest / ikon: tampil dari cache dulu, versi baru diunduh di latar belakang (stale-while-revalidate)
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v6';
+var VER = 'v7';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -16,9 +16,9 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-var LOGO_RE = /^https:\/\/(financialmodelingprep\.com\/image-stock\/|flagcdn\.com\/|assets\.coincap\.io\/|cdn\.jsdelivr\.net\/gh\/spothq\/|assets\.stockbit\.com\/logos\/|api\.elbstream\.com\/logos\/)/;
+var LOGO_RE = /^https:\/\/(financialmodelingprep\.com\/image-stock\/|flagcdn\.com\/|assets\.coincap\.io\/|cdn\.jsdelivr\.net\/gh\/spothq\/|assets\.stockbit\.com\/logos\/)/;
 var LIB_RE = /^https:\/\/(cdnjs\.cloudflare\.com\/ajax\/libs\/lightweight-charts\/|cdn\.jsdelivr\.net\/npm\/(bootstrap-icons|lightweight-charts)@)/;
-var LOGO_CACHE = 'logo-v2-' + Math.floor(Date.now() / 6048e5);
+var LOGO_CACHE = 'logo-v3-' + Math.floor(Date.now() / 6048e5);
 var logoCleaned = false;
 function cleanOldLogoCaches() {
   if (logoCleaned) return; logoCleaned = true;
