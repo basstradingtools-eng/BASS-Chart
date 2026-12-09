@@ -832,12 +832,26 @@ function buildArd(d,tf){
   let xs=!1,curK=-1,rafX=0,pend=null,pinch=!1;
   /* Di layar sentuh, garis crosshair HANYA tampil saat mode tekan-tahan 1 jari aktif (CRX.on); crosshair bawaan chart (long-tap 240ms / saat cubit) disembunyikan. */
   const crxShow=()=>!TCH||CRX.on;
-  const applyVis=()=>{const sh=crxShow();charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:sh&&j===curK,labelVisible:sh&&j===curK},vertLine:{visible:sh,labelVisible:sh}}})}catch(e){}})};
+  const applyVis=()=>{const sh=crxShow();charts.forEach((o,j)=>{try{o.applyOptions({crosshair:{horzLine:{visible:sh&&j===curK&&!(j===1&&!TCH),labelVisible:sh&&j===curK&&!(j===1&&!TCH)},vertLine:{visible:sh,labelVisible:sh}}})}catch(e){}})};
   const setOwner=k=>{curK=k;applyVis()};
   CRX.vis=()=>{applyVis();pend={k:curK<0?0:curK,i:void 0};if(!rafX)rafX=requestAnimationFrame(flushX)};
   if(TCH)applyVis();
   const xLn=xPanes.map(el=>{const l=document.createElement("div");l.style.cssText="position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #9aa7c4;pointer-events:none;z-index:4;display:none";el.appendChild(l);return l});
   const setXLn=(k,x)=>{xLn.forEach((l,j)=>{const on=x!==void 0&&j!==k&&xPanes[j].style.display!=="none";if(on){l.style.left=Math.round(x)+"px";l.style.bottom=(xPanes[j].__tsh||0)+"px"}l.style.display=on?"":"none"})};
+  /* Garis horizontal + label harga Stoch RSI digambar sendiri (mouse): tidak bergantung pada crosshair bawaan chart yang tidak tampil di panel ini. */
+  const hS=document.createElement("div");hS.style.cssText="position:absolute;left:0;height:0;border-top:1px dashed #9aa7c4;pointer-events:none;z-index:4;display:none";
+  const hSL=document.createElement("div");hSL.style.cssText="position:absolute;right:0;height:18px;line-height:18px;box-sizing:border-box;background:#2a3a63;color:#fff;font-size:12px;text-align:center;pointer-events:none;z-index:5;display:none;transform:translateY(-9px)";
+  pS.appendChild(hS);pS.appendChild(hSL);
+  const hideS=()=>{hS.style.display=hSL.style.display="none"};
+  wrap.addEventListener("mousemove",e=>{
+    if(TCH||pinch||ownerOf(e)!==1){hideS();return}
+    const r=pS.getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left;let pw=60;try{pw=chartS.priceScale("right").width()}catch(_){}
+    if(y<0||y>r.height-(pS.__tsh||0)||x<0||x>r.width-pw){hideS();return}
+    let v=null;try{v=srKS.coordinateToPrice(y)}catch(_){}
+    hS.style.top=y+"px";hS.style.width=(r.width-pw)+"px";hS.style.display="";
+    if(v!==null&&isFinite(v)){hSL.textContent=v.toFixed(2);hSL.style.top=y+"px";hSL.style.width=pw+"px";hSL.style.display=""}else hSL.style.display="none";
+  },{capture:!0,passive:!0});
+  wrap.addEventListener("mouseleave",hideS);
   const flushX=()=>{
     rafX=0;const q=pend;pend=null;if(!q)return;
     const k=q.k,i=q.i;
@@ -1225,6 +1239,7 @@ function sgRender(){
   if(!same)sgBox.replaceChildren(...rows);
   sgBox.classList.add("show");
 }
+let sgMC=null;
 function sgMerge(q){
   /* Peringkat: 0 kode persis, 1 kode diawali ketikan, 2 kode memuat ketikan, 3 kata nama diawali ketikan, 4 nama memuat ketikan.
      Kode ticker selalu di atas nama perusahaan; nama tetap muncul bila memang diketik. Seri: kode lebih pendek, lalu pasar grafik aktif. */
@@ -1232,7 +1247,11 @@ function sgMerge(q){
   const add=x=>{const k=x.m+":"+x.s;if(!seen[k]){seen[k]=1;out.push(x)}};
   const sc=x=>{if(x.m==="GL")return glScore(x,Q);const s=x.s.toUpperCase(),n=(x.n||"").toUpperCase(),i=s.indexOf(Q);if(s===Q)return 0;if(i===0)return 1;if(i>0)return 2;if(n.split(/[^A-Z0-9]+/).some(w=>w.indexOf(Q)===0))return 3;return n.indexOf(Q)>=0?4:9};
   const pm=x=>x.m===chCur.mk?0:1;
-  SG_LOCAL.concat(GL_FLAT,Object.keys(sgPool).map(k=>sgPool[k])).map((x,i)=>({x,i,r:sc(x)})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.x.s.length-b.x.s.length||pm(a.x)-pm(b.x)||a.i-b.i).forEach(o=>add(o.x));
+  const base=SG_LOCAL.concat(GL_FLAT,Object.keys(sgPool).map(k=>sgPool[k])),have={};base.forEach(x=>{have[x.m+":"+x.s]=1});
+  /* Semua kode IDX yang dikenal aplikasi (daftar market cap/syariah) ikut dicari secara lokal, jadi saran langsung muncul tanpa menunggu server; nama dilengkapi server setelahnya. */
+  if(!sgMC)sgMC=Object.keys(MCS).map(k=>({s:k,n:"",m:"IDX"}));
+  sgMC.forEach(x=>{if(!have["IDX:"+x.s])base.push(x)});
+  base.map((x,i)=>({x,i,r:sc(x)})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.x.s.length-b.x.s.length||pm(a.x)-pm(b.x)||a.i-b.i).forEach(o=>add(o.x));
   sgItems=out.slice(0,8);sgSel=-1;sgRender();
 }
 function sgInput(){
@@ -1243,7 +1262,7 @@ function sgInput(){
   sgPrefetchLocal(q);
   if(isDemo()||!SES||sgDone[K]||!/^[A-Za-z0-9.\- ]{1,20}$/.test(q)){sgMerge(q);return}
   sgPend=!0;sgMerge(q);
-  sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgMerge(q)})},70);
+  sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgMerge(q)})},45);
 }
 function sgPick(x){sgBox.classList.remove("show");sgItems=[];$("chSearch").value=x.s;chSetTicker(x.s,x.m,!1);chRemember(x.s,x.m);renderArd()}
 $("chSearch").addEventListener("input",sgInput);
