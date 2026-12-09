@@ -364,6 +364,8 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .ip-r[aria-checked=true] .ip-sw{background:var(--ac)}.ip-r[aria-checked=true] .ip-sw::after{transform:translateX(14px);background:#fff}
 .ip-sum{padding:10px 14px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);margin-top:6px}.ip-sum:empty{display:none}
 @media(min-width:900px){#indP{width:340px}body.ind-on{right:340px}body.ind-on #hdTg{right:346px}}
+@media(orientation:portrait){body.ios-bar #chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),34px)}}
+@media(orientation:landscape){body.ios-bar #chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),21px)}}
 </style></head>
 <body>
 
@@ -471,6 +473,8 @@ document.getElementById("updGo").addEventListener("click",()=>location.reload())
 document.getElementById("updNo").addEventListener("click",()=>{bar.hidden=true});
 setTimeout(check,4000);setInterval(check,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();
+/* iPhone terpasang: sisakan ruang garis beranda supaya sumbu waktu & label tanggal tidak tertutup. */
+if(window.navigator.standalone===true&&Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>1.9)document.body.classList.add("ios-bar");
 (function(){function fit(){try{const b=document.body;if(window.navigator.standalone!==true){b.style.height="";return}const por=innerHeight>=innerWidth,sh=por?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),ih=innerHeight;b.style.height=((sh>ih&&sh-ih<=120)?sh:ih)+"px"}catch(e){}}fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300))})();
 let USER=null;
 let isNum=v=>typeof v=="number"&&isFinite(v);
