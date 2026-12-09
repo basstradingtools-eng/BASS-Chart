@@ -1576,8 +1576,10 @@ async function alRun(a){
   const d=await chFetch(a.t,a.m,a.tf),sg=alSignals(d,a),seen=alSeen[a.id];
   if(!seen){alSeen[a.id]=sg.map(x=>x.key);alSeenSave();return}      /* pengecekan pertama hanya mencatat sinyal yang sudah ada, tidak membunyikan */
   const fresh=sg.filter(x=>seen.indexOf(x.key)<0);
-  if(fresh.length){alSeen[a.id]=seen.concat(fresh.map(x=>x.key)).slice(-40);alSeenSave();alFire(a,fresh)}
+  if(fresh.length){alSeen[a.id]=seen.concat(fresh.map(x=>x.key)).slice(-40);alSeenSave();alFire(a,fresh);alDropFired(a)}
 }
+/* Alert yang sudah berbunyi otomatis dihapus dari daftar (di server juga). */
+function alDropFired(a){alReq("alertDel",{id:a.id}).then(r=>{AL=r&&r.list||[];delete alSeen[a.id];delete alLast[a.id];alSeenSave();alCount();alRender()}).catch(()=>{})}
 async function alTick(){
   if(alBusy||!SES||!AL.length)return;
   alBusy=1;
