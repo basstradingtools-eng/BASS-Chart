@@ -860,7 +860,7 @@ function buildArd(d,tf){
     showLeg(i===void 0?n-1:i);
     xs=!0;
     try{const b=botK();charts.forEach((o,j)=>{if(j===k)return;
-      if(i===void 0||j!==b){o.clearCrosshairPosition&&o.clearCrosshairPosition();return}
+      if(i===void 0){o.clearCrosshairPosition&&o.clearCrosshairPosition();return}   /* semua panel non-pemilik (termasuk Stoch RSI di tengah) diberi posisi: garis vertikal tersambung di ketiga panel */
       const pr=probe[j](),v=pr.v[i];o.setCrosshairPosition&&o.setCrosshairPosition(ok(v)?v:0,T[i],pr.s)})}catch(e){}
     finally{xs=!1}
   };
