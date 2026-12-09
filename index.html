@@ -733,6 +733,13 @@ function buildArd(d,tf){
        sehingga dulu faktor geser waktu = 0 dan chart tidak bergeser sama sekali. */
     const plotW=()=>{let w=0;try{w=el.clientWidth-ch.priceScale("right").width()-ch.priceScale("left").width()}catch(_){}return w>0?w:el.clientWidth};
     const clampZ=z=>Math.max(.02,Math.min(30,z));
+    /* Batas zoom waktu = batas bar-spacing chart (min 1.5 / maks 28 px per candle). Rentang yang diminta dijepit ke batas itu dengan titik jangkar tetap, sehingga saat zoom out
+       sudah maksimal chart BERHENTI (beku) dan tidak bergeser/bergetar lagi walau jari masih mencubit. */
+    const spanLim=()=>{const W=plotW();return{lo:Math.max(4,W/28),hi:Math.min(Math.max(60,n*3),W/1.5)}};
+    const clampRng=(from,to,anc)=>{const L=spanLim(),sp=to-from,t=Math.max(L.lo,Math.min(L.hi,sp));if(Math.abs(t-sp)<1e-9)return{from,to};const f=t/sp;return{from:anc-(anc-from)*f,to:anc+(to-anc)*f}};
+    const cur=()=>{try{return ch.timeScale().getVisibleLogicalRange()}catch(_){return null}};
+    const applyRng=(r)=>{const c=cur();if(c&&Math.abs(c.from-r.from)<1e-6&&Math.abs(c.to-r.to)<1e-6)return;setRng(r)};
+
     const hpx=()=>{const m=ch.priceScale("right").options().scaleMargins||{top:.1,bottom:.1};return Math.max(60,(el.clientHeight-(el.__tsh||0))*(1-m.top-m.bottom))};
     const doPan=(o0,dy,DZ)=>{const eff=dy-Math.sign(dy)*DZ;st.o=Math.max(-10,Math.min(10,o0+eff/hpx()*st.z));refresh()};
     let pan=null,pz=null,lock=false,mp=null,lpT=0,down=null;
@@ -785,7 +792,7 @@ function buildArd(d,tf){
         }
         if(pz.tOn){
           const f=pz.dx0/dx,v=pz.vr0,from=pz.l0-(pz.l0-v.from)*f,to=pz.l0+(v.to-pz.l0)*f,sp=to-from;
-          if(sp>=8&&sp<=Math.max(60,n*3))setRng({from,to});
+          if(sp>0)applyRng(clampRng(from,to,pz.l0));
         }
         e.stopPropagation();e.cancelable&&e.preventDefault();return;
       }
@@ -873,8 +880,9 @@ function buildArd(d,tf){
       const dy=Math.max(-100,Math.min(100,e.deltaMode===1?e.deltaY*16:e.deltaY)),f=Math.exp(dy*.0012);
       let l=ts.coordinateToLogical(e.clientX-r.left);if(l==null)l=vr.to;
       const from=l-(l-vr.from)*f,to=l+(vr.to-l)*f,sp=to-from;
-      if(sp<8||sp>Math.max(60,n*3))return;
-      ts.setVisibleLogicalRange({from,to});
+      if(!(sp>0))return;
+      const rr=clampRng(from,to,l),c0=cur();if(c0&&Math.abs(c0.from-rr.from)<1e-6&&Math.abs(c0.to-rr.to)<1e-6)return;
+      ts.setVisibleLogicalRange(rr);
     },{capture:!0,passive:!1});
   };
   paneGesture(pP,chart,stP);paneGesture(pS,chartS,stS);paneGesture(pM,chartM,stM);
