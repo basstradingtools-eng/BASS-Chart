@@ -408,6 +408,22 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 /* Layar penuh: chart memenuhi layar sampai tepi paling bawah (tanpa margin / safe-area di bawah) */
 #chBox{margin-bottom:0}
 html,body{min-height:100%}
+/* HP: kotak cari lebih lebar (melebar penuh saat diketik) & daftar saran selalu 1 baris (kode + badge + harga) seperti di PC */
+@media(pointer:coarse),(max-width:700px){
+#chSug{position:fixed;left:calc(4px + env(safe-area-inset-left,0px));right:calc(4px + env(safe-area-inset-right,0px));width:auto;min-width:0;max-width:none;top:44px}
+#hd .grp>#chSug{max-width:none}
+.sg{gap:8px;padding:7px 6px}
+.sg .tx{overflow:hidden}
+.sg .rc-tk,.sg .rc-b{flex-wrap:nowrap;gap:4px;min-width:0}
+.sg .rc-tk{gap:5px}
+.sg .rc-tk .tk,.sg .rc-b .hsc,.sg .rc-b .sy,.sg .rc-b .cp{flex:none}
+.sg .hsc,.sg .sy,.sg .cp{font-size:9px;padding:2px 4px}
+.sg .rc-px{margin-left:2px;gap:5px}
+.sg .rc-px b{font-size:12.5px}
+body.sr-on #hd>.grp{flex:1 1 auto;min-width:0}
+body.sr-on #chSearch{flex:1 1 auto;width:100%!important;max-width:none}
+body.sr-on #hd>.tfwrap,body.sr-on #hd>#mkBtn,body.sr-on #hd>#alBtn,body.sr-on #hdIcons{display:none!important}
+}
 body{bottom:0}
 </style></head>
 <body>
@@ -464,6 +480,8 @@ body{bottom:0}
     <label><input type="checkbox" data-o="vol">Volume</label>
     <label><input type="checkbox" data-o="srsi">Stochastic RSI</label>
     <label><input type="checkbox" data-o="macd">MACD Divergence</label>
+    <label><input type="checkbox" data-o="fr">Auto Fib Retracement</label>
+    <label><input type="checkbox" data-o="fe">Auto Fib Extension</label>
   </div>
   <div id="chSum"></div>
 </div>
@@ -506,6 +524,13 @@ apply();tg.addEventListener("click",()=>{off=!off;try{localStorage.setItem("bt_h
 (function(){const el=document.getElementById("chSearch");if(!el)return;const mq=window.matchMedia("(pointer:coarse),(max-width:700px)"),ph=el.placeholder;let last=-1;
 function fit(){if(!mq.matches){el.style.width="";el.placeholder=ph;last=-1;return}el.placeholder="Ticker";const n=Math.max(4,el.value.length);if(n===last)return;last=n;el.style.width=Math.min(n*10+16,130)+"px"}
 el.addEventListener("input",fit);setInterval(fit,400);fit()})();
+(function(){const s=document.getElementById("chSearch"),sg=document.getElementById("chSug"),hd=document.getElementById("hd");if(!s||!sg||!hd)return;
+const mq=window.matchMedia("(pointer:coarse),(max-width:700px)");let tm=0;
+function pos(){if(!mq.matches){sg.style.top="";return}const r=hd.getBoundingClientRect();sg.style.top=Math.round(r.bottom+2)+"px"}
+s.addEventListener("focus",()=>{clearTimeout(tm);if(mq.matches){document.body.classList.add("sr-on");pos()}});
+s.addEventListener("blur",()=>{tm=setTimeout(()=>document.body.classList.remove("sr-on"),250)});
+new MutationObserver(pos).observe(sg,{attributes:true,attributeFilter:["class"]});
+addEventListener("resize",pos)})();
 (function(){const bar=document.getElementById("updBar");if(!bar||!window.fetch)return;
 const url=location.href.split("#")[0];
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+":"+(h>>>0)};
@@ -613,7 +638,7 @@ function glResolve(v){
 }
 let AL=[],alSeen={},alLast={},alBusy=0,alLoaded=0,alAudio=null;
 let chCur={t:"",mk:"IDX"};
-let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0}};
+let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1}};
 let CH_CUR_TF="D",CH_KEEP=null,CH_SIG="",CH_N=0;
 let chFmtT=t=>typeof t=="number"?fmtDate(chIso(t).slice(0,10))+" "+chIso(t).slice(11,16):CH_CUR_TF==="M"||CH_CUR_TF==="3M"||CH_CUR_TF==="6M"||CH_CUR_TF==="12M"?String(t).slice(0,7):fmtDate(t);
 function chartFail(msg){$("chBox").style.background="",$("chBox").innerHTML='<div class="empty-note">'+esc(msg)+' Coba ticker/timeframe lain.</div>'}
@@ -1163,6 +1188,74 @@ function buildArd(d,tf){
   /* Overlay (zona S/D, BOS, sinyal Buy/Sell, roket, pita Bollinger, gambar) digambar lewat "primitive" Lightweight Charts:
      digambar di pass render yang SAMA dengan candle, jadi selalu sinkron (tidak ada bayangan / tertinggal 1 frame) dan tidak ada canvas ekstra
      seukuran layar yang dibersihkan + digambar ulang 60x/detik. Bila primitive tidak tersedia / tidak jalan, otomatis pakai canvas lama (cadangan). */
+  /* ---------- Auto Fib Retracement & Extension (setara skrip Pine TradingView): pivot ZigZag dihitung di browser dari R.H / R.L / R.C ---------- */
+  const FIB_LV=[[0,"#787b86"],[.236,"#f44336"],[.382,"#81c784"],[.5,"#4caf50"],[.618,"#009688"],[.786,"#64b5f6"],[1,"#787b86"],[1.618,"#2962ff"],[2.618,"#f44336"],[3.618,"#9c27b0"],[4.236,"#e91e63"]];
+  const fibC={},FIB_REV=!1;
+  const hexA=(h,a)=>{const v=parseInt(h.slice(1),16);return"rgba("+(v>>16&255)+","+(v>>8&255)+","+(v&255)+","+a+")"};
+  const fibRet=()=>{ /* Retracement: ZigZag (Depth 10, Deviation = ATR(10)/close x 3); level dihitung dari 2 pivot terakhir */
+    if("r" in fibC)return fibC.r;fibC.r=null;
+    const dep=10,mult=3,H=R.H,L=R.L,C=R.C,atr=[];let a=NaN,sum=0;
+    for(let i=0;i<n;i++){const tr=i&&ok(C[i-1])?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i];
+      if(!ok(tr)){atr.push(NaN);continue}
+      if(i<10){sum+=tr;atr.push(NaN);if(i===9){a=sum/10;atr[9]=a}}else{a=(a*9+tr)/10;atr.push(a)}}
+    const P=[];
+    for(let i=Math.max(dep,10);i<n;i++){
+      if(!ok(H[i])||!ok(L[i])||!ok(atr[i])||!(C[i]>0))continue;
+      let mx=-1/0,mn=1/0;for(let j=i-dep+1;j<=i;j++){if(ok(H[j])&&H[j]>mx)mx=H[j];if(ok(L[j])&&L[j]<mn)mn=L[j]}
+      const isH=H[i]>=mx,isL=L[i]<=mn,dv=atr[i]/C[i]*100*mult,lp=P[P.length-1];
+      if(!lp){if(isH&&!isL)P.push({i,p:H[i],h:1});else if(isL&&!isH)P.push({i,p:L[i],h:0});continue}
+      if(lp.h){if(isH&&H[i]>lp.p){lp.i=i;lp.p=H[i]}else if(isL&&i>lp.i&&(lp.p-L[i])/lp.p*100>=dv)P.push({i,p:L[i],h:0})}
+      else{if(isL&&L[i]<lp.p){lp.i=i;lp.p=L[i]}else if(isH&&i>lp.i&&(H[i]-lp.p)/lp.p*100>=dv)P.push({i,p:H[i],h:1})}
+    }
+    if(P.length<2)return null;
+    const s0=P[P.length-2],e0=P[P.length-1],st=FIB_REV?s0.p:e0.p,en=FIB_REV?e0.p:s0.p;
+    return fibC.r={x1:s0.i,f:m=>st+(en-st)*m,legs:[[s0.i,s0.p,e0.i,e0.p,"#787b86"]]};
+  };
+  const fibExt=()=>{ /* Extension: pivot kiri-kanan 5 bar, pola A-B-C; level = C +/- (A-B) x level */
+    if("e" in fibC)return fibC.e;fibC.e=null;
+    const len=5,H=R.H,L=R.L,PV=[];
+    const push=(i,p,h)=>{const q=PV[PV.length-1];if(q&&q.h===h){if(h?p>q.p:p<q.p){q.i=i;q.p=p}}else PV.push({i,p,h})};
+    for(let i=len;i<n-len;i++){
+      if(!ok(H[i])||!ok(L[i]))continue;let isH=!0,isL=!0;
+      for(let j=i-len;j<=i+len;j++){if(j===i||!ok(H[j])||!ok(L[j]))continue;if(H[j]>H[i])isH=!1;if(L[j]<L[i])isL=!1}
+      if(isH)push(i,H[i],1);if(isL)push(i,L[i],0);
+    }
+    for(let k=PV.length-1;k>=2;k--){
+      const A=PV[k-2],B=PV[k-1],Cc=PV[k],diff=Math.abs(A.p-B.p);if(!(diff>0))continue;
+      const bad=Cc.h?(Cc.p>B.p+diff||Cc.p<B.p+diff*.236):(Cc.p<B.p-diff||Cc.p>B.p-diff*.236);
+      if(bad)continue;
+      const sg=(Cc.h?-1:1)*(FIB_REV?-1:1);
+      return fibC.e={x1:B.i,f:m=>Cc.p+sg*diff*m,legs:[[A.i,A.p,B.i,B.p,"#f44336"],[B.i,B.p,Cc.i,Cc.p,"#4caf50"]]};
+    }
+    return null;
+  };
+  const paintFib=(ctx,right,pb,layer,sn)=>{
+    const ts=chart.timeScale();
+    [["fr",fibRet],["fe",fibExt]].forEach(a=>{
+      if(!IC.opts[a[0]])return;const F=a[1]();if(!F)return;
+      const xr=ts.logicalToCoordinate(F.x1);if(xr===null)return;
+      const x0=Math.max(0,sn(xr)),X=i=>{const x=ts.logicalToCoordinate(i);return x===null?0:sn(x)};
+      if(x0>=right)return;
+      const ys=FIB_LV.map(l=>cs.priceToCoordinate(F.f(l[0])));
+      ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
+      if(layer!=="f"){ /* isi warna antar-level (transparansi 85%), digambar di belakang candle */
+        for(let k=1;k<FIB_LV.length;k++){const y1=ys[k-1],y2=ys[k];if(y1===null||y2===null)continue;
+          ctx.fillStyle=hexA(FIB_LV[k][1],.15);ctx.fillRect(x0,Math.min(y1,y2),right-x0,Math.abs(y2-y1))}
+      }
+      if(layer!=="b"){
+        ctx.lineWidth=1;ctx.setLineDash([4,3]);
+        F.legs.forEach(g=>{const ya=cs.priceToCoordinate(g[1]),yb=cs.priceToCoordinate(g[3]);if(ya===null||yb===null)return;ctx.strokeStyle=g[4];ctx.beginPath();ctx.moveTo(X(g[0]),ya);ctx.lineTo(X(g[2]),yb);ctx.stroke()});
+        ctx.setLineDash([]);
+        ctx.font="600 11px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textBaseline="middle";
+        FIB_LV.forEach((l,k)=>{const y=ys[k];if(y===null||y<-20||y>pb+20)return;
+          const yy=Math.round(y)+.5;ctx.strokeStyle=l[1];ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(right,yy);ctx.stroke();
+          const tx=l[0]+"("+fmtNum(F.f(l[0]))+")",tw=ctx.measureText(tx).width;
+          let lx,ly=yy;if(x0-4-tw>=2){ctx.textAlign="right";lx=x0-4}else{ctx.textAlign="left";lx=4;ly=yy-7} /* titik awal di luar layar: label tetap terbaca di tepi kiri */
+          ctx.lineWidth=3;ctx.strokeStyle="#0b1220";ctx.strokeText(tx,lx,ly);ctx.lineWidth=1;ctx.fillStyle=l[1];ctx.fillText(tx,lx,ly)});
+      }
+      ctx.restore();
+    });
+  };
   const bgCache=[];
   const paintP=(ctx,w,h,right,pb,layer)=>{
     const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
@@ -1212,10 +1305,10 @@ function buildArd(d,tf){
           R.zones.forEach(z=>{
             const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
             const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
-            const bl=Math.max(0,X(z.left)),lx=Math.round(right*.45);if(bl>lx)return;      /* x BENAR-BENAR tetap (45% lebar chart), tidak pernah ikut bergeser; bila geseran chart membuat kotak baru mulai di kanan titik itu, label hilang */
+            const bl=Math.max(0,X(z.left)),lx=bl;if(bl>right-tw-8)return;      /* label menempel di ujung kiri kotak (x = tepi kiri kotak, tertahan di tepi kiri chart bila kotak sudah keluar layar), tidak lagi melayang di tengah */
             const by=top-bh-1;                 /* selalu tepat di ATAS kotak zona (Supply & Demand), tanpa clamp/pindah posisi: diam di tempatnya */
             if(by+bh<0||by>pb)return;
-            ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+4,sn(by)+bh/2+.5);ctx.globalAlpha=1;
+            ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+2,sn(by)+bh/2+.5);ctx.globalAlpha=1;
           });
           ctx.restore();
         }
@@ -1235,6 +1328,7 @@ function buildArd(d,tf){
             ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
           ctx.restore();
         }
+        if(IC.opts.fr||IC.opts.fe)paintFib(ctx,right,pb,layer,sn);
         if(layer!=="b"&&IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
     }catch(e){}
     ctx.restore();
@@ -1388,7 +1482,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1780,7 +1874,7 @@ const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],
   document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 })();
 /* ---- Panel indikator (kanan, PC & HP): saklarnya menggerakkan checkbox asli di #chBar ---- */
-const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"]];
+const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"],["fr","rulers","#14b8a6","Auto Fib Retracement","Level Fibonacci otomatis dari swing terakhir"],["fe","arrows-expand","#e91e63","Auto Fib Extension","Proyeksi Fibonacci otomatis dari pola A-B-C"]];
 const indCb=k=>$("chBar").querySelector('[data-o="'+k+'"]');
 let indWl=!1;
 function indClose(back){
