@@ -92,6 +92,7 @@ select{border-radius:6px 0 0 6px}
 .sg .cp.m{background:#16294f;color:#8fb4ff;border-color:#2f4f93}
 .sg .cp.s{background:#222b42;color:#aab6d6;border-color:#3a4766}
 .sg-note{white-space:nowrap;padding:6px 10px;color:#8d9bbd;font-size:12px}
+.sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap}
 .sg-h{padding:6px 10px 4px;color:#8d9bbd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .sg .rc-px{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sg .rc-px b{font-size:13px;font-weight:700;color:#f2f6ff}
@@ -734,7 +735,7 @@ function buildArd(d,tf){
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
   /* Watermark "BASS Chart": fitur bawaan Lightweight Charts, digambar di belakang candle dan selalu di tengah panel harga (tidak ikut bergeser saat scroll / zoom / ubah ukuran). Opasitas 30%. */
-  chart.applyOptions({watermark:{visible:!0,text:"BASS Chart",color:"rgba(182,192,214,0.30)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
+  chart.applyOptions({watermark:{visible:!0,text:"BASS Chart",color:"rgba(182,192,214,0.10)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
   {const visIdx=()=>{let r=null;try{r=chart.timeScale().getVisibleLogicalRange()}catch(e){}return r?[Math.max(0,Math.floor(r.from)),Math.min(n-1,Math.ceil(r.to))]:[Math.max(0,n-160),n-1]};
@@ -1611,10 +1612,12 @@ function rcQuotes(){
   }).catch(()=>{});
 }
 function rcNum(v,m){const d=m==="IDX"?0:Math.abs(v)<10?4:2;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+/* Keterangan di kanan logo/kode: HSC, Syariah / Non-Syariah, dan kelas market cap (hanya saham IDX yang punya datanya) */
+function rcBadges(x){const h=sgHsc(x),i=sgInfo(x);return h||i?'<span class="mkr rc-b">'+h+i.replace(/^<span class="mkr">|<\/span>$/g,"")+"</span>":""}
 function rcRow(x){
   const p=wlPx[x.m+":"+x.s],cl=p?(p.d>0?"up":p.d<0?"dn":""):"",r=document.createElement("div");
   r.className="sg";r.setAttribute("role","option");
-  r.innerHTML=sgLg(x)+'<span class="tx"><div class="tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
+  r.innerHTML=sgLg(x)+'<span class="tx"><div class="tk rc-tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+rcBadges(x)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
     +'<span class="rc-px"><b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>";
   return r;
 }
@@ -1703,6 +1706,15 @@ $("chSearch").addEventListener("keydown",e=>{
 });
 sgBox.addEventListener("mousedown",e=>{const r=e.target.closest(".sg");if(!r)return;e.preventDefault();sgPick(sgItems[+r.dataset.i])});
 document.addEventListener("click",e=>{if(!e.target.closest(".grp"))sgBox.classList.remove("show")});
+/* Tutup kotak saran/pencarian terakhir saat klik atau sentuh di luar kotak (HP & PC; pointerdown/touchstart juga menangkap ketukan di atas chart) */
+const sgOutside=e=>{
+  if(!sgBox.classList.contains("show"))return;
+  const t=e.target;if(t&&t.closest&&t.closest(".grp"))return;
+  sgBox.classList.remove("show");if(sgRc){sgRc=!1;sgItems=[];sgSel=-1}
+};
+document.addEventListener("pointerdown",sgOutside,!0);
+document.addEventListener("mousedown",sgOutside,!0);
+document.addEventListener("touchstart",sgOutside,{capture:!0,passive:!0});
 const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],["5","5 minutes"],["10","10 minutes"],["15","15 minutes"],["30","30 minutes"],["45","45 minutes"]]],["Hours",[["60","1 hour"],["120","2 hours"],["180","3 hours"],["240","4 hours"]]],["Days",[["D","1 day"],["W","1 week"],["M","1 month"],["3M","3 months"],["6M","6 months"],["12M","12 months"]]]];
 (function buildTfMenu(){
   const m=$("tfMenu");
