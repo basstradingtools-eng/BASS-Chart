@@ -422,9 +422,15 @@ html,body{min-height:100%}
 .sg .rc-px b{font-size:12.5px}
 body.sr-on #hd>.grp{flex:1 1 auto;min-width:0}
 body.sr-on #chSearch{flex:1 1 auto;width:100%!important;max-width:none}
-body.sr-on #hd>.tfwrap,body.sr-on #hd>#mkBtn,body.sr-on #hd>#alBtn,body.sr-on #hdIcons{display:none!important}
+body.sr-on #hd>.tfwrap,body.sr-on #hd>#mkBtn,body.sr-on #hd>#alBtn,body.sr-on #hd>#rfBtn,body.sr-on #hdIcons{display:none!important}
 }
 body{bottom:0}
+/* Tombol Refresh Chart: laptop = di header sebelah kanan Alert; HP = pojok kanan bawah chart (di bawah skala angka indikator) */
+#rfBtn.spin .bi,.chrf.spin .bi{animation:rfSpin .8s linear infinite}
+@keyframes rfSpin{to{transform:rotate(360deg)}}
+.chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);bottom:1px;z-index:12;width:30px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:#b6c0d6;font-size:16px;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.chrf:active{background:#1b2540;color:#fff}
+@media(pointer:coarse),(max-width:700px){.chrf{display:flex}#rfBtn{display:none!important}}
 </style></head>
 <body>
 
@@ -442,6 +448,7 @@ body{bottom:0}
   </div>
   <button type="button" class="btn r" id="mkBtn" title="Indeks dunia, komoditas, kripto &amp; mata uang"><i class="bi bi-globe2"></i><span class="lbl">Pasar</span></button>
   <button type="button" class="btn r alb" id="alBtn" style="display:none" title="Pasang alert sinyal BUY / SELL / Rocket"><i class="bi bi-bell"></i><span class="lbl">Alert</span><span class="alc" id="alCnt" hidden></span></button>
+  <button type="button" class="btn r" id="rfBtn" style="display:none" title="Refresh chart (ambil data terbaru)"><i class="bi bi-arrow-clockwise"></i><span class="lbl">Refresh</span></button>
   <span class="sp"></span>
   <div id="hdIcons">
   <span id="who" class="badge" style="display:none"></span>
@@ -895,6 +902,33 @@ function buildArd(d,tf){
       if(!g.drop)return;
       const sh=-dx*g.k;setRng({from:g.vr0.from+sh,to:g.vr0.to+sh});
     };
+    /* HP: sentuh baris tanggal (sumbu waktu) di bawah chart lalu geser kanan = zoom in, geser kiri = zoom out (horizontal). Sisi kanan chart tetap sebagai titik tetap.
+       Didaftarkan lebih dulu + stopImmediatePropagation supaya tidak bentrok dengan geser chart, crosshair tekan-tahan, atau gestur bawaan pustaka. */
+    {
+      let tz=null;
+      const inTime=t=>{const h=el.__tsh||0;if(h<=0)return false;const r=el.getBoundingClientRect();return t.clientY-r.top>r.height-h&&t.clientY<=r.bottom+2&&t.clientX>=r.left&&t.clientX<=r.right};
+      el.addEventListener("touchstart",e=>{
+        if(e.touches.length!==1){tz=null;return}
+        const t=e.touches[0];
+        if(isUI(e.target)||!inTime(t))return;
+        const vr=cur(),W=plotW();
+        if(!vr||!(W>40))return;
+        tz={id:t.identifier,x:t.clientX,vr0:vr,W};
+        clearTimeout(lpT);down=null;
+        e.stopImmediatePropagation();e.cancelable&&e.preventDefault();
+      },{capture:true,passive:false});
+      el.addEventListener("touchmove",e=>{
+        if(!tz)return;
+        if(e.touches.length!==1){tz=null;return}
+        let t=null;for(let i=0;i<e.touches.length;i++)if(e.touches[i].identifier===tz.id)t=e.touches[i];
+        if(!t){tz=null;return}
+        e.stopImmediatePropagation();e.cancelable&&e.preventDefault();
+        const v=tz.vr0,f=Math.exp(-(t.clientX-tz.x)*2.2/tz.W),to=v.to,from=to-(v.to-v.from)*f;
+        if(from<to)applyRng(clampRng(from,to,to));
+      },{capture:true,passive:false});
+      const tzEnd=e=>{if(!tz)return;for(let i=0;i<e.touches.length;i++)if(e.touches[i].identifier===tz.id)return;tz=null};
+      el.addEventListener("touchend",tzEnd,true);el.addEventListener("touchcancel",tzEnd,true);
+    }
     el.addEventListener("touchstart",e=>{
       const t=own(e.touches);
       if(t.length===1){lock=false;pz=null;clearTimeout(lpT);down=null;
@@ -1380,6 +1414,9 @@ function buildArd(d,tf){
   zbtn("bi-zoom-in","Zoom in",()=>zoom(.7));
   zbtn("bi-arrow-counterclockwise","Reset tampilan",()=>{stP.reset();stS.reset();stM.reset();charts.forEach(c=>{try{c.priceScale("right").applyOptions({autoScale:!0})}catch(e){}});chart.timeScale().setVisibleLogicalRange(defRange())});
   box.appendChild(zb);
+  {const rf=document.createElement("button");rf.type="button";rf.className="chrf";rf.title="Refresh chart";rf.innerHTML='<i class="bi bi-arrow-clockwise"></i>';
+   ["mousedown","pointerdown","touchstart","dblclick"].forEach(ev=>rf.addEventListener(ev,x=>x.stopPropagation()));
+   rf.addEventListener("click",x=>{x.stopPropagation();chRefresh()});box.appendChild(rf)}
 }
 let fmtMc=v=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=1?v.toFixed(2):v.toFixed(3);
 
@@ -1512,6 +1549,14 @@ function destroyCharts(){
   if(IC.dw){try{IC.dw.off()}catch(e){}IC.dw=null}
   if(IC.charts){IC.charts.forEach(c=>{try{c.remove()}catch(e){}});IC.charts=null}else if(IC.chart){try{IC.chart.remove()}catch(e){}}IC.chart=null
 }
+/* Refresh chart: buang salinan data ticker + timeframe ini lalu ambil ulang dari server. */
+function chRefresh(){
+  if(!SES||!chCur.t)return;
+  Object.keys(CH_CACHE).forEach(k=>{const a=k.split(":");if(a[1]===chCur.t&&a[2]===chTf)delete CH_CACHE[k]});
+  document.querySelectorAll("#rfBtn,.chrf").forEach(b=>{b.classList.add("spin");setTimeout(()=>b.classList.remove("spin"),900)});
+  renderArd();
+}
+$("rfBtn").onclick=chRefresh;
 function renderArd(){
   destroyArd();
   if(!SES){showAuth();return}
@@ -1968,7 +2013,7 @@ function setHdr(on){
   $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";$("favBtn").style.display=on?"":"none";
   $("admBtn").style.display=$("actBtn").style.display=on&&SES&&SES.role==="admin"?"":"none";
   $("accBtn").style.display=on&&SES&&SES.role!=="admin"?"":"none";
-  $("alBtn").style.display=on?"":"none";
+  $("alBtn").style.display=on?"":"none";$("rfBtn").style.display=on?"":"none";
   if(on&&SES)$("who").textContent=SES.u+(SES.role==="admin"?" (admin)":"");
 }
 function showAuth(msg,keep){
