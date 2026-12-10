@@ -92,6 +92,11 @@ select{border-radius:6px 0 0 6px}
 .sg .cp.m{background:#16294f;color:#8fb4ff;border-color:#2f4f93}
 .sg .cp.s{background:#222b42;color:#aab6d6;border-color:#3a4766}
 .sg-note{white-space:nowrap;padding:6px 10px;color:#8d9bbd;font-size:12px}
+.sg-h{padding:6px 10px 4px;color:#8d9bbd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sg .rc-px{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg .rc-px b{font-size:13px;font-weight:700;color:#f2f6ff}
+.sg .rc-px i{font-style:normal;font-size:11.5px;font-weight:600;color:#8d9bbd}
+.sg .rc-px i.up{color:#26a69a}.sg .rc-px i.dn{color:#ef5350}
 #chSearch{width:150px;text-transform:uppercase;border-radius:6px 0 0 6px}
 #chFav{border-radius:0;border-left:0;width:34px;justify-content:center;padding:0;color:var(--mu)}
 #chFav.fav,#favBtn i{color:var(--am)}
@@ -398,9 +403,10 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .ip-r[aria-checked=true] .ip-sw{background:var(--ac)}.ip-r[aria-checked=true] .ip-sw::after{transform:translateX(14px);background:#fff}
 .ip-sum{padding:10px 14px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);margin-top:6px}.ip-sum:empty{display:none}
 @media(min-width:900px){#indP{width:340px}body.ind-on{right:340px}body.ind-on #hdTg{right:346px}}
-/* Layar penuh: chart berhenti tepat di atas garis beranda (safe-area), tanpa ruang kosong tambahan */
-#chBox{margin-bottom:env(safe-area-inset-bottom,0px)}
-@media(pointer:coarse){#chBox{margin-bottom:max(env(safe-area-inset-bottom,0px),4px)}}
+/* Layar penuh: chart memenuhi layar sampai tepi paling bawah (tanpa margin / safe-area di bawah) */
+#chBox{margin-bottom:0}
+html,body{min-height:100%}
+body{bottom:0}
 </style></head>
 <body>
 
@@ -727,6 +733,8 @@ function buildArd(d,tf){
   const W0=Math.max(100,box.clientWidth);
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>LW.createChart(el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
+  /* Watermark "BASS Chart": fitur bawaan Lightweight Charts, digambar di belakang candle dan selalu di tengah panel harga (tidak ikut bergeser saat scroll / zoom / ubah ukuran). Opasitas 30%. */
+  chart.applyOptions({watermark:{visible:!0,text:"BASS Chart",color:"rgba(182,192,214,0.30)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
   {const visIdx=()=>{let r=null;try{r=chart.timeScale().getVisibleLogicalRange()}catch(e){}return r?[Math.max(0,Math.floor(r.from)),Math.min(n-1,Math.ceil(r.to))]:[Math.max(0,n-160),n-1]};
@@ -795,7 +803,7 @@ function buildArd(d,tf){
     pS.style.display=sp1.style.display=o.srsi&&!IC.full?"":"none";
     pM.style.display=sp2.style.display=o.macd&&!IC.full?"":"none";
     curH={p:0,s:0,m:0};
-    vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});
+    try{chart.applyOptions({watermark:{fontSize:Math.max(28,Math.min(88,Math.round(Wd/8.5)))}})}catch(e){}vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});
   };
   IC.layout=layout;
   /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
@@ -1196,6 +1204,21 @@ function buildArd(d,tf){
           R.bos.forEach(b=>{const y0=Y(b.mid);if(y0===null)return;const y=cr(y0,px1);ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.lineWidth=px1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
           ctx.restore();
         }
+        if(layer!=="b"&&IC.opts.sd){ /* keterangan jumlah test candle pada tiap zona S/D */
+          const ts=chart.timeScale(),X=i=>{const x=ts.logicalToCoordinate(Math.max(0,Math.min(n-1,i)));return x===null?0:sn(x)};
+          ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.font="600 11px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+          R.zones.forEach(z=>{
+            const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
+            const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;if(bot<0||top>pb)return;
+            const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+10,bh=15;
+            const lx=Math.max(0,X(z.left))+4;if(lx+bw>right-4)return;
+            let by=hh>=bh+4?top+2:S?top-bh-1:bot+1;                 /* zona tipis: label di luar zona (Supply di atas, Demand di bawah) */
+            if(by<0)by=0;if(by+bh>pb)by=pb-bh;
+            ctx.fillStyle="rgba(11,18,32,0.72)";ctx.fillRect(sn(lx),sn(by),Math.ceil(bw),bh);
+            ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+5,sn(by)+bh/2+.5);
+          });
+          ctx.restore();
+        }
         if(layer!=="b"&&(IC.opts.ut||IC.opts.rk)){
           const ts=chart.timeScale(),vr0=ts.getVisibleLogicalRange(),vi0=vr0?Math.floor(vr0.from)-60:-1e9,vi1=vr0?Math.ceil(vr0.to)+60:1e9,px=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:sn(x)},
             rr=(x,y,ww,hh,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+ww,y,x+ww,y+hh,r);ctx.arcTo(x+ww,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+ww,y,r);ctx.closePath()};
@@ -1282,6 +1305,19 @@ function mgn(t,b){const c=x=>Math.min(.95,Math.max(0,x));return{top:c(t),bottom:
 /* ID acak anonim untuk pembatasan permintaan di server. */
 function clientId(){let v=LS.get("bc_cid","");if(!/^[A-Za-z0-9]{12,40}$/.test(v)){v="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<24;i++)v+=a[Math.floor(Math.random()*a.length)];LS.set("bc_cid",v)}return v}
 /* Hasil indikator dari server (JSON, null = kosong) -> bentuk yang dipakai buildArd. Tanpa rumus. Tanpa data indikator (mode demo) = hanya candle. */
+/* Jumlah "test" zona S/D: berapa kali candle menyentuh zona setelah zona terbentuk.
+   Zona baru terkonfirmasi 10 candle setelah pivot (left+10), jadi penghitungan mulai left+11.
+   Beberapa candle berurutan yang masih menyentuh zona dihitung 1 kali test (satu episode sentuhan).
+   Supply tersentuh bila High masuk ke zona (H >= batas bawah); Demand bila Low masuk ke zona (L <= batas atas).
+   Zona yang ditembus (close menembus batas) sudah dibuang server, jadi semua zona di sini masih berlaku. */
+function sdTests(zs,H,L,n){
+  return(zs||[]).map(z=>{
+    const S=z.type==="S",hit=i=>S?H[i]>=z.bottom:L[i]<=z.top,i0=z.left+10;
+    let c=0,inside=i0>=0&&i0<n&&hit(i0);
+    for(let i=Math.max(0,z.left+11);i<n;i++){const h=hit(i);if(h&&!inside)c++;inside=h}
+    return Object.assign({},z,{tests:c});
+  });
+}
 function indRevive(d){
   const b=d.bars,n=b.length,P=d.R,col=k=>b.map(r=>r[k]),nan=a=>a.map(v=>v===null||v===void 0?NaN:v),blank=()=>new Array(n).fill(NaN);
   const base={n,T:col(0),O:col(1),H:col(2),L:col(3),C:col(4),V:col(5)};
@@ -1290,7 +1326,7 @@ function indRevive(d){
     srK:blank(),srD:blank(),bb:{m:blank(),u:blank(),l:blank()},mcd:{m:blank(),s:blank(),h:blank(),bull:[],bear:[],lbl:""}});
   if(!P.mcd||!P.hk||P.stop.length!==n)throw new Error("panjang data tidak cocok");
   const hk=base.T.map((t,i)=>({o:P.hk.o[i],h:P.hk.h[i],l:P.hk.l[i],c:P.hk.c[i]}));
-  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:P.zones,bos:P.bos,
+  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:sdTests(P.zones,base.H,base.L,n),bos:P.bos,
     volMA:nan(P.volMA),atr5:nan(P.atr5),atr50:nan(P.atr50),hollow:P.hollow,hollowTop:nan(P.hollowTop),srK:nan(P.srK),srD:nan(P.srD),bb:P.bb&&P.bb.m&&P.bb.m.length===n?{m:nan(P.bb.m),u:nan(P.bb.u),l:nan(P.bb.l)}:{m:blank(),u:blank(),l:blank()},
     mcd:{m:nan(P.mcd.m),s:nan(P.mcd.s),h:nan(P.mcd.h),bull:P.mcd.bull,bear:P.mcd.bear,lbl:P.mcd.lbl}});
 }
@@ -1420,7 +1456,8 @@ function renderArd(){
     done=1;
     if(my!==chSeq)return;
     const res=r[0];
-    if(chCur.auto){chCur.auto=!1;if(res.mk!==chCur.mk)chCur.mk=res.mk;chRemember(t,res.mk);chUpdateHead()}
+    if(chCur.auto){chCur.auto=!1;if(res.mk!==chCur.mk)chCur.mk=res.mk;chRemember(t,res.mk);if(chCur.sr)rcAdd(t,res.mk);chUpdateHead()}
+    rcFromBars(t,res.mk,res.d.bars,tf);
     const fin=()=>{CH_SIG=arSig(res.d);CH_N=res.d.bars.length;arLast=Date.now();if(res.d.stale&&res.d.limit)chLimitPop(res.d.limit,!0)};
     if(!shown){buildArd(res.d,tf);fin();return}
     if(arSig(shown)===arSig(res.d)){fin();return}
@@ -1471,19 +1508,19 @@ function chSetTf(tf){chTf=tf;$("tfLbl").textContent=CH_TF[tf]||tf;$("chTf").quer
 function chGoSearch(){
   sgKill();
   let v=$("chSearch").value.trim().toUpperCase(),mk="";
-  {const g=glResolve(v);if(g){chSetTicker(g.s,"GL",!1);renderArd();return}}
+  {const g=glResolve(v);if(g){chSetTicker(g.s,"GL",!1);rcAdd(g.s,"GL");renderArd();return}}
   const m=/^(IDX|US|NASDAQ|NYSE|AMEX):(.+)$/.exec(v);
   if(m){mk=m[1]==="IDX"?"IDX":"US";v=m[2]}
   if(/\.JK$/.test(v)){mk="IDX";v=v.replace(/\.JK$/,"")}
   if(!/^[A-Z0-9.\-]{1,12}$/.test(v)){$("chSum").textContent="Ticker tidak valid.";return}
-  chSetTicker(v,mk||chCandidates(v)[0],!mk);renderArd();
+  chSetTicker(v,mk||chCandidates(v)[0],!mk);if(mk)rcAdd(v,mk);else chCur.sr=1;renderArd();   /* pasar otomatis dicatat setelah data berhasil dimuat (renderArd) */
 }
 function updateDemoNote(){$("demoNote").classList.toggle("show",isDemo())}
 
 $("chGo").onclick=chGoSearch;
 /* ---------- saran ticker + logo ---------- */
 const SG_LOCAL=[["BBCA","Bank Central Asia Tbk","IDX"],["BBRI","Bank Rakyat Indonesia Tbk","IDX"],["BMRI","Bank Mandiri Tbk","IDX"],["BBNI","Bank Negara Indonesia Tbk","IDX"],["TLKM","Telkom Indonesia Tbk","IDX"],["ASII","Astra International Tbk","IDX"],["UNVR","Unilever Indonesia Tbk","IDX"],["GOTO","GoTo Gojek Tokopedia Tbk","IDX"],["ADRO","Adaro Energy Indonesia Tbk","IDX"],["ANTM","Aneka Tambang Tbk","IDX"],["ICBP","Indofood CBP Sukses Makmur Tbk","IDX"],["INDF","Indofood Sukses Makmur Tbk","IDX"],["MDKA","Merdeka Copper Gold Tbk","IDX"],["PGAS","Perusahaan Gas Negara Tbk","IDX"],["PTBA","Bukit Asam Tbk","IDX"],["BRIS","Bank Syariah Indonesia Tbk","IDX"],["AMRT","Alfa Retailindo / Sumber Alfaria Trijaya Tbk","IDX"],["CPIN","Charoen Pokphand Indonesia Tbk","IDX"],["KLBF","Kalbe Farma Tbk","IDX"],["ADMR","Alamtri Minerals Indonesia Tbk","IDX"],["AAPL","Apple Inc.","US"],["MSFT","Microsoft Corporation","US"],["NVDA","NVIDIA Corporation","US"],["GOOGL","Alphabet Inc. Class A","US"],["AMZN","Amazon.com, Inc.","US"],["META","Meta Platforms, Inc.","US"],["TSLA","Tesla, Inc.","US"],["AMD","Advanced Micro Devices, Inc.","US"],["NFLX","Netflix, Inc.","US"],["INTC","Intel Corporation","US"],["BABA","Alibaba Group Holding Limited","US"],["DIS","The Walt Disney Company","US"],["JPM","JPMorgan Chase & Co.","US"],["KO","The Coca-Cola Company","US"],["PLTR","Palantir Technologies Inc.","US"],["COIN","Coinbase Global, Inc.","US"],["SPY","SPDR S&P 500 ETF Trust","US"],["QQQ","Invesco QQQ Trust","US"]].map(a=>({s:a[0],n:a[1],m:a[2]}));
-const sgBox=$("chSug");let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={};
+const sgBox=$("chSug");let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={},sgRc=!1;
 /* Kolam saran: semua saran server yang pernah diterima (disimpan di perangkat), jadi ketikan berikutnya langsung dijawab tanpa menunggu server. */
 try{JSON.parse(LS.get("bc_sgpool","[]")||"[]").forEach(x=>{if(x&&x.s&&x.m)sgPool[x.m+":"+x.s]=x})}catch(e){}
 const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgPool[k];sgPool[k]={s:x.s,n:x.n||"",m:x.m}}});const ks=Object.keys(sgPool);ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>delete sgPool[k]);LS.set("bc_sgpool",JSON.stringify(Object.keys(sgPool).map(k=>sgPool[k])))};
@@ -1539,7 +1576,63 @@ function sgRow(x){
   }else if(sgImgOk[u])lgFill(r.querySelector(".lg"),u);
   return r;
 }
+/* ---- Pencarian terakhir: 5 ticker terakhir yang dicari, lengkap dengan harga penutupan & persentase perubahan (HP & PC) ---- */
+let RECENT=[];try{RECENT=(JSON.parse(LS.get("bc_recent","[]"))||[]).filter(x=>x&&x.t&&x.m).slice(0,5)}catch(e){}
+function rcAdd(t,m,n){
+  t=String(t||"").toUpperCase();if(!t)return;m=m==="US"?"US":m==="GL"?"GL":"IDX";
+  const old=RECENT.find(x=>x.t===t&&x.m===m);n=n||(old&&old.n)||favName({t,m})||"";
+  RECENT=RECENT.filter(x=>!(x.t===t&&x.m===m));RECENT.unshift({t,m,n});RECENT=RECENT.slice(0,5);
+  LS.set("bc_recent",JSON.stringify(RECENT));
+}
+/* Harga & % dari data grafik yang baru dimuat (langsung ada tanpa menunggu server); data server (quotes) menimpanya bila lebih baru. */
+function rcFromBars(t,m,bars,tf){
+  try{
+    const n=bars.length;if(n<2)return;
+    const last=bars[n-1][4];let prev=null;
+    if(tf==="D")prev=bars[n-2][4];
+    else if(/^\d+$/.test(String(tf))){                 /* intraday: pembanding = penutupan hari sebelumnya */
+      const off=m==="IDX"?25200:m==="US"?-18000:0,day=ts=>Math.floor((ts+off)/86400),d0=day(bars[n-1][0]);
+      for(let i=n-2;i>=0;i--)if(day(bars[i][0])<d0){prev=bars[i][4];break}
+    }else return;                                       /* W / M / 3M...: perubahan 1 candle bukan perubahan harian */
+    if(!(last>0)||!(prev>0))return;
+    const k=m+":"+t,cur=wlPx[k];
+    if(cur&&cur.at&&Date.now()-cur.at<6e4&&!cur.bar)return;
+    wlPx[k]={c:last,d:last-prev,p:(last-prev)/prev*100,at:Date.now(),bar:1};
+    LS.set("bc_px",JSON.stringify(wlPx));
+  }catch(e){}
+}
+let rcQT=0,rcTm=0;
+function rcQuotes(){
+  if(!SES||isDemo()||document.hidden||!RECENT.length||Date.now()-rcQT<1e4)return;
+  rcQT=Date.now();
+  favReq("quotes",{list:RECENT.map(x=>({t:x.t,m:x.m}))}).then(r=>{
+    if(r&&r.q){const now=Date.now();Object.keys(r.q).forEach(k=>{wlPx[k]=Object.assign({},r.q[k],{at:now})});LS.set("bc_px",JSON.stringify(wlPx))}
+    if(sgRc)sgRender();
+  }).catch(()=>{});
+}
+function rcNum(v,m){const d=m==="IDX"?0:Math.abs(v)<10?4:2;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function rcRow(x){
+  const p=wlPx[x.m+":"+x.s],cl=p?(p.d>0?"up":p.d<0?"dn":""):"",r=document.createElement("div");
+  r.className="sg";r.setAttribute("role","option");
+  r.innerHTML=sgLg(x)+'<span class="tx"><div class="tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
+    +'<span class="rc-px"><b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>";
+  return r;
+}
+function rcShow(){
+  sgSeq++;clearTimeout(sgTimer);clearTimeout(pfT);sgPend=!1;sgSel=-1;
+  if(!RECENT.length){sgRc=!1;sgItems=[];sgBox.classList.remove("show");sgBox.innerHTML="";return}
+  sgRc=!0;sgItems=RECENT.map(x=>({s:x.t,m:x.m,n:favName({t:x.t,m:x.m})||x.n||""}));
+  sgRender();rcQuotes();
+  /* selama daftar terbuka, harga diperbarui otomatis; pasar tutup -> server mengembalikan harga & % penutupan terakhir */
+  if(!rcTm)rcTm=setInterval(()=>{if(!sgRc||!sgBox.classList.contains("show")){clearInterval(rcTm);rcTm=0;return}rcQuotes()},15e3);
+}
 function sgRender(){
+  if(sgRc&&sgItems.length){
+    const h=document.createElement("div");h.className="sg-h";h.textContent="Pencarian terakhir";
+    sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
+    sgBox.replaceChildren(h,...sgItems.map((x,i)=>{const r=rcRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r}));
+    sgBox.classList.add("show");return;
+  }
   if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
   sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
   const rows=sgItems.map((x,i)=>{const r=sgRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r});
@@ -1565,7 +1658,9 @@ function sgMerge(q){
 function sgInput(){
   const q=$("chSearch").value.trim().replace(/^(IDX|US|NASDAQ|NYSE|AMEX):/i,"").replace(/\.JK$/i,"");
   clearTimeout(sgTimer);sgPend=!1;
-  if(!q||!/^[A-Za-z0-9.\-\/^= &]{1,20}$/.test(q)){sgItems=[];sgRender();return}
+  if(!$("chSearch").value.trim()){rcShow();return}        /* kotak kosong: tampilkan pencarian terakhir */
+  sgRc=!1;
+  if(!q||!/^[A-Za-z0-9.\-\/^= &]{1,20}$/.test(q)){sgSeq++;sgItems=[];sgRender();return}
   const K=q.toUpperCase(),my=++sgSeq;
   sgPrefetchLocal(q);chPrefetchSoon(q);
   if(isDemo()||!SES||sgDone[K]||!/^[A-Za-z0-9.\- ]{1,20}$/.test(q)){sgMerge(q);return}
@@ -1573,8 +1668,8 @@ function sgInput(){
   sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgMerge(q)})},45);
 }
 /* Matikan semua saran: batalkan permintaan yang masih jalan supaya jawabannya tidak memunculkan daftar lagi. */
-function sgKill(){sgSeq++;clearTimeout(sgTimer);clearTimeout(pfT);sgPend=!1;sgItems=[];sgSel=-1;sgBox.classList.remove("show");sgBox.innerHTML=""}
-function sgPick(x){sgKill();$("chSearch").value=x.s;chSetTicker(x.s,x.m,!1);chRemember(x.s,x.m);renderArd();try{if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)$("chSearch").blur()}catch(e){}}
+function sgKill(){sgSeq++;clearTimeout(sgTimer);clearTimeout(pfT);sgPend=!1;sgRc=!1;sgItems=[];sgSel=-1;sgBox.classList.remove("show");sgBox.innerHTML=""}
+function sgPick(x){sgKill();$("chSearch").value=x.s;chSetTicker(x.s,x.m,!1);chRemember(x.s,x.m);rcAdd(x.s,x.m,x.n);renderArd();try{if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)$("chSearch").blur()}catch(e){}}
 /* Pra-muat grafik saat kode yang diketik sudah dikenal (mis. BBCA): tekan Enter / pilih saran langsung tampil. */
 let pfT=0;
 function chPrefetchSoon(q){
@@ -1589,6 +1684,16 @@ $("chSearch").addEventListener("focus",sgWarmAll);
 $("chSearch").addEventListener("pointerdown",sgWarmAll,{passive:true});
 (window.requestIdleCallback||function(f){setTimeout(f,1200)})(sgWarmAll,{timeout:3000});
 $("chSearch").addEventListener("focus",()=>{if($("chSearch").value.trim()&&sgItems.length)sgBox.classList.add("show")});
+/* Fokus / ketuk kotak cari saat kosong (atau berisi ticker yang sedang tampil): pilih semua teks supaya langsung bisa diganti, dan tampilkan 5 pencarian terakhir. */
+const rcOpen=e=>{
+  const el=$("chSearch"),v=el.value.trim().toUpperCase();
+  if(v&&v!==chSym().toUpperCase()&&v!==String(chCur&&chCur.t||"").toUpperCase())return;   /* sedang mengetik sesuatu: biarkan saran biasa */
+  if(e&&e.type==="focus")setTimeout(()=>{try{el.select();el.setSelectionRange(0,el.value.length)}catch(_){}},0);
+  if(sgRc&&sgBox.classList.contains("show"))return;
+  rcShow();
+};
+$("chSearch").addEventListener("focus",rcOpen);
+$("chSearch").addEventListener("click",rcOpen);
 $("chSearch").addEventListener("keydown",e=>{
   const open=sgBox.classList.contains("show")&&sgItems.length;
   if(e.key==="ArrowDown"&&open){e.preventDefault();sgSel=(sgSel+1)%sgItems.length;sgRender()}
