@@ -432,9 +432,11 @@ body.sr-on #hd>.tfwrap,body.sr-on #hd>#mkBtn,body.sr-on #hd>#alBtn,body.sr-on #h
 }
 body{bottom:0}
 /* Tombol Refresh Chart: laptop = di header sebelah kanan Alert; HP = pojok kanan bawah chart (di bawah skala angka indikator) */
-#rfBtn.spin .bi,.chrf.spin .bi{animation:rfSpin .8s linear infinite}
+#rfBtn.spin .bi{animation:rfSpin .8s linear infinite}
+.chrf.spin{animation:rfPulse .45s ease-in-out infinite alternate}
+@keyframes rfPulse{to{opacity:.45}}
 @keyframes rfSpin{to{transform:rotate(360deg)}}
-.chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 6px);bottom:2px;z-index:12;width:34px;height:22px;padding:0;border:0;border-radius:8px;background:#f5b301;color:#0b1220;font-size:15px;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 6px);bottom:2px;z-index:12;height:22px;min-width:56px;padding:0 8px;border:0;border-radius:999px;background:#f5b301;color:#0b1220;font:700 11px/22px system-ui,-apple-system,sans-serif;white-space:nowrap;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .chrf:active{background:#ffc928;transform:scale(.94)}
 @media(pointer:coarse),(max-width:700px){.chrf{display:flex}#rfBtn{display:none!important}}
 </style></head>
@@ -467,7 +469,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11d","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart (kotak bulat kuning): di pojok kanan bawah chart pada HP, dan di kanan ikon Alert pada laptop.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11e","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -1444,7 +1446,7 @@ function buildArd(d,tf){
   zbtn("bi-zoom-in","Zoom in",()=>zoom(.7));
   zbtn("bi-arrow-counterclockwise","Reset tampilan",()=>{stP.reset();stS.reset();stM.reset();charts.forEach(c=>{try{c.priceScale("right").applyOptions({autoScale:!0})}catch(e){}});chart.timeScale().setVisibleLogicalRange(defRange())});
   box.appendChild(zb);
-  {const rf=document.createElement("button");rf.type="button";rf.className="chrf";rf.title="Refresh chart";rf.innerHTML='<i class="bi bi-arrow-clockwise"></i>';
+  {const rf=document.createElement("button");rf.type="button";rf.className="chrf";rf.title="Refresh chart";rf.textContent="Refresh";
    ["mousedown","pointerdown","touchstart","dblclick"].forEach(ev=>rf.addEventListener(ev,x=>x.stopPropagation()));
    rf.addEventListener("click",x=>{x.stopPropagation();chRefresh()});box.appendChild(rf)}
 }
