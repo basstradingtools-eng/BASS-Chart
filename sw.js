@@ -1,8 +1,9 @@
 /* BASS Chart service worker: cache cepat untuk cangkang aplikasi, pustaka grafik, ikon & logo.
-   - index.html / manifest / ikon: tampil dari cache dulu, versi baru diunduh di latar belakang (stale-while-revalidate)
+   - index.html: selalu ambil versi terbaru dari server (network-first); salinan cache hanya dipakai bila offline / jaringan lambat
+   - manifest / ikon: tampil dari cache dulu, diperbarui di latar belakang (stale-while-revalidate)
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v11';
+var VER = 'v12';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -42,39 +43,42 @@ function cacheFirst(e, name) {
   );
 }
 
-function sameVersion(a, b) {
-  if (!a || !b) return true;
-  var ea = a.headers.get('etag'), eb = b.headers.get('etag');
-  if (ea && eb) return ea === eb;
-  var la = a.headers.get('last-modified'), lb = b.headers.get('last-modified');
-  if (la && lb) return la === lb;
-  var ca = a.headers.get('content-length'), cb = b.headers.get('content-length');
-  if (ca && cb) return ca === cb;
-  return true;
-}
-
-function swr(e, keyUrl, notify) {
+function swr(e, keyUrl) {
   var r = e.request;
   e.respondWith(
     caches.open(APP_CACHE).then(function (c) {
       return c.match(keyUrl).then(function (hit) {
         var net = fetch(r).then(function (res) {
-          if (res && res.ok && res.type === 'basic') {
-            var copy = res.clone(), oldCopy = hit ? hit.clone() : null, newCopy = (notify && hit) ? res.clone() : null;
-            c.put(keyUrl, copy).then(function () {
-              if (notify && oldCopy && newCopy) {
-                Promise.all([oldCopy.text(), newCopy.text()]).then(function (t) {
-                  if (t[0] !== t[1]) self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (cl) { cl.postMessage({ type: 'app-updated' }); }); });
-                }).catch(function () {});
-              }
-            });
-          }
+          if (res && res.ok && res.type === 'basic') c.put(keyUrl, res.clone());
           return res;
         }).catch(function () { return hit; });
         if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
         return net;
       });
     }).catch(function () { return fetch(r); })
+  );
+}
+
+/* Halaman utama: server dulu (no-cache = selalu dicek ulang, 304 bila tidak berubah). Lebih dari 3,5 detik / offline: pakai salinan cache. */
+function networkFirst(e, keyUrl) {
+  var r = e.request;
+  var net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
+    if (res.redirected) return fetch(r);
+    if (res.ok && res.type === 'basic') {
+      var copy = res.clone();
+      e.waitUntil(caches.open(APP_CACHE).then(function (c) { return c.put(keyUrl, copy); }).catch(function () {}));
+    }
+    return res;
+  });
+  e.waitUntil(net.catch(function () {}));
+  e.respondWith(
+    caches.open(APP_CACHE).then(function (c) { return c.match(keyUrl); }).catch(function () {}).then(function (hit) {
+      if (!hit) return net;
+      return new Promise(function (done) {
+        var t = setTimeout(function () { done(hit); }, 3500);
+        net.then(function (res) { clearTimeout(t); done(res.ok ? res : hit); }, function () { clearTimeout(t); done(hit); });
+      });
+    })
   );
 }
 
@@ -108,10 +112,10 @@ self.addEventListener('fetch', function (e) {
   if (/\/sw\.js$/.test(path)) return;
 
   if (r.mode === 'navigate') {                       // halaman utama: ?t=...&tf=... memakai salinan yang sama
-    swr(e, u.origin + path, true);
+    networkFirst(e, u.origin + path);
     return;
   }
-  if (/\.(png|ico|svg|json)$/.test(path)) { swr(e, url, false); }
+  if (/\.(png|ico|svg|json)$/.test(path)) { swr(e, url); }
 });
 
 self.addEventListener('notificationclick', function (e) {
