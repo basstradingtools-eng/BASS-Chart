@@ -92,7 +92,7 @@ select{border-radius:6px 0 0 6px}
 .sg .cp.m{background:#16294f;color:#8fb4ff;border-color:#2f4f93}
 .sg .cp.s{background:#222b42;color:#aab6d6;border-color:#3a4766}
 .sg-note{white-space:nowrap;padding:6px 10px;color:#8d9bbd;font-size:12px}
-.sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap}
+.sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap;gap:4px}.sg .rc-px .mk{margin-bottom:2px}
 .sg-h{padding:6px 10px 4px;color:#8d9bbd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .sg .rc-px{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sg .rc-px b{font-size:13px;font-weight:700;color:#f2f6ff}
@@ -1210,11 +1210,10 @@ function buildArd(d,tf){
           ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.font="600 9px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
           R.zones.forEach(z=>{
             const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
-            const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;if(bot<0||top>pb)return;
-            const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
+            const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
             const lx=6;if(lx+bw>right-4)return;      /* x dikunci di tepi kiri panel: tidak ikut bergeser saat chart di-scroll / zoom; hanya y mengikuti harga zona */
-            let by=hh>=bh+4?top+2:S?top-bh-1:bot+1;                 /* zona tipis: label di luar zona (Supply di atas, Demand di bawah) */
-            if(by<0)by=0;if(by+bh>pb)by=pb-bh;
+            const by=top-bh-1;                 /* selalu tepat di ATAS kotak zona (Supply & Demand), tanpa clamp/pindah posisi: diam di tempatnya */
+            if(by+bh<0||by>pb)return;
             ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+4,sn(by)+bh/2+.5);ctx.globalAlpha=1;
           });
           ctx.restore();
@@ -1616,8 +1615,10 @@ function rcBadges(x){const h=sgHsc(x),i=sgInfo(x);return h||i?'<span class="mkr 
 function rcRow(x){
   const p=wlPx[x.m+":"+x.s],cl=p?(p.d>0?"up":p.d<0?"dn":""):"",r=document.createElement("div");
   r.className="sg";r.setAttribute("role","option");
-  r.innerHTML=sgLg(x)+'<span class="tx"><div class="tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
-    +sgMk(x)+'<span class="rc-px"><b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>";
+  const mk='<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span>";
+  /* Kiri: kode + (HSC, Syariah/Non-Syariah, market cap) tepat di kanan kode, nama di bawahnya. Kanan ujung: IDX/US, harga, persentase. */
+  r.innerHTML=sgLg(x)+'<span class="tx"><div class="rc-tk"><span class="tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+'</span>'+rcBadges(x)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
+    +'<span class="rc-px">'+mk+'<b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>";
   return r;
 }
 function rcShow(){
