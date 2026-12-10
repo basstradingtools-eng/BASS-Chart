@@ -467,7 +467,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11a","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart: di pojok kanan bawah chart pada HP, dan di kanan ikon Alert pada laptop.","Info pembaruan tampil di tengah layar beserta daftar yang baru."]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11c","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart: di pojok kanan bawah chart pada HP, dan di kanan ikon Alert pada laptop.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -1360,7 +1360,7 @@ function buildArd(d,tf){
           R.zones.forEach(z=>{
             const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
             const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
-            const bl=Math.max(0,X(z.left)),lx=bl;if(bl>right-tw-8)return;      /* label menempel di ujung kiri kotak (x = tepi kiri kotak, tertahan di tepi kiri chart bila kotak sudah keluar layar), tidak lagi melayang di tengah */
+            const lx=X(z.left);if(lx>right-tw-8||lx+tw+4<0)return;      /* label dikunci di bar asal zona (x = awal kotak yang sebenarnya, tidak dijepit ke tepi layar): ikut bergeser bersama kotaknya sehingga selalu di atas sudut kiri kotak, tidak meluncur sendiri; hilang bila awal kotak sudah keluar layar */
             const by=top-bh-1;                 /* selalu tepat di ATAS kotak zona (Supply & Demand), tanpa clamp/pindah posisi: diam di tempatnya */
             if(by+bh<0||by>pb)return;
             ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+2,sn(by)+bh/2+.5);ctx.globalAlpha=1;
