@@ -1211,7 +1211,7 @@ function buildArd(d,tf){
           R.zones.forEach(z=>{
             const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
             const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
-            const lx=6;if(lx+bw>right-4)return;      /* x dikunci di tepi kiri panel: tidak ikut bergeser saat chart di-scroll / zoom; hanya y mengikuti harga zona */
+            const lx=Math.max(2,X(z.left));if(lx>right-4)return;      /* x = awal (tepi kiri) kotak zona: label menempel tepat di atas awal kotak */
             const by=top-bh-1;                 /* selalu tepat di ATAS kotak zona (Supply & Demand), tanpa clamp/pindah posisi: diam di tempatnya */
             if(by+bh<0||by>pb)return;
             ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+4,sn(by)+bh/2+.5);ctx.globalAlpha=1;
