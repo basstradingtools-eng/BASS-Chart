@@ -434,8 +434,8 @@ body{bottom:0}
 /* Tombol Refresh Chart: laptop = di header sebelah kanan Alert; HP = pojok kanan bawah chart (di bawah skala angka indikator) */
 #rfBtn.spin .bi,.chrf.spin .bi{animation:rfSpin .8s linear infinite}
 @keyframes rfSpin{to{transform:rotate(360deg)}}
-.chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);bottom:1px;z-index:12;width:30px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:#b6c0d6;font-size:16px;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.chrf:active{background:#1b2540;color:#fff}
+.chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 6px);bottom:2px;z-index:12;width:34px;height:22px;padding:0;border:0;border-radius:8px;background:#f5b301;color:#0b1220;font-size:15px;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.chrf:active{background:#ffc928;transform:scale(.94)}
 @media(pointer:coarse),(max-width:700px){.chrf{display:flex}#rfBtn{display:none!important}}
 </style></head>
 <body>
@@ -467,7 +467,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11c","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart: di pojok kanan bawah chart pada HP, dan di kanan ikon Alert pada laptop.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11d","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart (kotak bulat kuning): di pojok kanan bawah chart pada HP, dan di kanan ikon Alert pada laptop.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
