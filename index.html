@@ -469,7 +469,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11e","v":"11 Des 2026","n":["Geser di baris tanggal (HP) untuk zoom in / zoom out chart secara horizontal.","Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11f","v":"11 Des 2026","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik).","Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -934,7 +934,7 @@ function buildArd(d,tf){
       if(!g.drop)return;
       const sh=-dx*g.k;setRng({from:g.vr0.from+sh,to:g.vr0.to+sh});
     };
-    /* HP: sentuh baris tanggal (sumbu waktu) di bawah chart lalu geser kanan = zoom in, geser kiri = zoom out (horizontal). Sisi kanan chart tetap sebagai titik tetap.
+    /* HP: sentuh baris tanggal (sumbu waktu) di bawah chart lalu geser kanan = zoom out, geser kiri = zoom in (horizontal). Sisi kanan chart tetap sebagai titik tetap.
        Didaftarkan lebih dulu + stopImmediatePropagation supaya tidak bentrok dengan geser chart, crosshair tekan-tahan, atau gestur bawaan pustaka. */
     {
       let tz=null;
@@ -955,7 +955,7 @@ function buildArd(d,tf){
         let t=null;for(let i=0;i<e.touches.length;i++)if(e.touches[i].identifier===tz.id)t=e.touches[i];
         if(!t){tz=null;return}
         e.stopImmediatePropagation();e.cancelable&&e.preventDefault();
-        const v=tz.vr0,f=Math.exp(-(t.clientX-tz.x)*2.2/tz.W),to=v.to,from=to-(v.to-v.from)*f;
+        const v=tz.vr0,f=Math.exp((t.clientX-tz.x)*2.2/tz.W),to=v.to,from=to-(v.to-v.from)*f;
         if(from<to)applyRng(clampRng(from,to,to));
       },{capture:true,passive:false});
       const tzEnd=e=>{if(!tz)return;for(let i=0;i<e.touches.length;i++)if(e.touches[i].identifier===tz.id)return;tz=null};
