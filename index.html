@@ -151,7 +151,7 @@ select{border-radius:6px 0 0 6px}
 .dw-fly,.dw-bar,.dw-pop{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .dw-fly,.dw-bar{touch-action:pan-y}
 
-/* langkah penggambaran ala TradingView: bar petunjuk + toolbar mengambang */
+/* langkah penggambaran ala SERVER: bar petunjuk + toolbar mengambang */
 .dw-hint{position:absolute;top:6px;left:calc(50% + 22px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;max-width:calc(100% - 64px);padding:5px 6px 5px 6px;background:#1e222dee;border:1px solid #2a3350;border-radius:10px;box-shadow:0 6px 20px #0008;color:#e6e9f2;font-size:13px;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .dw-hint .dw-hb{flex:none;background:#363a45;border-radius:6px;padding:3px 8px;font-weight:600;font-size:12px}
 .dw-hint .dw-ht{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
@@ -469,7 +469,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11h","v":"11 Des 2026","n":["Pembaruan kini diterapkan otomatis: aplikasi memuat versi terbaru saat dibuka, dan saat sedang dipakai akan memperbarui sendiri setelah hitung mundur singkat."],"log":[{"id":"2026-12-11h","n":["Pembaruan kini diterapkan otomatis: aplikasi memuat versi terbaru saat dibuka, dan saat sedang dipakai akan memperbarui sendiri setelah hitung mundur singkat."]},{"id":"2026-12-11g","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11i","v":"11 Des 2026","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."],"log":[{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11h","n":["Pembaruan kini diterapkan otomatis: aplikasi memuat versi terbaru saat dibuka, dan saat sedang dipakai akan memperbarui sendiri setelah hitung mundur singkat."]},{"id":"2026-12-11g","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -518,7 +518,7 @@ body{bottom:0}
     </form>
     <details class="au-srv" id="auSrv" hidden style="display:none">
       <summary>Pengaturan server</summary>
-      <input type="text" id="aUrl" placeholder="URL Web App Apps Script (.../exec)" spellcheck="false">
+      <input type="text" id="aUrl" placeholder="URL SERVER (.../exec)" spellcheck="false">
       <input type="text" id="aKey" placeholder="API key (opsional)" spellcheck="false">
       <div class="row2"><button type="button" class="btn r on" id="aSave" style="flex:1;justify-content:center">Simpan</button><button type="button" class="btn r" id="aDemo" style="flex:1;justify-content:center">Mode demo</button></div>
     </details>
@@ -613,7 +613,7 @@ let fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?+m[3]+"
 let chIso=t=>new Date(t*1e3).toISOString();
 let CH_TF={1:"1m",2:"2m",3:"3m",5:"5m",10:"10m",15:"15m",30:"30m",45:"45m",60:"1H",120:"2H",180:"3H",240:"4H",D:"1D",W:"1W",M:"1M","3M":"3M","6M":"6M","12M":"12M"};
 let chIntra=tf=>/^\d+$/.test(String(tf));
-/* ===== Katalog instrumen non-saham (simbol Yahoo Finance). Tuple: [simbol, label, keterangan] ===== */
+/* ===== Katalog instrumen non-saham (simbol SERVER). Tuple: [simbol, label, keterangan] ===== */
 const GL_CN={USD:"Dolar AS",EUR:"Euro",GBP:"Poundsterling",JPY:"Yen",CHF:"Franc Swiss",AUD:"Dolar Australia",CAD:"Dolar Kanada",NZD:"Dolar Selandia Baru",IDR:"Rupiah",SGD:"Dolar Singapura",CNY:"Yuan",MYR:"Ringgit",HKD:"Dolar Hong Kong",KRW:"Won",THB:"Baht",INR:"Rupee",PHP:"Peso Filipina",TWD:"Dolar Taiwan",VND:"Dong",TRY:"Lira Turki",ZAR:"Rand",MXN:"Peso Meksiko",BRL:"Real"};
 const glFx=a=>a.map(p=>[p+"=X",p.slice(0,3)+"/"+p.slice(3),(GL_CN[p.slice(0,3)]||p.slice(0,3))+" / "+(GL_CN[p.slice(3)]||p.slice(3))]);
 const glCr=(a,q)=>a.map(x=>[x[0]+"-"+q,(x[2]||x[0])+"/"+q,x[1]]);
@@ -675,7 +675,7 @@ const GL_NORM=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const glInfo=sym=>GL_MAP[sym]||{s:sym,l:sym,n:"",m:"GL",e:"🌐",k:"GL",g:"",ci:-1};
 const glLabel=sym=>glInfo(sym).l;
 function glScore(x,Q){const q=GL_NORM(Q);if(q.length<2)return 9;const a=GL_NORM(x.l),b=GL_NORM(x.s),nm=GL_NORM(x.n);if(a===q||b===q)return 0;if(a.indexOf(q)===0||b.indexOf(q)===0)return 1;if(a.indexOf(q)>0||b.indexOf(q)>0)return 2;return nm.indexOf(q)>=0?4:9}
-/* Ketikan -> instrumen GL: label berisi "/" (BTC/USD), simbol Yahoo (^GSPC, GC=F, BTC-USD, EURUSD=X) atau label instrumen yang sedang tampil. Selain itu bukan GL (tetap dicari sebagai saham IDX / US). */
+/* Ketikan -> instrumen GL: label berisi "/" (BTC/USD), simbol SERVER (^GSPC, GC=F, BTC-USD, EURUSD=X) atau label instrumen yang sedang tampil. Selain itu bukan GL (tetap dicari sebagai saham IDX / US). */
 function glResolve(v){
   v=String(v||"").trim().toUpperCase();if(!v)return null;
   if(chCur&&chCur.mk==="GL"&&GL_NORM(v)===GL_NORM(glLabel(chCur.t)))return glInfo(chCur.t);
@@ -707,7 +707,7 @@ function xpUpd(){if(!S.xh){S.xp=null;return}const p=ptXY(S.xh.x,S.xh.y);S.xp=p;S
 function xhMove(dx,dy){const w=plotWH();let x=Math.max(0,Math.min(w.r-1,S.xh.x+dx)),y=Math.max(0,Math.min(w.b-1,S.xh.y+dy));S.xh={x,y};S.mv=!0;if(x<28&&dx<0||x>w.r-28&&dx>0)try{const rg=ts.getVisibleLogicalRange();if(rg){const sh=(dx<0?-1:1)*Math.min(.8,Math.abs(dx)*.04+.2);ts.setVisibleLogicalRange({from:rg.from+sh,to:rg.to+sh})}}catch(_){}xpUpd()}
 function commit(){const p=S.xp;if(!p)return;const k=need(S.tool);if(k===-1)return;const q={i:p.i,p:p.p};if(!S.cur){if(k===1){finish({t:S.tool,c:S.color,pts:[q]});return}S.cur={t:S.tool,c:S.color,pts:[q,{i:q.i,p:q.p}],k,down:S.dn};S.mv=!1;return}S.cur.pts[S.cur.pts.length-1]=q;if(k>0&&S.cur.pts.length>=k){finish(S.cur);return}S.cur.pts.push({i:q.i,p:q.p});S.mv=!1}
 function xhDraw(ctx,right,bot){if(!S.tool||!S.xh||need(S.tool)===-1)return;let x=S.xh.x,y=S.xh.y;if(S.magnet&&S.xp){const q=pxOf(S.xp);q.x!==null&&q.y!==null&&(x=q.x,y=q.y)}ctx.save();ctx.strokeStyle="#5b9bff";ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(right,y+.5);ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,bot);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,6.2832);ctx.stroke();ctx.restore()}
-/* ---- bar petunjuk langkah (seperti TradingView: "3 dari 6 · Geser kursor ke titik berikutnya") ---- */
+/* ---- bar petunjuk langkah (seperti SERVER: "3 dari 6 · Geser kursor ke titik berikutnya") ---- */
 const hint=document.createElement("div");hint.className="dw-hint";hint.style.display="none";
 hint.innerHTML='<span class="dw-hb"></span><span class="dw-ht"></span><button type="button" class="dw-hok" style="display:none">Selesai</button><button type="button" class="dw-hx" title="Batalkan gambar"><i class="bi bi-trash"></i></button>';
 const hB=hint.children[0],hT=hint.children[1],hOk=hint.children[2],hX=hint.children[3];
@@ -796,7 +796,7 @@ const capState=(el,ch,st)=>{
 /* Pembatas frekuensi: panggilan pertama langsung jalan (tanpa jeda), panggilan beruntun < ms dirapikan jadi satu panggilan terakhir. Di layar 120 Hz event sentuh datang tiap ~8 ms; tanpa ini tiap event memicu hitung ulang skala + gambar ulang 3 panel. */
 const frameGate=(fn,ms)=>{let pend=null,raf=0;const run=()=>{raf=0;const p=pend;pend=null;if(p)fn.apply(null,p)};return function(){pend=arguments;if(!raf)raf=requestAnimationFrame(run)}};
 const mkRefresh=(el,ch,st)=>frameGate(()=>{st.until=Date.now()+800;const ps=ch.priceScale("right");ps.applyOptions({autoScale:false});ps.applyOptions({autoScale:true})},14);
-/* Tiga panel terpisah seperti TradingView: harga (candle + overlay), Stoch RSI, MACD. Satu sumbu waktu (di panel paling bawah), zoom/geser/crosshair tersinkron. */
+/* Tiga panel terpisah seperti SERVER: harga (candle + overlay), Stoch RSI, MACD. Satu sumbu waktu (di panel paling bawah), zoom/geser/crosshair tersinkron. */
 function buildArd(d,tf){
   const box=$("chBox"),LW=window.LightweightCharts;CH_CUR_TF=tf;
   let R;try{R=indRevive(d)}catch(e){return chartFail("Data indikator dari server tidak valid: "+e.message+".")}
@@ -1263,7 +1263,7 @@ function buildArd(d,tf){
   /* Overlay (zona S/D, BOS, sinyal Buy/Sell, roket, pita Bollinger, gambar) digambar lewat "primitive" Lightweight Charts:
      digambar di pass render yang SAMA dengan candle, jadi selalu sinkron (tidak ada bayangan / tertinggal 1 frame) dan tidak ada canvas ekstra
      seukuran layar yang dibersihkan + digambar ulang 60x/detik. Bila primitive tidak tersedia / tidak jalan, otomatis pakai canvas lama (cadangan). */
-  /* ---------- Auto Fib Retracement & Extension (setara skrip Pine TradingView): pivot ZigZag dihitung di browser dari R.H / R.L / R.C ---------- */
+  /* ---------- Auto Fib Retracement & Extension (setara skrip Pine SERVER): pivot ZigZag dihitung di browser dari R.H / R.L / R.C ---------- */
   const FIB_LV=[[0,"#787b86"],[.236,"#f44336"],[.382,"#81c784"],[.5,"#4caf50"],[.618,"#009688"],[.786,"#64b5f6"],[1,"#787b86"],[1.618,"#2962ff"],[2.618,"#f44336"],[3.618,"#9c27b0"],[4.236,"#e91e63"]];
   const fibC={},FIB_REV=!1;
   const hexA=(h,a)=>{const v=parseInt(h.slice(1),16);return"rgba("+(v>>16&255)+","+(v>>8&255)+","+(v&255)+","+a+")"};
@@ -1572,15 +1572,15 @@ function chFetch(t,mk,tf,pf){
   return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal mengambil data.");return j.data});
 }
 
-/* ---------- pop up saat Yahoo / kuota Google menolak permintaan ---------- */
-const chLimitKind=m=>{m=String(m||"");return/HTTP 429|too many requests|rate limit/i.test(m)?"yahoo":/Service invoked too many times|urlfetch[^|]*(quota|limit)|quota[^|]*urlfetch|Bandwidth quota/i.test(m)?"quota":""};
+/* ---------- pop up saat SERVER / kuota Google menolak permintaan ---------- */
+const chLimitKind=m=>{m=String(m||"");return/HTTP 429|too many requests|rate limit/i.test(m)?"server":/Service invoked too many times|urlfetch[^|]*(quota|limit)|quota[^|]*urlfetch|Bandwidth quota/i.test(m)?"quota":""};
 const LIM_TXT={
-  yahoo:{t:"Yahoo Finance membatasi permintaan",p:"Yahoo menolak permintaan data karena terlalu banyak data diminta dalam waktu singkat (HTTP 429).",s:["Tunggu sekitar 5-15 menit tanpa membuka grafik baru, lalu coba lagi.","Kurangi pindah ticker atau timeframe berulang-ulang, dan tutup tab BASS Chart yang tidak dipakai.","Pakai timeframe harian atau lebih besar dulu; data intraday (menit/jam) paling sering dibatasi.","Jika sering terjadi, jangan bagikan URL Web App ke banyak orang dan isi API_KEY di Script Properties."]},
-  quota:{t:"Kuota harian Google Apps Script habis",p:"Apps Script menolak pengambilan data ke Yahoo karena jatah panggilan harian (UrlFetch) untuk akun ini sudah terpakai.",s:["Tunggu; jatah harian akan pulih sendiri (sekitar 24 jam).","Kurangi jumlah ticker dan timeframe yang dibuka, serta tutup tab yang tidak dipakai.","Jika perlu lebih banyak, deploy dengan akun Google Workspace yang biasanya punya jatah lebih besar."]}
+  server:{t:"SERVER membatasi permintaan",p:"SERVER menolak permintaan data karena terlalu banyak data diminta dalam waktu singkat (HTTP 429).",s:["Tunggu sekitar 5-15 menit tanpa membuka grafik baru, lalu coba lagi.","Kurangi pindah ticker atau timeframe berulang-ulang, dan tutup tab BASS Chart yang tidak dipakai.","Pakai timeframe harian atau lebih besar dulu; data intraday (menit/jam) paling sering dibatasi.","Jika sering terjadi, jangan bagikan URL Web App ke banyak orang dan isi API_KEY di Script Properties."]},
+  quota:{t:"Kuota harian SERVER habis",p:"SERVER menolak pengambilan data karena jatah panggilan harian (UrlFetch) untuk akun ini sudah terpakai.",s:["Tunggu; jatah harian akan pulih sendiri (sekitar 24 jam).","Kurangi jumlah ticker dan timeframe yang dibuka, serta tutup tab yang tidak dipakai.","Jika perlu lebih banyak, deploy dengan akun SERVER yang biasanya punya jatah lebih besar."]}
 };
 let LIM_LAST={};
 function chLimitPop(kind,stale){
-  if(!kind||!LIM_TXT[kind])return;
+  if(!kind)return;if(kind!=="quota")kind="server";
   const now=Date.now();if(LIM_LAST[kind]&&now-LIM_LAST[kind]<12e4)return;LIM_LAST[kind]=now;
   const old=document.getElementById("limOv");if(old)old.remove();
   const x=LIM_TXT[kind],ov=document.createElement("div");ov.id="limOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
@@ -1713,7 +1713,7 @@ let lgSave=0;const lgPersist=()=>{clearTimeout(lgSave);lgSave=setTimeout(()=>{tr
 const sgLogo=x=>x.m==="GL"?"":"https://financialmodelingprep.com/image-stock/"+encodeURIComponent(x.s+(x.m==="IDX"?".JK":""))+".png";
 const lgFill=(lg,u)=>{if(!lg||lg.querySelector("img"))return;const im=document.createElement("img");im.alt="";im.referrerPolicy="no-referrer";im.src=sgImgOk[u]||u;lg.textContent="";lg.style.background="#fff";lg.appendChild(im)};
 const sgLogoApply=u=>{document.querySelectorAll('.lg[data-u="'+u+'"]').forEach(lg=>lgFill(lg,u))};
-/* Saham IDX: coba CDN logo Stockbit dulu, lalu FMP sebagai cadangan. */
+/* Saham IDX: coba CDN logo SERVER dulu, lalu FMP sebagai cadangan. */
 const lgSrcs=u=>{const m=/image-stock\/(.+?)(\.JK)?\.png$/.exec(u);if(!m)return[u];return m[2]?["https://assets.stockbit.com/logos/companies/"+m[1]+".png",u]:[u]};
 const sgLogoLoad=(u,lo,done)=>{
   if(!u||sgImgOk[u]||sgImgBad[u]||sgImgHold[u]){done&&done();return}
@@ -2053,7 +2053,7 @@ function authReq(action,args){
       if(action==="favToggle"){const i=L.findIndex(x=>x.t===args.t&&x.m===args.m);if(args.on&&i<0)L.push({t:args.t,m:args.m});else if(!args.on&&i>=0)L.splice(i,1);LS.set("bc_demofav",JSON.stringify(L))}
       return Promise.resolve({list:L});
     }
-    return Promise.reject(new Error("Fitur ini butuh server Apps Script (bukan mode demo)."));
+    return Promise.reject(new Error("Fitur ini butuh SERVER (bukan mode demo)."));
   }
   const key=(LS.get("bc_key","")||"").trim();
   return fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args,key}),cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data});
@@ -2283,7 +2283,7 @@ function mkOpen(){
       });
       if(ch)h+=(mkCat?"":'<div class="mkp-c">'+c.e+" "+esc(c.n)+'</div>')+ch;
     });
-    $("mkBody").innerHTML=h||'<div class="fv-empty">Tidak ada yang cocok. Anda juga bisa mengetik kode Yahoo langsung di kolom cari, mis. ^GSPC, GC=F, SOL-USD, EURUSD=X.</div>';
+    $("mkBody").innerHTML=h||'<div class="fv-empty">Tidak ada yang cocok. Anda juga bisa mengetik kode SERVER langsung di kolom cari, mis. ^GSPC, GC=F, SOL-USD, EURUSD=X.</div>';
   };
   $("mkX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
   $("mkQ").addEventListener("input",draw);
@@ -2487,8 +2487,8 @@ function admOpen(){
     body.innerHTML='<div id="admSet" style="margin-bottom:10px;color:var(--mu)">Memuat pengaturan...</div>'+
       '<form class="adm-form" id="admF"><input type="text" id="admU" placeholder="ID tamu" maxlength="20" autocomplete="off" spellcheck="false" required><input type="text" id="admP" placeholder="Password tamu" maxlength="64" autocomplete="off" spellcheck="false" required><button type="submit" class="btn r on">Simpan tamu</button></form>'+
       '<form class="adm-form" id="admE" style="display:none;padding:8px;border:1px solid var(--ln);border-radius:8px"><b id="admEt" style="flex-basis:100%"></b><input type="text" id="admEn" placeholder="ID baru" maxlength="20" autocomplete="off" spellcheck="false" required><input type="text" id="admEp" placeholder="Password baru (kosong = tidak diganti)" maxlength="64" autocomplete="off" spellcheck="false"><button type="submit" class="btn r on">Simpan perubahan</button><button type="button" class="btn r" id="admEc">Batal</button></form>'+
-      '<div class="adm-wrap"><table><thead><tr><th>ID</th><th>Peran</th><th>Status</th><th>Dibuat</th><th>Terakhir dibuka</th><th>Panggilan Yahoo<br><small style="font-weight:400">hari ini / total</small></th><th></th></tr></thead><tbody id="admT"><tr><td colspan="7">Memuat...</td></tr></tbody></table></div>'+
-      '<div style="margin-top:6px;color:var(--mu);font-size:12px">Hanya panggilan ke Yahoo yang benar-benar terjadi (data dari cache server tidak dihitung), dicatat ke akun yang memicunya. \'Hari ini\' mengikuti tanggal WIB. Penghitungan dimulai sejak versi ini dipasang.</div>';
+      '<div class="adm-wrap"><table><thead><tr><th>ID</th><th>Peran</th><th>Status</th><th>Dibuat</th><th>Terakhir dibuka</th><th>Panggilan SERVER<br><small style="font-weight:400">hari ini / total</small></th><th></th></tr></thead><tbody id="admT"><tr><td colspan="7">Memuat...</td></tr></tbody></table></div>'+
+      '<div style="margin-top:6px;color:var(--mu);font-size:12px">Hanya panggilan ke SERVER yang benar-benar terjadi (data dari cache server tidak dihitung), dicatat ke akun yang memicunya. \'Hari ini\' mengikuti tanggal WIB. Penghitungan dimulai sejak versi ini dipasang.</div>';
     const setLoad=()=>authReq("getSettings",tk()).then(r=>{
       const tg=(lbl,on,id,t1,t0)=>lbl+': <b class="'+(on?"st-on":"st-lost")+'">'+(on?t1[0]:t0[0])+'</b> <button type="button" class="btn r sm" id="'+id+'">'+(on?t1[1]:t0[1])+"</button>";
       $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+"<br>"+r.users+" / "+r.max+" akun";
