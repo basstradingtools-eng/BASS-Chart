@@ -408,8 +408,6 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 /* Layar penuh: chart memenuhi layar sampai tepi paling bawah (tanpa margin / safe-area di bawah) */
 #chBox{margin-bottom:0}
 html,body{min-height:100%}
-/* Tombol & panel "Sumber data" disembunyikan permanen (PC & HP) */
-#srcBtn,#src,#src.show,#demoNote,#demoNote.show{display:none!important}
 /* HP: kotak cari lebih lebar (melebar penuh saat diketik) & daftar saran selalu 1 baris (kode + badge + harga) seperti di PC */
 @media(pointer:coarse),(max-width:700px){
 #chSug{position:fixed;left:calc(4px + env(safe-area-inset-left,0px));right:calc(4px + env(safe-area-inset-right,0px));width:auto;min-width:0;max-width:none;top:44px}
@@ -453,7 +451,6 @@ body{bottom:0}
   <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
   <button type="button" class="btn r" id="actBtn" style="display:none" title="Aktivitas tamu"><i class="bi bi-activity"></i><span class="lbl">Aktivitas</span></button>
   <button type="button" class="btn r" id="admBtn" style="display:none" title="Panel admin"><i class="bi bi-shield-lock"></i><span class="lbl">Admin</span></button>
-  <button type="button" class="btn r" id="srcBtn" title="Sumber data"><i class="bi bi-gear"></i><span class="lbl">Sumber data</span></button>
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
@@ -462,14 +459,6 @@ body{bottom:0}
   <button type="button" class="btn r on" id="updGo">Perbarui</button>
   <button type="button" class="btn r" id="updNo">Nanti</button>
 </div>
-<div id="src">
-  <input type="text" id="srcUrl" placeholder="URL Web App Apps Script (https://script.google.com/macros/s/.../exec)" spellcheck="false">
-  <input type="text" id="srcKey" placeholder="API key (opsional)" style="min-width:140px;flex:0 1 180px" spellcheck="false">
-  <button type="button" class="btn r on" id="srcSave">Simpan</button>
-  <button type="button" class="btn r" id="srcDemo">Pakai data demo</button>
-  <small>Jalankan lewat Apps Script penuh (index.html + Code.gs satu proyek) dan kolom ini tidak perlu diisi. Bila index.html dibuka dari hosting / lokal, isi URL Web App hasil deploy Code.gs.</small>
-</div>
-<div id="demoNote">Mode demo: data harga ACAK untuk uji tampilan. Klik "Sumber data" untuk menyambungkan data asli.</div>
 <div id="chBar">
   <div class="row">
     <label><input type="checkbox" data-o="bb">Calm Cloud</label>
@@ -1611,7 +1600,7 @@ function chGoSearch(){
   if(!/^[A-Z0-9.\-]{1,12}$/.test(v)){$("chSum").textContent="Ticker tidak valid.";return}
   chSetTicker(v,mk||chCandidates(v)[0],!mk);if(mk)rcAdd(v,mk);else chCur.sr=1;renderArd();   /* pasar otomatis dicatat setelah data berhasil dimuat (renderArd) */
 }
-function updateDemoNote(){$("demoNote").classList.toggle("show",isDemo())}
+function updateDemoNote(){}
 
 $("chGo").onclick=chGoSearch;
 /* ---------- saran ticker + logo ---------- */
@@ -1903,12 +1892,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")indClose()});
 $("chBarToggle").onclick=indOpen;
 
 $("chBar").addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.o)LS.set("bc_opts",JSON.stringify(IC.opts))});
-$("srcBtn").onclick=()=>{if(GAS||apiUrl())return;$("src").classList.toggle("show")};
-$("srcSave").onclick=()=>{LS.set("bc_api",$("srcUrl").value.trim());LS.set("bc_key",$("srcKey").value.trim());LS.set("bc_demo","0");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
-$("srcDemo").onclick=()=>{LS.set("bc_demo","1");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
-/* Tombol & panel "Sumber data" disembunyikan untuk semua akun (admin & tamu) begitu alamat server sudah ada (DEFAULT_API atau tersimpan di browser). Muncul hanya bila belum ada alamat sama sekali, supaya halaman baru tetap bisa disetel. */
-if(GAS||apiUrl()){$("srcBtn").style.display="none";$("src").classList.remove("show");if(!GAS)LS.set("bc_demo","0")}
-$("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");
+if(!GAS&&apiUrl())LS.set("bc_demo","0");
 try{Object.assign(IC.opts,JSON.parse(LS.get("bc_opts","{}"))||{})}catch(e){}
 {if(!0){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
 updateDemoNote();
@@ -2060,7 +2044,7 @@ eyeify($("auP"));eyeify($("auP2"));
 $("auMode").onclick=()=>{setView(view==="login"?"reg":"login");$("auErr").textContent="";$("auP").value="";$("auP2").value="";$("auC").value=""};
 $("auFg").onclick=()=>{setView("fg1");$("auErr").textContent="";$("auP").value="";$("auP2").value=""};
 if(GAS)$("auSrv").style.display="none";
-$("aSave").onclick=()=>{LS.set("bc_api",$("aUrl").value.trim());LS.set("bc_key",$("aKey").value.trim());LS.set("bc_demo","0");$("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");updateDemoNote();$("auErr").textContent=apiUrl()?"Server disimpan. Silakan masuk.":"URL kosong: mode demo dipakai."};
+$("aSave").onclick=()=>{LS.set("bc_api",$("aUrl").value.trim());LS.set("bc_key",$("aKey").value.trim());LS.set("bc_demo","0");updateDemoNote();$("auErr").textContent=apiUrl()?"Server disimpan. Silakan masuk.":"URL kosong: mode demo dipakai."};
 $("aDemo").onclick=()=>{LS.set("bc_demo","1");updateDemoNote();$("auErr").textContent="Mode demo aktif (login: ard / 123)."};
 $("outBtn").onclick=()=>{const t=SES&&SES.token;authReq("logout",{token:t}).catch(()=>{}).then(()=>showAuth("Anda sudah keluar."))};
 $("admBtn").onclick=()=>admOpen();
