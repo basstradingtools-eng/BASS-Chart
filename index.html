@@ -469,7 +469,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11f","v":"11 Des 2026","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik).","Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert.","Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11g","v":"11 Des 2026","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."],"log":[{"id":"2026-12-11g","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -550,13 +550,16 @@ const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i)
 const getT=mode=>fetch(url,{cache:mode}).then(r=>{if(!r.ok)throw 0;return r.text()});
 const parse=t=>{try{const m=/<script type="application\/json" id="updNotes">([\s\S]*?)<\/script>/.exec(t);const j=m&&JSON.parse(m[1]);return j&&Array.isArray(j.n)?j:null}catch(e){return null}};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let pend=null;
+let pend=null,applied=false;
+/* Gabungkan catatan semua versi yang belum diterima (id lebih baru dari yang tersimpan). Riwayat ada di updNotes.log, terbaru di atas. */
+const unseen=j=>{if(!j)return[];const s=lsGet(SEEN)||"",log=Array.isArray(j.log)?j.log:[j];return[...new Set(log.filter(e=>e.id>s).flatMap(e=>e.n))]};
 function open(j,done){
+  applied=!!done;
   pend=j&&j.id||null;
   document.getElementById("updT").textContent=done?"Pembaruan telah diterapkan":"Versi baru tersedia";
   document.getElementById("updSub").textContent=(done?"Yang baru":"Yang akan diperbarui")+(j&&j.v?" · "+j.v:"");
   const ul=document.getElementById("updList");ul.textContent="";
-  ((j&&j.n&&j.n.length)?j.n:["Perbaikan dan peningkatan."]).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});
+  (unseen(j).length?unseen(j):(j&&j.n&&j.n.length?j.n:["Perbaikan dan peningkatan."])).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});
   document.getElementById("updGo").style.display=done?"none":"";
   document.getElementById("updNo").textContent=done?"Mengerti":"Nanti";
   bar.hidden=false;
@@ -564,12 +567,15 @@ function open(j,done){
 window.bcUpdShow=()=>getT("reload").then(t=>open(parse(t),false)).catch(()=>open(null,false));
 let base=null,shown=null,busy=false;
 async function check(){if(busy)return;busy=true;try{if(base===null)base=hash(await getT("force-cache"));const t=await getT("reload"),now=hash(t);if(now!==base&&now!==shown){shown=now;open(parse(t),false)}}catch(e){}busy=false}
-document.getElementById("updGo").addEventListener("click",()=>{if(pend)lsSet(SEEN,pend);location.reload()});
-document.getElementById("updNo").addEventListener("click",()=>{bar.hidden=true});
+document.getElementById("updGo").addEventListener("click",async()=>{if(pend)lsSet(SEEN,pend);
+  /* simpan versi terbaru ke cache aplikasi dulu supaya muat ulang tidak menampilkan salinan lama */
+  try{const r=await fetch(url,{cache:"reload"});if(r.ok&&window.caches)for(const k of await caches.keys())if(k.indexOf("app-")===0)await(await caches.open(k)).put(location.origin+location.pathname,r.clone())}catch(e){}
+  location.reload()});
+document.getElementById("updNo").addEventListener("click",()=>{bar.hidden=true;if(applied&&pend)lsSet(SEEN,pend)});
 setTimeout(check,4000);setInterval(check,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 /* Setelah pembaruan diterapkan (juga lewat muat ulang otomatis), tampilkan sekali apa yang baru. Pengguna baru tidak diberi popup. */
-try{const me=JSON.parse(document.getElementById("updNotes").textContent);if(me&&me.id&&lsGet(SEEN)!==me.id){const old=lsGet(SEEN)!==null||lsGet("bc_last")!==null;lsSet(SEEN,me.id);if(old)setTimeout(()=>open(me,true),1500)}}catch(e){}
+try{const me=JSON.parse(document.getElementById("updNotes").textContent);if(me&&me.id&&(lsGet(SEEN)||"")<me.id){if(lsGet(SEEN)!==null||lsGet("bc_last")!==null)setTimeout(()=>open(me,true),1500);else lsSet(SEEN,me.id)}}catch(e){}
 })();
 /* Cegah dialog iOS "Undo / Cancel" (muncul saat HP bergoyang karena sisa riwayat ketikan di kolom cari/login). */
 (function(){var TX='input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]),textarea',dirty=new Set();
