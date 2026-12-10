@@ -318,7 +318,8 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 /* safe-area for fullscreen overlays (must stay last) */
 .lim-ov,.au{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 /* Window Pasang Alert di HP: turun di bawah jam / baterai / sinyal (min. 68px dari atas layar, atau safe-area + 30px bila lebih besar); tinggi kotak menyesuaikan sisa layar. */
-@media (pointer:coarse),(max-width:700px){#alOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#alOv .lim-box{max-height:100%}}
+@media (pointer:coarse),(max-width:700px){#alOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#alOv .lim-box{max-height:100%}
+#admOv,#actOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#admOv .lim-box,#actOv .lim-box{max-height:100%}}
 
 .sg .lg.gl,.wl-r .lg.gl{background:#26335a;font-size:15px;color:#fff}
 .sg .lg.gl,.wl-r .lg.gl{position:relative}
@@ -353,6 +354,11 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .alb .alc{min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
 .al-f{margin:0 0 10px}.al-f>label{display:block;font-size:12px;color:var(--mu);margin:0 0 4px}
 .al-tk{font-weight:700;font-size:15px;color:#f2f6ff}
+.al-q{width:100%;height:34px;margin-top:6px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit;padding:0 8px}
+#alSg{margin-top:4px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}#alSg:empty{display:none}
+#alSg button{display:flex;width:100%;float:none;gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border:0;border-bottom:1px solid var(--ln);background:#0f1626;color:var(--tx);font:inherit;cursor:pointer}
+#alSg button:last-child{border-bottom:0}#alSg button:hover,#alSg button:active{background:#1b2540}
+#alSg small{color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .al-f select{width:100%;height:34px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit;padding:0 8px}
 .al-sg{display:flex;gap:14px;flex-wrap:wrap}.al-sg label,.al-ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--tx)}
 .al-note{font-size:12px;color:var(--mu);margin:8px 0 4px}
@@ -2393,6 +2399,7 @@ function alNoteTxt(){
 }
 function alRender(){
   const box=$("alList");if(!box)return;
+  const hd=$("alHd");if(hd)hd.textContent="Alert aktif"+(SES&&SES.role!=="admin"?" (ticker: "+new Set(AL.map(x=>x.m+":"+x.t)).size+" / 5)":"");
   if(!AL.length){box.innerHTML='<div class="fv-empty">Belum ada alert.</div>';return}
   box.innerHTML=AL.map((a,i)=>'<div class="al-r" data-i="'+i+'"><span class="tx"><b>'+esc(alTitle(a))+'</b><span class="al-c">'+["b","s","r"].filter(k=>a.sig&&a.sig[k]).map(k=>"<i>"+AL_NAME[k]+"</i>").join("")+(a.cc?"candle close":"")+'</span></span><button type="button" class="fv-rm" data-d="'+i+'" title="Hapus alert"><i class="bi bi-trash"></i></button></div>').join("");
 }
@@ -2401,23 +2408,48 @@ function alDlg(){
   const ov=document.createElement("div");ov.id="alOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
   const tfo=TF_DEFS.map(s=>'<optgroup label="'+s[0]+'">'+s[1].map(x=>'<option value="'+x[0]+'"'+(x[0]===chTf?" selected":"")+">"+x[1]+"</option>").join("")+"</optgroup>").join("");
   ov.innerHTML='<div class="lim-box adm-box" style="max-width:440px"><div class="adm-top"><h3><i class="bi bi-bell-fill"></i> Pasang Alert</h3><button type="button" class="adm-x" id="alX" title="Tutup">&times;</button></div><div id="alMsg" class="adm-msg"></div>'
-   +'<div class="al-f"><label>Ticker</label><div class="al-tk">'+esc(chCur.t?chSym():"-")+'</div></div>'
+   +'<div class="al-f"><label>Ticker</label><div class="al-tk" id="alTk">'+esc(chCur.t?chSym():"-")+'</div><input type="text" class="al-q" id="alQ" placeholder="Cari ticker lain (kode / nama)" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="alSg"></div></div>'
    +'<div class="al-f"><label for="alTf">Timeframe</label><select id="alTf">'+tfo+'</select></div>'
    +'<div class="al-f"><label>Beri tahu bila muncul sinyal</label><div class="al-sg"><label><input type="checkbox" id="alB" checked> BUY</label><label><input type="checkbox" id="alS" checked> SELL</label><label><input type="checkbox" id="alR" checked> \u{1F680} Rocket</label></div></div>'
    +'<div class="al-f"><label class="al-ck"><input type="checkbox" id="alCc"> Tunggu candle close (lebih pasti, telat satu candle)</label></div>'
-   +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'
+   +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'+(SES&&SES.role!=="admin"?'<div class="al-note" style="color:#ffb84d">Batas akun tamu: alert hanya bisa dipasang untuk maksimal 5 ticker berbeda (satu ticker boleh punya beberapa timeframe). Untuk memasang ticker baru saat sudah penuh, hapus dulu alert ticker lain di daftar bawah.</div>':"")
    +'<div id="ntBox"><div class="al-h">Notifikasi ke HP (ntfy.sh)</div><div class="al-note" id="ntNote">Memuat...</div>'
    +'<div class="al-f" style="display:flex;gap:6px;flex-wrap:wrap"><input type="text" id="ntTp" maxlength="64" placeholder="Topik ntfy" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 180px;min-width:0;height:34px;border:1px solid var(--ln);border-radius:8px;background:#0f1626;color:var(--tx);font:inherit;padding:0 8px">'
    +'<button type="button" class="btn r" id="ntGen" style="float:none">Buat topik</button><button type="button" class="btn r" id="ntSave" style="float:none">Simpan</button><button type="button" class="btn r" id="ntTest" style="float:none">Kirim tes</button></div></div>'
-   +'<div class="al-h">Alert aktif</div><div id="alList"></div></div>';
+   +'<div class="al-h" id="alHd">Alert aktif</div><div id="alList"></div></div>';
   document.body.appendChild(ov);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()},msg=t=>{$("alMsg").textContent=t||""};
   $("alX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
+  let pick=chCur.t?{t:chCur.t,m:chCur.mk}:null,alQt=0;
+  const pickLbl=p=>p.m==="GL"?glLabel(p.t):(p.m==="US"?"":"IDX:")+p.t;
+  const alFind=q=>{
+    const Q=q.toUpperCase().replace(/\s+/g," ").trim(),seen={},out=[];
+    const base=SG_LOCAL.concat(GL_FLAT,Object.keys(sgPool).map(k=>sgPool[k])),have={};base.forEach(x=>{have[x.m+":"+x.s]=1});
+    Object.keys(MCS).forEach(k=>{if(!have["IDX:"+k])base.push({s:k,n:"",m:"IDX"})});
+    const sc=x=>{if(x.m==="GL")return glScore(x,Q);const c=x.s.toUpperCase(),n=(x.n||"").toUpperCase(),i=c.indexOf(Q);if(c===Q)return 0;if(i===0)return 1;if(i>0)return 2;if(n.split(/[^A-Z0-9]+/).some(w=>w.indexOf(Q)===0))return 3;return n.indexOf(Q)>=0?4:9};
+    base.map((x,i)=>({x,i,r:sc(x)})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.x.s.length-b.x.s.length||a.i-b.i).forEach(o=>{const k=o.x.m+":"+o.x.s;if(!seen[k]){seen[k]=1;out.push(o.x)}});
+    return out.slice(0,8);
+  };
+  const alSgShow=q=>{
+    const box=$("alSg");if(!box)return;
+    const L=q?alFind(q):[];
+    box.innerHTML=L.map((x,i)=>'<button type="button" data-i="'+i+'"><b>'+esc(x.m==="GL"?(x.l||x.s):x.s)+'</b><small>'+esc(x.m+(x.n?" \u00B7 "+x.n:""))+'</small></button>').join("");
+    box._l=L;
+  };
+  $("alQ").oninput=e=>{
+    const q=e.target.value.trim().replace(/^(IDX|US|NASDAQ|NYSE|AMEX):/i,"").replace(/\.JK$/i,"");
+    clearTimeout(alQt);alSgShow(q);
+    if(q&&!isDemo()&&/^[A-Za-z0-9.\- ]{1,20}$/.test(q))alQt=setTimeout(()=>favReq("suggest",{q}).then(r=>{if(Array.isArray(r)&&r.length){sgPoolAdd(r);if($("alQ")&&$("alQ").value.trim().replace(/^(IDX|US|NASDAQ|NYSE|AMEX):/i,"").replace(/\.JK$/i,"")===q)alSgShow(q)}}).catch(()=>{}),250);
+  };
+  $("alSg").onclick=e=>{
+    const b=e.target.closest("button[data-i]"),x=b&&$("alSg")._l&&$("alSg")._l[+b.dataset.i];if(!x)return;
+    pick={t:x.s,m:x.m};$("alTk").textContent=pickLbl(pick);$("alQ").value="";$("alSg").innerHTML="";msg("Ticker dipilih: "+pickLbl(pick)+". Atur timeframe & sinyal, lalu Pasang alert.");
+  };
   $("alAdd").onclick=()=>{
-    if(!chCur.t){msg("Buka sebuah ticker dulu.");return}
+    if(!pick){msg("Pilih atau cari sebuah ticker dulu.");return}
     const sig={b:$("alB").checked,s:$("alS").checked,r:$("alR").checked};
     if(!sig.b&&!sig.s&&!sig.r){msg("Pilih minimal satu sinyal.");return}
-    const item={t:chCur.t,m:chCur.mk,tf:$("alTf").value,sig,cc:$("alCc").checked,lb:chCur.mk==="GL"?glLabel(chCur.t):chCur.t};
+    const item={t:pick.t,m:pick.m,tf:$("alTf").value,sig,cc:$("alCc").checked,lb:pick.m==="GL"?glLabel(pick.t):pick.t};
     if("Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{const n=ov.querySelector(".al-note");if(n)n.textContent=alNoteTxt()})}catch(e){}}
     try{const C=window.AudioContext||window.webkitAudioContext;if(C){alAudio=alAudio||new C();if(alAudio.state==="suspended")alAudio.resume()}}catch(e){}
     $("alAdd").disabled=!0;msg("Menyimpan...");
@@ -2517,15 +2549,17 @@ function admOpen(){
       const card=(ttl,used,limit,sub)=>{const has=limit>0,pc=has?Math.min(100,Math.round(used/limit*100)):0,col=pc>=90?"#ff5c6c":pc>=70?"#ffb84d":"#3ddc97";
         return'<div style="flex:1 1 220px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"><div style="color:var(--mu);font-size:12px">'+ttl+'</div><div style="font-size:18px;font-weight:700">'+nf(used)+(has?' <span style="color:var(--mu);font-weight:400;font-size:14px">/ '+nf(limit)+'</span>':'')+'</div>'+(has?'<div style="height:6px;border-radius:3px;background:#0f1626;margin:4px 0"><div style="height:6px;border-radius:3px;width:'+pc+'%;background:'+col+'"></div></div><div style="font-size:12px;color:var(--mu)">'+pc+'% terpakai, sisa '+nf(Math.max(0,limit-used))+'</div>':'')+(sub?'<div style="font-size:11px;color:var(--mu);margin-top:2px">'+sub+'</div>':'')+'</div>'};
       if(lim&&tot&&totN&&$("admQ")){const ln=lim.ntfy||{},nUsed=ln.src==="ntfy"&&ln.used!=null?ln.used:totN.d;
-        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,"Total sejak dihitung: "+nf(tot.a)+" panggilan. Batas = kuota harian UrlFetch Apps Script.")+card("Jatah pesan ntfy hari ini (semua akun)",nUsed,ln.limit,(ln.src==="ntfy"?"Angka dari server ntfy.":"Batas dari pengaturan Code.gs (QUOTA.NTFY_DAY); pemakaian dari hitungan aplikasi.")+" Total terkirim: "+nf(totN.a)+" pesan.")}
+        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,"Total sejak dihitung: "+nf(tot.a)+" panggilan. Batas = kuota harian UrlFetch Apps Script.")+card("Jatah pesan ntfy hari ini (semua akun)",nUsed,ln.limit,(ln.src==="ntfy"?"Angka dari server ntfy untuk akun/token ini: mencakup semua pesan yang terkirim ke ntfy (juga sebelum penghitung aplikasi dipasang, atau dari aplikasi/perangkat lain). Hari ntfy kemungkinan berganti 00.00 UTC (07.00 WIB), bukan 00.00 WIB.":"Batas dari pengaturan Code.gs (QUOTA.NTFY_DAY); pemakaian dari hitungan aplikasi.")+"<br>Terkirim lewat BASS Chart: "+nf(totN.d)+" hari ini (WIB), "+nf(totN.a)+" total sejak dihitung.")}
       $("admT").innerHTML=rows.map(r=>{
         const g=r.r!=="admin",st=r.d?'<span class="st-lost">Nonaktif</span>':r.live?'<span class="st-on">Sedang aktif</span>':'<span class="st-off">Offline</span>',u=esc(r.u);
         const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
-        return"<tr><td>"+u+"</td><td>"+(g?"Tamu":"Admin")+"</td><td>"+st+"</td><td>"+esc(fdt(r.c))+"</td><td>"+(r.last?esc(fdt(r.last)):"-")+"</td><td>"+yc(r.yh)+"</td><td>"+yc(r.nf)+"</td><td>"+act+"</td></tr>"}).join("")||'<tr><td colspan="8">Belum ada pengguna.</td></tr>';
-      if(tot&&rows.length)$("admT").insertAdjacentHTML("beforeend",'<tr style="font-weight:700;border-top:2px solid var(--ln)"><td colspan="5">Total seluruh akun</td><td>'+yc(tot)+(lim&&lim.server?'<br><small style="font-weight:400;color:var(--mu)">batas '+nf(lim.server)+'/hari</small>':"")+"</td><td>"+yc(totN)+(lim&&lim.ntfy&&lim.ntfy.limit?'<br><small style="font-weight:400;color:var(--mu)">batas '+nf(lim.ntfy.limit)+'/hari</small>':"")+"</td><td></td></tr>");
+        return"<tr><td>"+u+"</td><td>"+(g?"Tamu":"Admin")+"</td><td>"+st+"</td><td>"+esc(fdt(r.c))+"</td><td>"+(r.last?esc(fdt(r.last)):"-")+"</td><td>"+yc(r.yh)+"</td><td>"+yc(r.nf)+' <button type="button" class="btn r sm" data-a="nfr" data-u="'+u+'" title="Reset hitungan ntfy akun ini">Reset</button>'+"</td><td>"+act+"</td></tr>"}).join("")||'<tr><td colspan="8">Belum ada pengguna.</td></tr>';
+      if(tot&&rows.length)$("admT").insertAdjacentHTML("beforeend",'<tr style="font-weight:700;border-top:2px solid var(--ln)"><td colspan="5">Total seluruh akun</td><td>'+yc(tot)+(lim&&lim.server?'<br><small style="font-weight:400;color:var(--mu)">batas '+nf(lim.server)+'/hari</small>':"")+"</td><td>"+yc(totN)+' <button type="button" class="btn r sm" data-a="nfa" title="Reset hitungan ntfy semua akun">Reset semua</button>'+(lim&&lim.ntfy&&lim.ntfy.limit?'<br><small style="font-weight:400;color:var(--mu)">batas '+nf(lim.ntfy.limit)+'/hari</small>':"")+"</td><td></td></tr>");
     }).catch(fail)}
     $("admT").onclick=e=>{
       const b=e.target.closest("button[data-a]");if(!b)return;const u=b.dataset.u,k=b.dataset.a;
+      if(k==="nfr"){if(!confirm("Reset hitungan pesan ntfy akun "+u+" menjadi 0? Jatah di server ntfy tidak berubah."))return;authReq("resetNtfy",Object.assign(tk(),{u})).then(()=>{msg("Hitungan ntfy "+u+" direset.");load()}).catch(fail);return}
+      if(k==="nfa"){if(!confirm("Reset hitungan pesan ntfy SEMUA akun menjadi 0? Jatah di server ntfy tidak berubah."))return;authReq("resetNtfy",Object.assign(tk(),{all:1})).then(()=>{msg("Hitungan ntfy semua akun direset.");load()}).catch(fail);return}
       if(k==="edit"){editU=u;$("admEt").textContent="Edit tamu: "+u;$("admEn").value=u;$("admEp").value="";$("admE").style.display="";$("admEn").focus();return}
       if(k==="del"){if(!confirm("Hapus tamu "+u+"? Akun tidak bisa dipakai lagi."))return;authReq("delUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dihapus.");load();setLoad()}).catch(fail);return}
       if(k==="tog"){const off=b.dataset.off==="1";authReq("setUserState",Object.assign(tk(),{u,off})).then(()=>{msg("Tamu "+u+(off?" dinonaktifkan.":" diaktifkan kembali."));load()}).catch(fail);return}
