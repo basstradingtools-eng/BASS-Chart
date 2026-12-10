@@ -1211,7 +1211,7 @@ function buildArd(d,tf){
           R.zones.forEach(z=>{
             const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null)return;
             const top=Math.min(y1,y2),bot=Math.max(y1,y2),hh=bot-top;const S=z.type==="S",tx=(S?"Supply":"Demand")+" \u00b7 "+(z.tests?"tested "+z.tests+"\u00d7":"untested"),tw=ctx.measureText(tx).width,bw=tw+8,bh=12;
-            const lx=2;if(X(z.left)>right-4)return;      /* x tetap di tepi kiri area chart: label diam, tidak ikut bergeser saat chart digeser */
+            const bl=Math.max(0,X(z.left)),lx=Math.round(right*.45);if(bl>lx)return;      /* x BENAR-BENAR tetap (45% lebar chart), tidak pernah ikut bergeser; bila geseran chart membuat kotak baru mulai di kanan titik itu, label hilang */
             const by=top-bh-1;                 /* selalu tepat di ATAS kotak zona (Supply & Demand), tanpa clamp/pindah posisi: diam di tempatnya */
             if(by+bh<0||by>pb)return;
             ctx.globalAlpha=.5;ctx.fillStyle=S?"#ff9a9a":"#6ff2f2";ctx.fillText(tx,sn(lx)+4,sn(by)+bh/2+.5);ctx.globalAlpha=1;
@@ -1387,7 +1387,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1522,7 +1522,7 @@ const SG_LOCAL=[["BBCA","Bank Central Asia Tbk","IDX"],["BBRI","Bank Rakyat Indo
 const sgBox=$("chSug");let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={},sgRc=!1;
 /* Kolam saran: semua saran server yang pernah diterima (disimpan di perangkat), jadi ketikan berikutnya langsung dijawab tanpa menunggu server. */
 try{JSON.parse(LS.get("bc_sgpool","[]")||"[]").forEach(x=>{if(x&&x.s&&x.m)sgPool[x.m+":"+x.s]=x})}catch(e){}
-const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgPool[k];sgPool[k]={s:x.s,n:x.n||"",m:x.m}}});const ks=Object.keys(sgPool);ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>delete sgPool[k]);LS.set("bc_sgpool",JSON.stringify(Object.keys(sgPool).map(k=>sgPool[k])))};
+const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgPool[k];sgPool[k]={s:x.s,n:x.n||"",m:x.m}}});const ks=Object.keys(sgPool);ks.slice(0,Math.max(0,ks.length-1200)).forEach(k=>delete sgPool[k]);LS.set("bc_sgpool",JSON.stringify(Object.keys(sgPool).map(k=>sgPool[k])))};
 const sgColor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return"hsl("+h%360+",55%,42%)"};
 const sgImgOk={},sgImgBad={},sgImgHold={};
 /* Status logo diingat di perangkat: logo yang sudah pernah dimuat langsung tampil, logo yang tidak ada (404) tidak diminta ulang selama 7 hari. */
@@ -1567,7 +1567,7 @@ const sgLg=x=>{if(x.m==="GL")return glIcon(x.s);const u=sgLogo(x);return'<span c
 /* Baris saran dipakai ulang (tidak dibuat ulang tiap ketikan / tombol panah), jadi logo tidak berkedip dan tidak dimuat ulang. */
 const sgRows={};
 function sgRow(x){
-  const k=x.m+":"+x.s,nm=x.n||"",u=sgLogo(x);let r=sgRows[k];
+  const k=x.m+":"+x.s,nm=x.n||(sgPool[k]&&sgPool[k].n)||"",u=sgLogo(x);let r=sgRows[k];
   if(!r||r.dataset.n!==nm){
     r=document.createElement("div");r.className="sg";r.setAttribute("role","option");r.dataset.n=nm;
     /* Sama seperti "Pencarian terakhir": kiri = kode + (HSC, Syariah, market cap) + nama; kanan ujung = IDX/US, harga, persentase. */
@@ -1579,21 +1579,48 @@ function sgRow(x){
   const px=r.querySelector(".rc-px");if(px&&px.dataset.h!==html){px.innerHTML=html;px.dataset.h=html}
   return r;
 }
-/* Harga & % untuk saran yang sedang tampil (diambil sekali, singkat setelah berhenti mengetik) */
-let sgQT=0;
-function sgQuotes(){
-  clearTimeout(sgQT);
-  if(!SES||isDemo()||sgRc||!sgItems.length)return;
-  const L=sgItems.filter(x=>{const p=wlPx[x.m+":"+x.s];return !p||!p.at||Date.now()-p.at>6e4}).map(x=>({t:x.s,m:x.m}));
-  if(!L.length)return;
-  const my=sgSeq;
-  sgQT=setTimeout(()=>{
-    favReq("quotes",{list:L}).then(r=>{
-      if(r&&r.q){const now=Date.now();Object.keys(r.q).forEach(k=>{wlPx[k]=Object.assign({},r.q[k],{at:now})});LS.set("bc_px",JSON.stringify(wlPx))}
-      if(my===sgSeq&&!sgRc&&sgItems.length)sgRender();
-    }).catch(()=>{});
-  },250);
+/* Nama + harga + % satu paket: satu permintaan "quotes" (server ikut mengirim nama). Hasilnya disimpan di perangkat (wlPx & sgPool),
+   jadi ticker yang pernah muncul tampil lengkap seketika, dan yang baru diambil sebelum pengguna selesai mengetik. */
+const qBusy={},qTried={};let sgShown=[],sgGate=-1,sgGateT=-1,qWarmAt=0;
+const sgKey=x=>x.m+":"+x.s;
+const sgHasN=x=>x.m==="GL"||!!(x.n||(sgPool[sgKey(x)]&&sgPool[sgKey(x)].n));
+const sgHasP=x=>!!wlPx[sgKey(x)];
+const sgReady=x=>(sgHasN(x)&&sgHasP(x))||(qTried[sgKey(x)]&&Date.now()-qTried[sgKey(x)]<3e5);
+function qApply(q){
+  if(!q)return;const now=Date.now(),add=[];
+  Object.keys(q).forEach(k=>{const v=q[k];wlPx[k]=Object.assign({},v,{at:now});
+    if(v.n&&k.slice(0,3)!=="GL:"){const i=k.indexOf(":"),cur=sgPool[k];if(!cur||!cur.n)add.push({s:k.slice(i+1),m:k.slice(0,i),n:v.n})}});
+  const ks=Object.keys(wlPx);if(ks.length>400)ks.sort((a,b)=>(wlPx[a].at||0)-(wlPx[b].at||0)).slice(0,ks.length-400).forEach(k=>delete wlPx[k]);
+  LS.set("bc_px",JSON.stringify(wlPx));
+  if(add.length)sgPoolAdd(add);
 }
+function qFetch(list){
+  if(!SES||isDemo())return Promise.resolve();
+  const L=[],seen={};
+  list.forEach(x=>{const k=x.m+":"+x.t;if(seen[k]||qBusy[k])return;seen[k]=1;L.push({t:x.t,m:x.m})});
+  if(!L.length)return Promise.resolve();
+  L.slice(0,100).forEach(x=>qBusy[x.m+":"+x.t]=1);
+  return favReq("quotes",{list:L.slice(0,100)}).then(r=>{qApply(r&&r.q)}).catch(()=>{}).then(()=>{
+    const now=Date.now();L.slice(0,100).forEach(x=>{const k=x.m+":"+x.t;delete qBusy[k];qTried[k]=now});
+    if(!sgRc&&sgItems.length)sgRender();
+  });
+}
+/* Dipanggil setiap daftar saran dihitung: 8 yang tampil diambil SEGERA (tanpa jeda); beberapa kandidat berikutnya diambil di latar belakang
+   (hanya untuk 1-2 huruf pertama) supaya ketikan lanjutan sudah punya datanya. */
+function sgFetchFor(out,q){
+  const now=Date.now(),mk=x=>({t:x.s,m:x.m}),shown=out.slice(0,8);
+  const stale=x=>{const p=wlPx[sgKey(x)];return !p||!p.at||now-p.at>6e4||!sgHasN(x)};
+  const a=shown.filter(stale);if(a.length)qFetch(a.map(mk));
+  if(q.length<=2){const b=out.slice(8,30).filter(x=>!sgReady(x));if(b.length)qFetch(b.map(mk))}
+}
+/* Pemanasan: pencarian terakhir + saham populer diambil lebih dulu (saat idle / saat kotak cari disentuh), jadi saran paling umum langsung lengkap. */
+function qWarm(){
+  if(!SES||isDemo()||Date.now()-qWarmAt<9e4)return;qWarmAt=Date.now();
+  const L=RECENT.map(x=>({t:x.t,m:x.m}));SG_LOCAL.forEach(x=>{if(x.m!=="GL")L.push({t:x.s,m:x.m})});
+  qFetch(L.slice(0,100));
+}
+(window.requestIdleCallback||function(f){setTimeout(f,2500)})(()=>setTimeout(qWarm,1500),{timeout:6000});
+$("chSearch").addEventListener("focus",qWarm);$("chSearch").addEventListener("pointerdown",qWarm,{passive:true});
 /* ---- Pencarian terakhir: 5 ticker terakhir yang dicari, lengkap dengan harga penutupan & persentase perubahan (HP & PC) ---- */
 let RECENT=[];try{RECENT=(JSON.parse(LS.get("bc_recent","[]"))||[]).filter(x=>x&&x.t&&x.m).slice(0,5)}catch(e){}
 function rcAdd(t,m,n){
@@ -1653,14 +1680,19 @@ function sgRender(){
     const h=document.createElement("div");h.className="sg-h";h.textContent="Pencarian terakhir";
     sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
     sgBox.replaceChildren(h,...sgItems.map((x,i)=>{const r=rcRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r}));
-    sgBox.classList.add("show");return;
+    sgShown=sgItems.slice();sgBox.classList.add("show");return;
   }
   if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
+  /* Tahan daftar sampai nama + harga + % semua baris tiba (maks 700 ms), supaya tampil serentak, bukan bertahap. Data yang sudah ada di perangkat -> langsung tampil. */
+  if(SES&&!isDemo()&&sgGate!==sgSeq&&!sgItems.every(sgReady)){
+    if(sgGateT!==sgSeq){sgGateT=sgSeq;const my=sgSeq;setTimeout(()=>{if(my===sgSeq){sgGate=my;sgRender()}},700)}
+    return;
+  }
   sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
   const rows=sgItems.map((x,i)=>{const r=sgRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r});
   const same=rows.length===sgBox.children.length&&rows.every((r,i)=>sgBox.children[i]===r);
   if(!same)sgBox.replaceChildren(...rows);
-  sgBox.classList.add("show");sgQuotes();
+  sgShown=sgItems.slice();sgBox.classList.add("show");
 }
 let sgMC=null;
 function sgMerge(q){
@@ -1675,7 +1707,7 @@ function sgMerge(q){
   if(!sgMC)sgMC=Object.keys(MCS).map(k=>({s:k,n:"",m:"IDX"}));
   sgMC.forEach(x=>{if(!have["IDX:"+x.s])base.push(x)});
   base.map((x,i)=>({x,i,r:sc(x)})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.x.s.length-b.x.s.length||pm(a.x)-pm(b.x)||a.i-b.i).forEach(o=>add(o.x));
-  sgItems=out.slice(0,8);sgSel=-1;sgRender();
+  sgItems=out.slice(0,8);sgSel=-1;sgFetchFor(out,q);sgRender();
 }
 function sgInput(){
   const q=$("chSearch").value.trim().replace(/^(IDX|US|NASDAQ|NYSE|AMEX):/i,"").replace(/\.JK$/i,"");
@@ -1723,7 +1755,7 @@ $("chSearch").addEventListener("keydown",e=>{
   else if(e.key==="Escape"){sgBox.classList.remove("show")}
   else if(e.key==="Enter"){if(open&&sgSel>=0){e.preventDefault();sgPick(sgItems[sgSel])}else{chGoSearch()}}
 });
-sgBox.addEventListener("mousedown",e=>{const r=e.target.closest(".sg");if(!r)return;e.preventDefault();sgPick(sgItems[+r.dataset.i])});
+sgBox.addEventListener("mousedown",e=>{const r=e.target.closest(".sg");if(!r)return;e.preventDefault();const x=sgShown[+r.dataset.i];if(x)sgPick(x)});
 document.addEventListener("click",e=>{if(!e.target.closest(".grp"))sgBox.classList.remove("show")});
 /* Tutup kotak saran/pencarian terakhir saat klik atau sentuh di luar kotak (HP & PC; pointerdown/touchstart juga menangkap ketukan di atas chart) */
 const sgOutside=e=>{
