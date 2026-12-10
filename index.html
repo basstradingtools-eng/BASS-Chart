@@ -70,7 +70,7 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;padding-bottom:0}
 select,input[type=text]{background:#0f1626;color:var(--tx);border:1px solid var(--ln);padding:0 8px;font:inherit;outline:none}
 select{border-radius:6px 0 0 6px}
 .grp{position:relative}
-#chSug{position:absolute;left:0;top:34px;z-index:9000;width:max-content;min-width:200px;max-width:min(440px,92vw);height:auto;max-height:min(72vh,440px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box;background:#101830;border:1px solid #2a3a63;border-radius:10px;box-shadow:0 14px 40px #000c;padding:4px;display:none}
+#chSug{position:absolute;left:0;top:34px;z-index:9000;width:min(580px,calc(100vw - 12px));min-width:200px;max-width:calc(100vw - 12px);height:auto;max-height:min(72vh,440px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box;background:#101830;border:1px solid #2a3a63;border-radius:10px;box-shadow:0 14px 40px #000c;padding:4px;display:none}
 #chSug.show{display:block}
 .sg{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:7px;cursor:pointer}
 .sg.on,.sg:hover{background:#1c2a4e}
@@ -92,12 +92,13 @@ select{border-radius:6px 0 0 6px}
 .sg .cp.m{background:#16294f;color:#8fb4ff;border-color:#2f4f93}
 .sg .cp.s{background:#222b42;color:#aab6d6;border-color:#3a4766}
 .sg-note{white-space:nowrap;padding:6px 10px;color:#8d9bbd;font-size:12px}
-.sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap;gap:4px}.sg .rc-px .mk{margin-bottom:2px}
+.sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap;gap:4px}.sg .rc-px .mk{margin:0}
 .sg-h{padding:6px 10px 4px;color:#8d9bbd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.sg .rc-px{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg .rc-px{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.sg .rc-pp{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .sg .rc-px b{font-size:13px;font-weight:700;color:#f2f6ff}
 .sg .rc-px i{font-style:normal;font-size:11.5px;font-weight:600;color:#8d9bbd}
 .sg .rc-px i.up{color:#26a69a}.sg .rc-px i.dn{color:#ef5350}
+@media(min-width:420px){.sg .rc-tk,.sg .rc-b{flex-wrap:nowrap}.sg .rc-tk .tk{flex:none}.sg .rc-b .hsc,.sg .rc-b .sy,.sg .rc-b .cp{flex:none}}
 #chSearch{width:150px;text-transform:uppercase;border-radius:6px 0 0 6px}
 #chFav{border-radius:0;border-left:0;width:34px;justify-content:center;padding:0;color:var(--mu)}
 #chFav.fav,#favBtn i{color:var(--am)}
@@ -1387,7 +1388,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1575,7 +1576,7 @@ function sgRow(x){
     sgRows[k]=r;const ks=Object.keys(sgRows);if(ks.length>80)delete sgRows[ks[0]];
   }else if(sgImgOk[u])lgFill(r.querySelector(".lg"),u);
   const p=wlPx[k],cl=p?(p.d>0?"up":p.d<0?"dn":""):"",mk='<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span>";
-  const html=mk+(p?"<b>"+rcNum(p.c,x.m)+'</b><i class="'+cl+'">'+(p.p>0?"+":"")+p.p.toFixed(2)+"%</i>":"");
+  const html=(p?'<span class="rc-pp"><b>'+rcNum(p.c,x.m)+'</b><i class="'+cl+'">'+(p.p>0?"+":"")+p.p.toFixed(2)+"%</i></span>":"")+mk;
   const px=r.querySelector(".rc-px");if(px&&px.dataset.h!==html){px.innerHTML=html;px.dataset.h=html}
   return r;
 }
@@ -1664,7 +1665,7 @@ function rcRow(x){
   const mk='<span class="mk'+(x.m==="US"?" us":x.m==="GL"?" gl":"")+'">'+(x.m==="US"?"US":x.m==="GL"?glInfo(x.s).k:"IDX")+"</span>";
   /* Kiri: kode + (HSC, Syariah/Non-Syariah, market cap) tepat di kanan kode, nama di bawahnya. Kanan ujung: IDX/US, harga, persentase. */
   r.innerHTML=sgLg(x)+'<span class="tx"><div class="rc-tk"><span class="tk">'+esc(x.m==="GL"?glLabel(x.s):x.s)+'</span>'+rcBadges(x)+'</div><div class="nm">'+esc(x.n||"")+'</div></span>'
-    +'<span class="rc-px">'+mk+'<b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>";
+    +'<span class="rc-px"><span class="rc-pp"><b>'+(p?rcNum(p.c,x.m):"-")+'</b><i class="'+cl+'">'+(p?(p.p>0?"+":"")+p.p.toFixed(2)+"%":"-")+"</i></span>"+mk+"</span>";
   return r;
 }
 function rcShow(){
@@ -2434,6 +2435,7 @@ function actOpen(){
 navigator.serviceWorker.addEventListener("message",function(e){
   /* Versi baru index.html sudah diunduh di latar belakang: bila aplikasi baru saja dibuka (<12 dtk) langsung muat ulang sekali; selain itu dipakai pada pembukaan berikutnya. */
   if(e.data&&e.data.type==="app-updated"&&performance.now()<12000&&!sessionStorage.getItem("bc_reloaded")){try{sessionStorage.setItem("bc_reloaded","1")}catch(x){}location.reload()}
+  else if(e.data&&e.data.type==="app-updated"){var b=document.getElementById("updBar");if(b)b.hidden=false}
 });
-navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})}</script>
 </body></html>

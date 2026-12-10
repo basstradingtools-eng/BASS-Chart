@@ -2,7 +2,7 @@
    - index.html / manifest / ikon: tampil dari cache dulu, versi baru diunduh di latar belakang (stale-while-revalidate)
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v8';
+var VER = 'v9';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -60,10 +60,12 @@ function swr(e, keyUrl, notify) {
       return c.match(keyUrl).then(function (hit) {
         var net = fetch(r).then(function (res) {
           if (res && res.ok && res.type === 'basic') {
-            var copy = res.clone();
+            var copy = res.clone(), oldCopy = hit ? hit.clone() : null, newCopy = (notify && hit) ? res.clone() : null;
             c.put(keyUrl, copy).then(function () {
-              if (notify && hit && !sameVersion(hit, res)) {
-                self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (cl) { cl.postMessage({ type: 'app-updated' }); }); });
+              if (notify && oldCopy && newCopy) {
+                Promise.all([oldCopy.text(), newCopy.text()]).then(function (t) {
+                  if (t[0] !== t[1]) self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (cl) { cl.postMessage({ type: 'app-updated' }); }); });
+                }).catch(function () {});
               }
             });
           }
