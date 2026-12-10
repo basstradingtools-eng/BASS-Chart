@@ -1388,7 +1388,7 @@ function demoData(t,mk,tf){
 
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
@@ -1520,6 +1520,7 @@ function updateDemoNote(){$("demoNote").classList.toggle("show",isDemo())}
 $("chGo").onclick=chGoSearch;
 /* ---------- saran ticker + logo ---------- */
 const SG_LOCAL=[["BBCA","Bank Central Asia Tbk","IDX"],["BBRI","Bank Rakyat Indonesia Tbk","IDX"],["BMRI","Bank Mandiri Tbk","IDX"],["BBNI","Bank Negara Indonesia Tbk","IDX"],["TLKM","Telkom Indonesia Tbk","IDX"],["ASII","Astra International Tbk","IDX"],["UNVR","Unilever Indonesia Tbk","IDX"],["GOTO","GoTo Gojek Tokopedia Tbk","IDX"],["ADRO","Adaro Energy Indonesia Tbk","IDX"],["ANTM","Aneka Tambang Tbk","IDX"],["ICBP","Indofood CBP Sukses Makmur Tbk","IDX"],["INDF","Indofood Sukses Makmur Tbk","IDX"],["MDKA","Merdeka Copper Gold Tbk","IDX"],["PGAS","Perusahaan Gas Negara Tbk","IDX"],["PTBA","Bukit Asam Tbk","IDX"],["BRIS","Bank Syariah Indonesia Tbk","IDX"],["AMRT","Alfa Retailindo / Sumber Alfaria Trijaya Tbk","IDX"],["CPIN","Charoen Pokphand Indonesia Tbk","IDX"],["KLBF","Kalbe Farma Tbk","IDX"],["ADMR","Alamtri Minerals Indonesia Tbk","IDX"],["AAPL","Apple Inc.","US"],["MSFT","Microsoft Corporation","US"],["NVDA","NVIDIA Corporation","US"],["GOOGL","Alphabet Inc. Class A","US"],["AMZN","Amazon.com, Inc.","US"],["META","Meta Platforms, Inc.","US"],["TSLA","Tesla, Inc.","US"],["AMD","Advanced Micro Devices, Inc.","US"],["NFLX","Netflix, Inc.","US"],["INTC","Intel Corporation","US"],["BABA","Alibaba Group Holding Limited","US"],["DIS","The Walt Disney Company","US"],["JPM","JPMorgan Chase & Co.","US"],["KO","The Coca-Cola Company","US"],["PLTR","Palantir Technologies Inc.","US"],["COIN","Coinbase Global, Inc.","US"],["SPY","SPDR S&P 500 ETF Trust","US"],["QQQ","Invesco QQQ Trust","US"]].map(a=>({s:a[0],n:a[1],m:a[2]}));
+const BUILD="v10-12c";
 const sgBox=$("chSug");let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={},sgRc=!1;
 /* Kolam saran: semua saran server yang pernah diterima (disimpan di perangkat), jadi ketikan berikutnya langsung dijawab tanpa menunggu server. */
 try{JSON.parse(LS.get("bc_sgpool","[]")||"[]").forEach(x=>{if(x&&x.s&&x.m)sgPool[x.m+":"+x.s]=x})}catch(e){}
@@ -1678,7 +1679,7 @@ function rcShow(){
 }
 function sgRender(){
   if(sgRc&&sgItems.length){
-    const h=document.createElement("div");h.className="sg-h";h.textContent="Pencarian terakhir";
+    const h=document.createElement("div");h.className="sg-h";h.innerHTML='Pencarian terakhir<span style="float:right;text-transform:none;letter-spacing:0;font-weight:400;opacity:.55">'+BUILD+"</span>";
     sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
     sgBox.replaceChildren(h,...sgItems.map((x,i)=>{const r=rcRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r}));
     sgShown=sgItems.slice();sgBox.classList.add("show");return;
