@@ -469,7 +469,7 @@ body{bottom:0}
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11i","v":"11 Des 2026","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."],"log":[{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11h","n":["Pembaruan kini diterapkan otomatis: aplikasi memuat versi terbaru saat dibuka, dan saat sedang dipakai akan memperbarui sendiri setelah hitung mundur singkat."]},{"id":"2026-12-11g","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11j","v":"11 Des 2026","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."],"log":[{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11h","n":["Pembaruan kini diterapkan otomatis: aplikasi memuat versi terbaru saat dibuka, dan saat sedang dipakai akan memperbarui sendiri setelah hitung mundur singkat."]},{"id":"2026-12-11g","n":["Info pembaruan: pembaruan yang belum Anda terima digabung dalam satu daftar; yang sudah diterima tidak ditampilkan lagi."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -1564,11 +1564,13 @@ const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
+/* Waktu terakhir tombol Refresh ditekan: data (semua ticker) yang lebih lama dari ini diambil ulang. */
+const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
 function chFetch(t,mk,tf,pf){
-  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).chartData(t,mk,tf,clientId(),SES&&SES.token||"",!!pf));
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).chartData(t,mk,tf,clientId(),SES&&SES.token||"",!!pf,freshAge()));
   if(isDemo())return new Promise(r=>setTimeout(()=>r(demoData(t,mk,tf)),120));
   const key=(LS.get("bc_key","")||"").trim(),u=apiUrl();
-  const url=u+(u.indexOf("?")<0?"?":"&")+"action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+(pf?"&pf=1":"")+(key?"&key="+encodeURIComponent(key):"");
+  const url=u+(u.indexOf("?")<0?"?":"&")+"action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+(pf?"&pf=1":"")+(freshAge()!==""?"&age="+freshAge():"")+(key?"&key="+encodeURIComponent(key):"");
   return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal mengambil data.");return j.data});
 }
 
@@ -1599,10 +1601,20 @@ function destroyCharts(){
   if(IC.dw){try{IC.dw.off()}catch(e){}IC.dw=null}
   if(IC.charts){IC.charts.forEach(c=>{try{c.remove()}catch(e){}});IC.charts=null}else if(IC.chart){try{IC.chart.remove()}catch(e){}}IC.chart=null
 }
-/* Refresh chart: buang salinan data ticker + timeframe ini lalu ambil ulang dari server. */
+/* Harga terakhir seluruh ticker yang dikenal (aktif, favorit, terakhir dibuka, yang pernah tampil): maks. 100 sekaligus, sisanya diambil saat ditampilkan. */
+function refreshQuotes(){
+  const seen={},L=[],add=(t,m)=>{const k=m+":"+t;if(t&&!seen[k]){seen[k]=1;L.push({t,m})}};
+  add(chCur.t,chCur.mk);FAV.forEach(x=>add(x.t,x.m));RECENT.forEach(x=>add(x.t,x.m));
+  Object.keys(wlPx).forEach(k=>{wlPx[k].at=0;const i=k.indexOf(":");add(k.slice(i+1),k.slice(0,i))});
+  favReq("quotes",{list:L.slice(0,100)}).then(r=>{qApply(r&&r.q);favRender()}).catch(()=>{});
+}
+let rfLast=0;
+/* Refresh: buang salinan data seluruh ticker lalu ambil ulang dari server (grafik aktif + harga; ticker lain saat dibuka). */
 function chRefresh(){
-  if(!SES||!chCur.t)return;
-  Object.keys(CH_CACHE).forEach(k=>{const a=k.split(":");if(a[1]===chCur.t&&a[2]===chTf)delete CH_CACHE[k]});
+  if(!SES||!chCur.t||Date.now()-rfLast<5000)return;
+  rfLast=Date.now();LS.set("bc_fresh",String(rfLast));
+  Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);
+  refreshQuotes();
   document.querySelectorAll("#rfBtn,.chrf").forEach(b=>{b.classList.add("spin");setTimeout(()=>b.classList.remove("spin"),900)});
   renderArd();
 }
@@ -1629,7 +1641,7 @@ function renderArd(){
   /* Tampilkan salinan tersimpan di perangkat lebih dulu (bila ada), data terbaru dari server menyusul dan menggantikannya. */
   const k0=cands[0]+":"+t+":"+tf,mem0=CH_CACHE[k0];let done=0,shown=null;
   if(!(mem0&&Date.now()-mem0.at<chTtl(tf)))Promise.all([idbGet(k0),loadLwc()]).then(r=>{
-    const rec=r[0];if(done||my!==chSeq||!rec||!rec.d||!rec.d.bars||rec.d.bars.length<minBars||Date.now()-rec.at>(chIntra(tf)?864e5:12096e5))return;
+    const rec=r[0];if(done||my!==chSeq||!rec||rec.at<(+LS.get("bc_fresh","0")||0)||!rec.d||!rec.d.bars||rec.d.bars.length<minBars||Date.now()-rec.at>(chIntra(tf)?864e5:12096e5))return;
     shown=rec.d;buildArd(rec.d,tf);CH_SIG=arSig(rec.d);CH_N=rec.d.bars.length;
   }).catch(()=>{});
   Promise.all([tryAt(0),loadLwc()]).then(r=>{
@@ -2149,7 +2161,7 @@ $("actBtn").onclick=()=>actOpen();
 /* Favorit: daftar ticker favorit per akun (admin & tamu), tersimpan di server. Bintang di kiri tombol cari = tambah/hapus ticker yang sedang tampil;
    bintang di kiri "Keluar" = buka daftar favorit. */
 const favHas=(t,m)=>FAV.some(x=>x.t===t&&x.m===m);
-function favReq(action,args){return authReq(action,Object.assign({token:SES&&SES.token},args||{}))}
+function favReq(action,args){return authReq(action,Object.assign({token:SES&&SES.token},action==="quotes"?{age:freshAge()}:{},args||{}))}
 function favStar(){
   const b=$("chFav");if(!b)return;
   const on=!!(chCur&&chCur.t)&&favHas(chCur.t,chCur.mk);
