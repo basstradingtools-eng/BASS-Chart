@@ -1399,7 +1399,7 @@ function buildArd(d,tf){
     const S=smcCalc(),X=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:sn(x)},Y=p=>cs.priceToCoordinate(p),GR="#089981",RD="#F23645",GY="#878b94",t=S.tr,hasT=t&&ok(t.top)&&ok(t.bot);
     const bgc=document.documentElement.style.getPropertyValue("--bg")||"#0b1220";
     ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
-    const box=(x1,x2,ya,yb,fill,stroke)=>{if(!(x1<=x2)||ya===null||yb===null)return;const tp=Math.min(ya,yb),h=Math.max(1,Math.abs(yb-ya));ctx.fillStyle=fill;ctx.fillRect(x1,tp,x2-x1,h);if(stroke&&x2-x1>2){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x1+.5,tp+.5,x2-x1-1,h-1)}};
+    const bx=(x1,x2,ya,yb,fill,stroke)=>{if(!(x1<=x2)||ya===null||yb===null)return;const tp=Math.min(ya,yb),h=Math.max(1,Math.abs(yb-ya));ctx.fillStyle=fill;ctx.fillRect(x1,tp,x2-x1,h);if(stroke&&x2-x1>2){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x1+.5,tp+.5,x2-x1-1,h-1)}};
     const txt=(s0,x,y,col,al,bl,px)=>{ctx.font="600 "+px+"px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign=al;ctx.textBaseline=bl;ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=bgc;ctx.strokeText(s0,x,y);ctx.fillStyle=col;ctx.fillText(s0,x,y)};
     const x0=hasT?Math.min(right,Math.max(0,X(t.i)||0)):0;
     if(layer!=="f"){ /* kotak: di belakang candle */
@@ -1437,11 +1437,12 @@ function buildArd(d,tf){
         if(yt!==null){const yy=Math.round(yt)+.5;ctx.strokeStyle=RD;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xt,yy);ctx.lineTo(right,yy);ctx.stroke();txt(S.sw===-1?"Strong High":"Weak High",right-4,yy-2,RD,"right","bottom",10)}
         if(yb!==null){const yy=Math.round(yb)+.5;ctx.strokeStyle=GR;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xb,yy);ctx.lineTo(right,yy);ctx.stroke();txt(S.sw===1?"Strong Low":"Weak Low",right-4,yy+2,GR,"right","top",10)}
       }
-      if(hasT&&o.sPD){
-        const xl=X(n-1),xc=Math.min(right-40,Math.max(40,(x0+(isNaN(xl)?right:xl))/2)),yt=Y(t.top),yb=Y(t.bot),ye=Y((t.top+t.bot)/2);
-        if(yt!==null)txt("Premium",xc,yt+2,RD,"center","top",11);
-        if(ye!==null)txt("Equilibrium",Math.min(right-4,isNaN(xl)?right-4:xl),ye,GY,"right","middle",11);
-        if(yb!==null)txt("Discount",xc,yb-2,GR,"center","bottom",11);
+      if(hasT&&o.sPD){ /* Premium: garis & teks kuning | Equilibrium: garis abu-abu | ketiga label rata kanan */
+        const YL="#FFC107",yp=Y(.95*t.top+.05*t.bot),ye=Y((t.top+t.bot)/2),yb=Y(t.bot),xr=right-4;
+        const ln=(y0,col)=>{const yy=Math.round(y0)+.5;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(right,yy);ctx.stroke()};
+        if(yp!==null){ln(yp,YL);txt("Premium",xr,yp+2,YL,"right","top",11)}
+        if(ye!==null){ln(ye,GY);txt("Equilibrium",xr,ye-2,GY,"right","bottom",11)}
+        if(yb!==null)txt("Discount",xr,yb-2,GR,"right","bottom",11);
       }
     }
     ctx.restore();
