@@ -478,8 +478,9 @@ set(cur);
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn,#thMob")&&pick()});
 })();</script>
 <style>/* layar login selalu gelap */.au{--bg:#0b1220;--pn:#131a2b;--pn2:#1b2540;--ln:#26324d;--tx:#d6dcec;--mu:#7d89a6;color-scheme:dark;background-color:#0b1220;color:var(--tx)}</style>
-<style>/* nama developer: strip sendiri di bawah chart, 1 baris, tidak menimpa chart/tombol */
-#devTag{flex:none;height:14px;padding:0 calc(env(safe-area-inset-right,0px) + 8px) 0 8px;background:var(--bg);color:var(--mu);font:600 9px/14px system-ui,-apple-system,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none}
+<style>/* watermark: di tengah area chart (tanpa sumbu harga & tanggal), opacity 6%, tidak bisa diklik */
+#chBox::after{content:"BASS CHART";white-space:nowrap;position:absolute;left:0;top:0;right:64px;bottom:26px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(28px,6vw,64px)/1.15 system-ui,-apple-system,sans-serif;color:var(--tx);opacity:.06;pointer-events:none;user-select:none;z-index:1}
+@media(pointer:coarse),(max-width:700px){#chBox::after{right:46px;font-size:clamp(24px,9vw,40px)}}
 </style>
 </head>
 <body>
@@ -542,7 +543,6 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   <div id="chSum"></div>
 </div>
 <div id="chBox"></div>
-<div id="devTag">created by Ardhia</div>
 
 <div id="auth" class="au" role="dialog" aria-modal="true" aria-labelledby="auH">
   <div class="au-card">
@@ -849,7 +849,7 @@ function buildArd(d,tf){
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>bcMk(LW,el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
   /* Watermark "BASS Chart": fitur bawaan Lightweight Charts, digambar di belakang candle dan selalu di tengah panel harga (tidak ikut bergeser saat scroll / zoom / ubah ukuran). Opasitas 30%. */
-  chart.applyOptions({watermark:{visible:!0,text:"BASS Chart",color:"rgba(182,192,214,0.03)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
+  chart.applyOptions({watermark:{visible:!1,text:"BASS Chart",color:"rgba(182,192,214,0.03)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
   const stP=makeScalable(chart),stS=makeScalable(chartS),stM=makeScalable(chartM);chart.applyOptions({handleScroll:{vertTouchDrag:!1}});
   {const visIdx=()=>{let r=null;try{r=chart.timeScale().getVisibleLogicalRange()}catch(e){}return r?[Math.max(0,Math.floor(r.from)),Math.min(n-1,Math.ceil(r.to))]:[Math.max(0,n-160),n-1]};
