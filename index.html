@@ -1391,70 +1391,8 @@ function buildArd(d,tf){
     });
   };
   /* ---------- SMC (port skrip LuxAlgo "Smart Money Concepts"): struktur BOS/CHoCH, EQH/EQL, strong/weak high-low, premium/equilibrium/discount, order block & FVG ---------- */
-  const smcC={};
-  const smcCalc=()=>{
-    if(smcC.v)return smcC.v;
-    const H=R.H,L=R.L,C=R.C,O=R.O,S={st:[],eq:[],obI:[],obS:[],fvg:[],tr:null,sw:0};smcC.v=S;
-    if(n<12)return S;
-    const atr=new Array(n).fill(NaN),pH=new Array(n),pL=new Array(n);
-    {let a=NaN,sum=0,cnt=0;
-      for(let i=0;i<n;i++){
-        const tr=i&&ok(C[i-1])?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i];
-        if(ok(tr)){if(cnt<200){sum+=tr;cnt++;if(cnt===200)a=sum/200}else a=(a*199+tr)/200}
-        atr[i]=a;
-      }}
-    for(let i=0;i<n;i++){const hv=ok(atr[i])&&(H[i]-L[i])>=2*atr[i];pH[i]=hv?L[i]:H[i];pL[i]=hv?H[i]:L[i]} /* bar volatil: high/low ditukar agar order block tidak terlalu lebar */
-    const mk=()=>({c:NaN,l:NaN,x:!1,i:0,pc:NaN}),swH=mk(),swL=mk(),inH=mk(),inL=mk(),eqH=mk(),eqL=mk();
-    const tr={top:NaN,bot:NaN,i:0,ti:0,bi:0},lg=[{v:0,p:0},{v:0,p:0},{v:0,p:0}];
-    let swT=0,inT=0,cum=0,fa=[],obI=[],obS=[];
-    const piv=(i,size,k,hiP,loP)=>{
-      const g=lg[k];
-      if(i>=size){let mx=-1/0,mn=1/0;for(let j=i-size+1;j<=i;j++){if(H[j]>mx)mx=H[j];if(L[j]<mn)mn=L[j]}
-        if(H[i-size]>mx)g.v=0;else if(L[i-size]<mn)g.v=1}
-      const ch=g.v-g.p;g.p=g.v;const x=i-size;
-      if(ch===1){const p=loP;
-        if(k===2&&Math.abs(p.c-L[x])<.1*atr[i])S.eq.push({a:p.i,ya:p.c,b:x,yb:L[x],h:!1});
-        p.l=p.c;p.c=L[x];p.x=!1;p.i=x;
-        if(k===0){tr.bot=p.c;tr.i=x;tr.bi=x}
-      }else if(ch===-1){const p=hiP;
-        if(k===2&&Math.abs(p.c-H[x])<.1*atr[i])S.eq.push({a:p.i,ya:p.c,b:x,yb:H[x],h:!0});
-        p.l=p.c;p.c=H[x];p.x=!1;p.i=x;
-        if(k===0){tr.top=p.c;tr.i=x;tr.ti=x}
-      }
-    };
-    const ds=(i,int)=>{
-      const ph=int?inH:swH,pl=int?inL:swL,lst=int?obI:obS;
-      if(i>0&&C[i]>ph.c&&C[i-1]<=ph.pc&&!ph.x&&(!int||inH.c!==swH.c)){
-        const tag=(int?inT:swT)===-1?"CHoCH":"BOS";ph.x=!0;if(int)inT=1;else swT=1;
-        S.st.push({a:ph.i,b:i,y:ph.c,t:tag,u:!0,n:int});
-        let m=1/0,k=-1;for(let j=ph.i;j<i;j++){if(pL[j]<m){m=pL[j];k=j}}
-        if(k>=0){lst.unshift({i:k,hi:pH[k],lo:pL[k],u:!0});if(lst.length>100)lst.pop()}
-      }
-      if(i>0&&C[i]<pl.c&&C[i-1]>=pl.pc&&!pl.x&&(!int||inL.c!==swL.c)){
-        const tag=(int?inT:swT)===1?"CHoCH":"BOS";pl.x=!0;if(int)inT=-1;else swT=-1;
-        S.st.push({a:pl.i,b:i,y:pl.c,t:tag,u:!1,n:int});
-        let m=-1/0,k=-1;for(let j=pl.i;j<i;j++){if(pH[j]>m){m=pH[j];k=j}}
-        if(k>=0){lst.unshift({i:k,hi:pH[k],lo:pL[k],u:!1});if(lst.length>100)lst.pop()}
-      }
-    };
-    for(let i=0;i<n;i++){
-      if(fa.length)fa=fa.filter(g=>!(g.u?L[i]<g.bt:H[i]>g.tp));
-      tr.top=Math.max(H[i],tr.top);if(tr.top===H[i])tr.ti=i;
-      tr.bot=Math.min(L[i],tr.bot);if(tr.bot===L[i])tr.bi=i;
-      piv(i,50,0,swH,swL);piv(i,5,1,inH,inL);piv(i,3,2,eqH,eqL);
-      ds(i,!0);ds(i,!1);
-      obI=obI.filter(b=>!(b.u?L[i]<b.lo:H[i]>b.hi));obS=obS.filter(b=>!(b.u?L[i]<b.lo:H[i]>b.hi));
-      if(i>=1&&ok(O[i-1])&&O[i-1]){
-        const bd=(C[i-1]-O[i-1])/(O[i-1]*100);cum+=Math.abs(bd);
-        if(i>=2){const th=cum/i*2;
-          if(L[i]>H[i-2]&&C[i-1]>H[i-2]&&bd>th)fa.push({i,u:!0,tp:L[i],bt:H[i-2]});
-          else if(H[i]<L[i-2]&&C[i-1]<L[i-2]&&-bd>th)fa.push({i,u:!1,tp:L[i-2],bt:H[i]})}
-      }
-      swH.pc=swH.c;swL.pc=swL.c;inH.pc=inH.c;inL.pc=inL.c;
-    }
-    S.fvg=fa;S.obI=obI.slice(0,5);S.obS=obS.slice(0,5);S.tr=tr;S.sw=swT;
-    return S;
-  };
+  /* SMC: seluruh perhitungan (BOS/CHoCH, EQH/EQL, strong/weak, premium/discount, order block, FVG) dikerjakan di server (Code.gs: smcCalc_). Browser hanya menggambar R.smc. */
+  const smcCalc=()=>R.smc||{st:[],eq:[],obI:[],obS:[],fvg:[],tr:null,sw:0};
   const paintSmc=(ctx,right,pb,layer,sn)=>{
     const o=IC.opts;if(!o.smcs&&!o.smco)return;
     const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();if(!vr)return;
@@ -1509,218 +1447,9 @@ function buildArd(d,tf){
     ctx.restore();
   };
   /* ---------- Chart patterns: deteksi otomatis dari pivot ZigZag (ambang = kelipatan ATR). Garis ditarik tepat lewat high/low pivot, lalu divalidasi terhadap seluruh candle di dalam pola ---------- */
-  const CP_COL={u:"#4caf50",d:"#f23645",n:"#8b5cf6"};
-  const cpC={};
-  const cpCalc=sens=>{
-    if(cpC[sens])return cpC[sens];
-    const H=R.H,L=R.L,C=R.C,out=[];cpC[sens]=out;
-    if(n<40)return out;
-    const atr=new Array(n);
-    {let a=0,sum=0;for(let i=0;i<n;i++){const t0=i&&ok(C[i-1])?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i],t=ok(t0)?t0:(i?atr[i-1]:0);if(i<14){sum+=t;a=sum/(i+1)}else a=(a*13+t)/14;atr[i]=a}}
-    const zz=m=>{
-      const P=[];let dir=0,hi=0,lo=0,ex=null;
-      for(let i=1;i<n;i++){
-        if(!ok(H[i])||!ok(L[i]))continue;const th=m*atr[i];
-        if(dir===0){
-          if(H[i]>H[hi])hi=i;if(L[i]<L[lo])lo=i;
-          if(H[hi]-L[i]>=th){P.push({i:hi,p:H[hi],h:1});dir=-1;ex={i,p:L[i]}}
-          else if(H[i]-L[lo]>=th){P.push({i:lo,p:L[lo],h:0});dir=1;ex={i,p:H[i]}}
-        }else if(dir===1){
-          if(H[i]>=ex.p)ex={i,p:H[i]};else if(ex.p-L[i]>=th){P.push({i:ex.i,p:ex.p,h:1});dir=-1;ex={i,p:L[i]}}
-        }else{
-          if(L[i]<=ex.p)ex={i,p:L[i]};else if(H[i]-ex.p>=th){P.push({i:ex.i,p:ex.p,h:0});dir=1;ex={i,p:H[i]}}
-        }
-      }
-      if(ex&&dir!==0)P.push({i:ex.i,p:ex.p,h:dir===1?1:0,pv:1}); /* pivot terakhir belum terkonfirmasi: pola yang sedang terbentuk */
-      return P;
-    };
-    /* cari tembusan setelah pola selesai: fUp/fDn = level harga (close di atas fUp = tembus ke atas, di bawah fDn = tembus ke bawah); vd = arah tembusan yang sah (0 = dua arah) */
-    const fin=(c,from,maxB,fUp,fDn,vd)=>{
-      const lim=Math.min(n-1,from+maxB);
-      for(let j=from;j<=lim;j++){
-        if(!ok(C[j]))continue;
-        const u=fUp?fUp(j):NaN,d=fDn?fDn(j):NaN;
-        if(u===u&&C[j]>u){if(vd<0)return !1;c.brk=j;c.bdir=1;return !0}
-        if(d===d&&C[j]<d){if(vd>0)return !1;c.brk=j;c.bdir=-1;return !0}
-      }
-      if(from+maxB>=n-1){c.brk=null;c.bdir=0;return !0} /* masih terbentuk */
-      return !1; /* kedaluwarsa tanpa tembusan */
-    };
-    const add=(c,pri,touch)=>{
-      c.e=c.brk!=null?c.brk:n-1;c.x2=c.brk!=null?c.brk:c.b;
-      const dir=c.bdir||c.dir||0;c.col=dir>0?CP_COL.u:dir<0?CP_COL.d:CP_COL.n;
-      const ri=c.brk!=null?c.brk:c.e,tp=c.tf&&dir?c.tf(dir,ri):NaN;
-      c.tp=tp===tp?tp:null;c.tdir=dir;
-      c.score=pri*10+touch*3+(c.brk!=null?15:0)+Math.min(c.b-c.a,80)*.2;
-      out.push(c);
-    };
-    /* ---- double / triple top & bottom ---- */
-    const detDT=(P,k,sg)=>{
-      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p;
-      if(k<2||!isT(P[k])||isT(P[k-1])||!isT(P[k-2]))return;
-      const B=P[k],T=P[k-1],A=P[k-2],at=atr[B.i],depth=Math.min(y(A),y(B))-y(T);
-      if(!(depth>=1.4*at)||Math.abs(y(A)-y(B))>.22*depth||B.i-A.i<5||B.i-A.i>160)return;
-      let pk=[A,B],tr=[T],a=A,nm=sg>0?"Double Top":"Double Bottom",sub=sg>0?"cp_dtop":"cp_dbot";
-      if(k>=4&&isT(P[k-4])&&!isT(P[k-3])){const A0=P[k-4],T0=P[k-3];
-        if(Math.abs(y(A0)-y(A))<=.25*depth&&Math.abs(y(A0)-y(B))<=.25*depth&&Math.abs(y(T0)-y(T))<=.3*depth){pk=[A0,A,B];tr=[T0,T];a=A0;nm=sg>0?"Triple Top":"Triple Bottom";sub=sg>0?"cp_ttop":"cp_tbot"}}
-      const neck=Math.min.apply(null,tr.map(y)),pkMax=Math.max.apply(null,pk.map(y)),hgt=pk.reduce((s0,q)=>s0+y(q),0)/pk.length-neck;
-      if(!(hgt>0))return;
-      const W=B.i-a.i,maxB=Math.max(8,Math.round(W*.6)),nP=sg*neck,iP=sg*(pkMax+.3*hgt),c={cat:"cpDT",sub,name:nm,dir:sg>0?-1:1,a:a.i,b:B.i};
-      if(!fin(c,B.i+1,maxB,sg>0?()=>iP:()=>nP,sg>0?()=>nP:()=>iP,sg>0?-1:1))return;
-      const pts=[];for(let q=0;q<pk.length;q++){pts.push(pk[q]);if(tr[q])pts.push(tr[q])}
-      c.lines=[];for(let q=0;q<pts.length-1;q++)c.lines.push({x1:pts[q].i,y1:pts[q].p,x2:pts[q+1].i,y2:pts[q+1].p});
-      c.lines.push({x1:tr[0].i,y1:nP,x2:null,sl:0,d:1});
-      c.poly=pts.map(q=>[q.i,q.p]);
-      const top=pk.reduce((m2,q)=>sg>0?Math.max(m2,q.p):Math.min(m2,q.p),sg>0?-1/0:1/0);
-      c.labs=[{i:Math.round((a.i+B.i)/2),p:top,t:nm,ab:sg>0}];
-      c.tf=()=>sg*(neck-hgt);
-      add(c,14,pk.length+tr.length);
-    };
-    /* ---- head & shoulders (dan inverse) ---- */
-    const detHS=(P,k,sg)=>{
-      if(k<4)return;
-      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p,RS=P[k],L2=P[k-1],Hd=P[k-2],L1=P[k-3],LS=P[k-4];
-      if(!isT(RS)||isT(L2)||!isT(Hd)||isT(L1)||!isT(LS))return;
-      const at=atr[RS.i],nk=x=>y(L1)+(y(L2)-y(L1))*(x-L1.i)/(L2.i-L1.i),hh=y(Hd)-nk(Hd.i);
-      if(!(hh>=1.8*at))return;
-      if(!(y(Hd)>y(LS)+.12*hh&&y(Hd)>y(RS)+.12*hh))return;
-      if(Math.abs(y(LS)-y(RS))>.35*hh)return;
-      if(y(LS)-nk(LS.i)<.3*hh||y(RS)-nk(RS.i)<.3*hh)return;
-      const tl=Hd.i-LS.i,tr=RS.i-Hd.i;if(tl<3||tr<3||tl/tr>3||tr/tl>3)return;
-      if(Math.abs(y(L2)-y(L1))>.5*hh)return;
-      const W=RS.i-LS.i,maxB=Math.max(8,Math.round(W*.5)),nkp=x=>sg*nk(x),c={cat:"cpHS",sub:sg>0?"cp_hs":"cp_ihs",name:sg>0?"Head & Shoulders":"Inverse Head & Shoulders",dir:sg>0?-1:1,a:LS.i,b:RS.i},hp=()=>Hd.p;
-      if(!fin(c,RS.i+1,maxB,sg>0?hp:nkp,sg>0?nkp:hp,sg>0?-1:1))return;
-      const sl=(L2.p-L1.p)/(L2.i-L1.i);
-      c.lines=[[LS,L1],[L1,Hd],[Hd,L2],[L2,RS]].map(q=>({x1:q[0].i,y1:q[0].p,x2:q[1].i,y2:q[1].p}));
-      c.lines.push({x1:L1.i,y1:L1.p,x2:null,sl,d:1});
-      c.poly=[LS,L1,Hd,L2,RS].map(q=>[q.i,q.p]);
-      c.labs=[{i:LS.i,p:LS.p,t:"Left Shoulder",ab:sg>0},{i:Hd.i,p:Hd.p,t:"Head",ab:sg>0},{i:RS.i,p:RS.p,t:"Right Shoulder",ab:sg>0}];
-      c.tf=(d,ri)=>sg*(nk(ri)-hh);
-      add(c,18,5);
-    };
-    /* ---- pasangan garis tren: segitiga, wedge, channel, rectangle (dan dasar flag/pennant) ---- */
-    const geom=(hs,ls)=>{
-      const u1=hs[0],u2=hs[hs.length-1],l1=ls[0],l2=ls[ls.length-1];
-      if(u2.i-u1.i<3||l2.i-l1.i<3)return null;
-      const su=(u2.p-u1.p)/(u2.i-u1.i),sl=(l2.p-l1.p)/(l2.i-l1.i),up=x=>u1.p+su*(x-u1.i),lo=x=>l1.p+sl*(x-l1.i),x0=Math.min(u1.i,l1.i),x1=Math.max(u2.i,l2.i);
-      return{u1,u2,l1,l2,su,sl,up,lo,x0,x1,W:x1-x0,w0:up(x0)-lo(x0),w1:up(x1)-lo(x1)};
-    };
-    const validGeom=(g,seg,relax)=>{
-      const at=atr[g.x1],tp=.3*at;
-      if(!(g.w1>0&&g.w0>=(relax?.5:1.2)*at&&g.W>=(relax?5:10)&&g.W<=260))return !1;
-      for(let q=0;q<seg.length;q++){const p=seg[q],wi=g.up(p.i)-g.lo(p.i);if(wi<=0)return !1;
-        if(p.h){if(p.p>g.up(p.i)+tp||p.p<g.lo(p.i)||g.up(p.i)-p.p>.3*wi)return !1}
-        else{if(p.p<g.lo(p.i)-tp||p.p>g.up(p.i)||p.p-g.lo(p.i)>.3*wi)return !1}}
-      let bad=0;for(let j=g.x0;j<=g.x1;j++){if(!ok(C[j]))continue;if(C[j]>g.up(j)+.25*at||C[j]<g.lo(j)-.25*at)bad++}
-      return bad<=Math.max(1,Math.round(.04*g.W));
-    };
-    const classify=g=>{
-      const dU=g.su*g.W,dL=g.sl*g.W,fl=.14*g.w0,fU=Math.abs(dU)<=fl,fL=Math.abs(dL)<=fl,conv=g.w1<.7*g.w0&&g.w1>=.12*g.w0,par=Math.abs(g.w1-g.w0)<=.22*g.w0;
-      if(par){
-        if(fU&&fL)return{cat:"cpRect",sub:"cp_rect",name:"Rectangle",dir:0};
-        if(dU>0&&dL>0)return{cat:"cpCh",sub:"cp_cha",name:"Ascending Channel",dir:1};
-        if(dU<0&&dL<0)return{cat:"cpCh",sub:"cp_chd",name:"Descending Channel",dir:-1};
-        return null;
-      }
-      if(conv){
-        if(fU&&dL>0)return{cat:"cpTri",sub:"cp_tasc",name:"Ascending Triangle",dir:1};
-        if(fL&&dU<0)return{cat:"cpTri",sub:"cp_tdesc",name:"Descending Triangle",dir:-1};
-        if(dU<0&&dL>0)return{cat:"cpTri",sub:"cp_tsym",name:"Symmetrical Triangle",dir:0};
-        if(dU>0&&dL>0)return{cat:"cpWed",sub:"cp_wr",name:"Rising Wedge",dir:-1};
-        if(dU<0&&dL<0)return{cat:"cpWed",sub:"cp_wf",name:"Falling Wedge",dir:1};
-      }
-      return null;
-    };
-    const pairLines=g=>[{x1:g.u1.i,y1:g.u1.p,x2:null,sl:g.su},{x1:g.l1.i,y1:g.l1.p,x2:null,sl:g.sl}];
-    const pairPoly=g=>[[g.x0,g.up(g.x0)],[g.x1,g.up(g.x1)],[g.x1,g.lo(g.x1)],[g.x0,g.lo(g.x0)]];
-    const detPair=(P,k)=>{
-      for(let m=4;m<=9;m++){
-        const s=k-m+1;if(s<0)break;
-        const seg=P.slice(s,k+1),hs=seg.filter(q=>q.h),ls=seg.filter(q=>!q.h);
-        if(hs.length<2||ls.length<2)continue;
-        const g=geom(hs,ls);if(!g||!validGeom(g,seg,!1))continue;
-        const t=classify(g);if(!t)continue;
-        let maxB=Math.max(8,Math.round(g.W*.6));
-        if(g.sl>g.su){const apex=Math.floor(g.w1/(g.sl-g.su));maxB=Math.max(3,Math.min(maxB,apex))}
-        const c={cat:t.cat,sub:t.sub,name:t.name,dir:t.dir,a:g.x0,b:g.x1};
-        if(!fin(c,g.x1+1,maxB,g.up,g.lo,0))continue;
-        c.lines=pairLines(g);c.poly=pairPoly(g);
-        const xm=Math.round((g.x0+g.x1)/2);c.labs=[{i:xm,p:g.up(xm),t:t.name,ab:!0}];
-        c.tf=(d,ri)=>d>0?g.up(ri)+g.w0:g.lo(ri)-g.w0;
-        add(c,t.cat==="cpCh"||t.cat==="cpRect"?8:12,seg.length);
-      }
-    };
-    /* ---- flag & pennant: tiang (pole) kuat + konsolidasi sempit ---- */
-    const detFlag=(P,k)=>{
-      for(let cnt=4;cnt<=7;cnt++){
-        const s=k-cnt+1;if(s<1)break;
-        const A=P[s-1],B=P[s],seg=P.slice(s,k+1),pole=B.p-A.p,bull=pole>0;
-        if(bull!==(B.h===1))continue;
-        const at=atr[B.i],pl=Math.abs(pole),pd=B.i-A.i;
-        if(pl<3.5*at||pd<2||pd>25)continue;
-        const hs=seg.filter(q=>q.h),ls=seg.filter(q=>!q.h);
-        if(hs.length<2||ls.length<2)continue;
-        const g=geom(hs,ls);if(!g)continue;
-        if(g.W>Math.max(30,pd*3)||g.w0>.6*pl)continue;
-        const ext=bull?Math.min.apply(null,ls.map(q=>q.p)):Math.max.apply(null,hs.map(q=>q.p));
-        if(Math.abs(B.p-ext)>.5*pl||!validGeom(g,seg,!0))continue;
-        const dU=g.su*g.W,dL=g.sl*g.W,conv=g.w1<.7*g.w0,par=Math.abs(g.w1-g.w0)<=.25*g.w0;
-        let pen=null;
-        if(par&&(bull?dU<0&&dL<0:dU>0&&dL>0))pen=!1;else if(conv&&dU<=.1*g.w0&&dL>=-.1*g.w0)pen=!0;
-        if(pen===null)continue;
-        const nm=(bull?"Bull ":"Bear ")+(pen?"Pennant":"Flag"),c={cat:"cpFlag",sub:"cp_"+(pen?"p":"f")+(bull?"b":"s"),name:nm,dir:bull?1:-1,a:A.i,b:g.x1};
-        const maxB=Math.max(6,Math.round(g.W*.8));
-        if(!fin(c,g.x1+1,maxB,g.up,g.lo,bull?1:-1))continue;
-        c.lines=[{x1:A.i,y1:A.p,x2:B.i,y2:B.p,d:2}].concat(pairLines(g));c.poly=pairPoly(g);
-        const xm=Math.round((g.x0+g.x1)/2);c.labs=[{i:xm,p:bull?g.up(xm):g.lo(xm),t:nm,ab:bull}];
-        c.tf=(d,ri)=>bull?g.up(ri)+pl:g.lo(ri)-pl;
-        add(c,20,seg.length+2);
-      }
-    };
-    /* ---- cup & handle (dan inverse): kurva parabola dicocokkan ke low (atau high) antara dua rim ---- */
-    const fitQ=(i0,i1,sg)=>{
-      const N=i1-i0;if(N<6)return null;
-      let s0=0,s1=0,s2=0,s3=0,s4=0,t0=0,t1=0,t2=0,cnt=0,sy=0;
-      for(let j=i0;j<=i1;j++){const v=sg>0?L[j]:-H[j];if(!ok(v))continue;const t=(j-i0)/N;s0++;s1+=t;s2+=t*t;s3+=t*t*t;s4+=t*t*t*t;t0+=v;t1+=t*v;t2+=t*t*v;sy+=v;cnt++}
-      if(cnt<6)return null;
-      const det3=(a,b,c,d,e,f,g,h,i)=>a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g),D=det3(s0,s1,s2,s1,s2,s3,s2,s3,s4);
-      if(Math.abs(D)<1e-12)return null;
-      const c0=det3(t0,s1,s2,t1,s2,s3,t2,s3,s4)/D,c1=det3(s0,t0,s2,s1,t1,s3,s2,t2,s4)/D,c2=det3(s0,s1,t0,s1,s2,t1,s2,s3,t2)/D,mean=sy/cnt;
-      let sr=0,st=0;for(let j=i0;j<=i1;j++){const v=sg>0?L[j]:-H[j];if(!ok(v))continue;const t=(j-i0)/N,f=c0+c1*t+c2*t*t;sr+=(v-f)*(v-f);st+=(v-mean)*(v-mean)}
-      return{c0,c1,c2,r2:st>0?1-sr/st:0,vx:c2?-c1/(2*c2):.5};
-    };
-    const detCup=(P,k,sg)=>{
-      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p;
-      if(k<3||isT(P[k])||!isT(P[k-1]))return;
-      const Hp=P[k-1],Lh=P[k],at=atr[Hp.i];
-      for(let j=k-3;j>=Math.max(0,k-13);j-=2){
-        const H0=P[j];if(!isT(H0))continue;
-        const mid=P.slice(j+1,k-1),lows=mid.filter(q=>!isT(q));if(!lows.length)continue;
-        let Lc=lows[0];lows.forEach(q=>{if(y(q)<y(Lc))Lc=q});
-        const rim=Math.max(y(H0),y(Hp)),depth=(y(H0)+y(Hp))/2-y(Lc),wd=Hp.i-H0.i;
-        if(!(depth>=3*at)||wd<18||wd>300||Math.abs(y(H0)-y(Hp))>.15*depth)continue;
-        if(mid.some(q=>y(q)>rim+.05*depth))continue;
-        const fr=(Lc.i-H0.i)/wd;if(fr<.25||fr>.75)continue;
-        const f=fitQ(H0.i,Hp.i,sg);if(!f||f.c2<=0||f.r2<.75||f.vx<.2||f.vx>.8)continue;
-        const hd=y(Hp)-y(Lh),hw=Lh.i-Hp.i;if(hd<.08*depth||hd>.5*depth||hw<2||hw>.5*wd)continue;
-        const rimP=sg*rim,botP=Lc.p,maxB=Math.max(8,Math.round(wd*.4)),c={cat:"cpCup",sub:sg>0?"cp_cup":"cp_icup",name:sg>0?"Cup & Handle":"Inverted Cup & Handle",dir:sg>0?1:-1,a:H0.i,b:Lh.i};
-        if(!fin(c,Lh.i+1,maxB,sg>0?()=>rimP:()=>botP,sg>0?()=>botP:()=>rimP,sg>0?1:-1))continue;
-        c.lines=[];let pv=null;
-        for(let q=0;q<=16;q++){const t=q/16,x=H0.i+t*wd,v=sg*(f.c0+f.c1*t+f.c2*t*t);if(pv)c.lines.push({x1:pv[0],y1:pv[1],x2:x,y2:v});pv=[x,v]}
-        c.lines.push({x1:Hp.i,y1:Hp.p,x2:Lh.i,y2:Lh.p});
-        c.lines.push({x1:H0.i,y1:H0.p,x2:null,sl:(Hp.p-H0.p)/(Hp.i-H0.i),d:1});
-        c.labs=[{i:Hp.i,p:Hp.p,t:c.name,ab:sg>0}];
-        c.tf=()=>sg*(rim+depth);
-        add(c,16,4);
-      }
-    };
-    const m1=[3.4,2.3,1.6][(sens||2)-1]||2.3;
-    [m1,m1*1.9].forEach(m=>{
-      const P=zz(m);
-      for(let k=2;k<P.length;k++){detDT(P,k,1);detDT(P,k,-1);detHS(P,k,1);detHS(P,k,-1);detPair(P,k);detFlag(P,k);detCup(P,k,1);detCup(P,k,-1)}
-    });
-    return out;
-  };
+  /* Chart patterns: deteksi pola (double/triple top-bottom, H&S, triangle, wedge, flag, pennant, cup & handle, rectangle, channel) dikerjakan di server (Code.gs: cpCalc_).
+     Server mengirim kandidat untuk 3 sensitivitas di R.cp[1|2|3]; browser hanya menyaring sesuai pilihan di gear dan menggambar. */
+  const cpCalc=sens=>{const a=R.cp&&R.cp[sens];return Array.isArray(a)?a:[]};
   let cpSel=null,cpSK="";
   const cpGet=()=>{
     const o=IC.opts,key=Object.keys(o).filter(x=>x.indexOf("cp")===0).sort().map(x=>x+o[x]).join("|");
@@ -1937,11 +1666,11 @@ function indRevive(d){
   const b=d.bars,n=b.length,P=d.R,col=k=>b.map(r=>r[k]),nan=a=>a.map(v=>v===null||v===void 0?NaN:v),blank=()=>new Array(n).fill(NaN);
   const base={n,T:col(0),O:col(1),H:col(2),L:col(3),C:col(4),V:col(5)};
   if(!P)return Object.assign(base,{bgAlpha:new Array(n).fill(0),stop:blank(),pos:new Array(n).fill(0),utKeep:[],ma:[0,1,2,3,4].map(blank),bgEma:[0,1,2,3].map(blank),
-    hk:base.T.map((t,i)=>({o:base.O[i],h:base.H[i],l:base.L[i],c:base.C[i]})),rocks:[],zones:[],bos:[],volMA:blank(),atr5:blank(),atr50:blank(),hollow:new Array(n).fill(!1),hollowTop:blank(),
+    hk:base.T.map((t,i)=>({o:base.O[i],h:base.H[i],l:base.L[i],c:base.C[i]})),rocks:[],zones:[],bos:[],smc:null,cp:null,volMA:blank(),atr5:blank(),atr50:blank(),hollow:new Array(n).fill(!1),hollowTop:blank(),
     srK:blank(),srD:blank(),bb:{m:blank(),u:blank(),l:blank()},mcd:{m:blank(),s:blank(),h:blank(),bull:[],bear:[],lbl:""}});
   if(!P.mcd||!P.hk||P.stop.length!==n)throw new Error("panjang data tidak cocok");
   const hk=base.T.map((t,i)=>({o:P.hk.o[i],h:P.hk.h[i],l:P.hk.l[i],c:P.hk.c[i]}));
-  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:sdTests(P.zones,base.H,base.L,n),bos:P.bos,
+  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:sdTests(P.zones,base.H,base.L,n),bos:P.bos,smc:P.smc||null,cp:P.cp||null,
     volMA:nan(P.volMA),atr5:nan(P.atr5),atr50:nan(P.atr50),hollow:P.hollow,hollowTop:nan(P.hollowTop),srK:nan(P.srK),srD:nan(P.srD),bb:P.bb&&P.bb.m&&P.bb.m.length===n?{m:nan(P.bb.m),u:nan(P.bb.u),l:nan(P.bb.l)}:{m:blank(),u:blank(),l:blank()},
     mcd:{m:nan(P.mcd.m),s:nan(P.mcd.s),h:nan(P.mcd.h),bull:P.mcd.bull,bear:P.mcd.bear,lbl:P.mcd.lbl}});
 }
