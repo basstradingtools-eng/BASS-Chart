@@ -2475,7 +2475,7 @@ function ntInit(msg){
   };
   const err=e=>{if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}msg(sesMsg(e)||(e&&e.message)||"Gagal.")};
   favReq("tgGet").then(show).catch(e=>{note.textContent="Notifikasi Telegram belum tersedia di server ini (perbarui Code.gs).";err(e)});
-  bLink.onclick=()=>{msg("Membuat tautan...");favReq("tgLink").then(r=>{msg("Buka Telegram, tekan Start, lalu kembali ke sini dan tekan \"Saya sudah Start\".");bChk.style.display="";window.open(r.url,"_blank")}).catch(err)};
+  bLink.onclick=()=>{msg("Membuat tautan...");favReq("tgLink").then(r=>{msg("Ketuk \"Buka Telegram\", lalu tekan tombol START di bagian bawah chat bot (jangan mengetik /start sendiri). Setelah itu kembali ke sini dan tekan \"Saya sudah Start\".");bChk.style.display="";let g=$("tgGo");if(!g){g=document.createElement("a");g.id="tgGo";g.className="btn r";g.target="_blank";g.rel="noopener";g.style.cssText="float:none;display:inline-flex;align-items:center;text-decoration:none;background:#2f7bff;color:#fff";g.textContent="Buka Telegram";bLink.parentNode.insertBefore(g,bChk)}g.href=r.url}).catch(err)};
   bChk.onclick=()=>{msg("Memeriksa...");favReq("tgCheck").then(r=>{show(r);msg(r.linked?"Telegram terhubung.":"Belum terdeteksi. Pastikan sudah menekan Start di bot, lalu coba lagi.")}).catch(err)};
   bOff.onclick=()=>{if(!confirm("Putuskan Telegram dari akun ini? Alert tidak akan dikirim ke HP lagi."))return;favReq("tgUnlink").then(r=>{show(r);msg("Telegram diputus.")}).catch(err)};
   bTest.onclick=()=>{msg("Mengirim tes...");favReq("tgTest").then(()=>msg("Tes terkirim. Cek Telegram di HP.")).catch(err)};
