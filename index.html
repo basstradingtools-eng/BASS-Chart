@@ -2399,7 +2399,6 @@ function alNoteTxt(){
 }
 function alRender(){
   const box=$("alList");if(!box)return;
-  const hd=$("alHd");if(hd)hd.textContent="Alert aktif"+(SES&&SES.role!=="admin"?" (ticker: "+new Set(AL.map(x=>x.m+":"+x.t)).size+" / 5)":"");
   if(!AL.length){box.innerHTML='<div class="fv-empty">Belum ada alert.</div>';return}
   box.innerHTML=AL.map((a,i)=>'<div class="al-r" data-i="'+i+'"><span class="tx"><b>'+esc(alTitle(a))+'</b><span class="al-c">'+["b","s","r"].filter(k=>a.sig&&a.sig[k]).map(k=>"<i>"+AL_NAME[k]+"</i>").join("")+(a.cc?"candle close":"")+'</span></span><button type="button" class="fv-rm" data-d="'+i+'" title="Hapus alert"><i class="bi bi-trash"></i></button></div>').join("");
 }
@@ -2412,10 +2411,10 @@ function alDlg(){
    +'<div class="al-f"><label for="alTf">Timeframe</label><select id="alTf">'+tfo+'</select></div>'
    +'<div class="al-f"><label>Beri tahu bila muncul sinyal</label><div class="al-sg"><label><input type="checkbox" id="alB" checked> BUY</label><label><input type="checkbox" id="alS" checked> SELL</label><label><input type="checkbox" id="alR" checked> \u{1F680} Rocket</label></div></div>'
    +'<div class="al-f"><label class="al-ck"><input type="checkbox" id="alCc"> Tunggu candle close (lebih pasti, telat satu candle)</label></div>'
-   +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'+(SES&&SES.role!=="admin"?'<div class="al-note" style="color:#ffb84d">Batas akun tamu: alert hanya bisa dipasang untuk maksimal 5 ticker berbeda (satu ticker boleh punya beberapa timeframe). Untuk memasang ticker baru saat sudah penuh, hapus dulu alert ticker lain di daftar bawah.</div>':"")
+   +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'
    +'<div id="ntBox"><div class="al-h">Notifikasi ke HP (Telegram)</div><div class="al-note" id="ntNote">Memuat...</div>'
    +'<div class="al-f" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn r" id="tgLink" style="float:none">Hubungkan Telegram</button><button type="button" class="btn r" id="tgChk" style="float:none;display:none">Saya sudah Start</button><button type="button" class="btn r" id="ntTest" style="float:none;display:none">Kirim tes</button><button type="button" class="btn r" id="tgOff" style="float:none;display:none">Putuskan</button></div></div>'
-   +'<div class="al-h" id="alHd">Alert aktif</div><div id="alList"></div></div>';
+   +'<div class="al-h">Alert aktif</div><div id="alList"></div></div>';
   document.body.appendChild(ov);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()},msg=t=>{$("alMsg").textContent=t||""};
   $("alX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
