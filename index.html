@@ -483,7 +483,16 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
 .ip-g{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;color:var(--mu);font-size:16px}
 .ip-g:hover{background:var(--ln);color:var(--tx)}
 .ip-cfg{display:flex;flex-direction:column;gap:7px;padding:4px 14px 10px 60px;background:var(--pn)}
-.ip-cfg label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx);cursor:pointer}
+.ip-cfg{max-height:60vh;overflow-y:auto}
+.ip-cfg .cf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--tx);min-height:24px}
+.ip-cfg .cfn{max-width:150px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:3px 6px;font:inherit;font-size:12px}
+.ip-cfg .cfx{display:flex;align-items:center;gap:6px;flex:1;cursor:pointer;user-select:none}
+.ip-cfg .cfx i{font-size:10px;color:var(--mu);transition:transform .15s}.ip-cfg .cfx.open i{transform:rotate(90deg)}
+.ip-cfg .cfsub{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px 16px;margin-bottom:2px;border-left:2px solid var(--ln);margin-left:4px}
+.ip-cfg .cfsub[hidden]{display:none}
+.ip-cfg input.cfs{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:34px;height:20px;border-radius:20px;background:var(--ln);cursor:pointer;margin:0;transition:background .15s}
+.ip-cfg input.cfs::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#c3cbe0;transition:transform .15s}
+.ip-cfg input.cfs:checked{background:var(--ac)}.ip-cfg input.cfs:checked::after{transform:translateX(14px);background:#fff}
 </style>
 </head>
 <body>
@@ -516,7 +525,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11r","v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."],"log":[{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":6}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11s","v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."],"log":[{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":7}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -544,6 +553,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
     <label><input type="checkbox" data-o="fe">Auto Fib Extension</label>
     <label><input type="checkbox" data-o="smcs">SMC structure</label>
     <label><input type="checkbox" data-o="smco">SMC order blocks &amp; FVG</label>
+    <label><input type="checkbox" data-o="cp">Chart patterns</label>
   </div>
   <div id="chSum"></div>
 </div>
@@ -731,7 +741,7 @@ function glResolve(v){
 }
 let AL=[],alSeen={},alLast={},alBusy=0,alLoaded=0,alAudio=null;
 let chCur={t:"",mk:"IDX"};
-let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1,smcs:!1,smco:!1,sInt:!0,sSw:!0,sEq:!0,sHL:!0,sPD:!0,oInt:!0,oSw:!0,oFvg:!0}};
+let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1,smcs:!1,smco:!1,sInt:!0,sSw:!0,sEq:!0,sHL:!0,sPD:!0,oInt:!0,oSw:!0,oFvg:!0,cp:!1,cpN:8,cpS:2,cpDT:!0,cpHS:!0,cpTri:!0,cpWed:!0,cpFlag:!0,cpCup:!0,cpRect:!0,cpCh:!0,cpTg:!0,cp_dtop:!0,cp_dbot:!0,cp_ttop:!0,cp_tbot:!0,cp_hs:!0,cp_ihs:!0,cp_tasc:!0,cp_tdesc:!0,cp_tsym:!0,cp_wr:!0,cp_wf:!0,cp_fb:!0,cp_fs:!0,cp_pb:!0,cp_ps:!0,cp_cup:!0,cp_icup:!0,cp_cha:!0,cp_chd:!0,cp_rect:!0}};
 let CH_CUR_TF="D",CH_KEEP=null,CH_SIG="",CH_N=0;
 let chFmtT=t=>typeof t=="number"?fmtDate(chIso(t).slice(0,10))+" "+chIso(t).slice(11,16):CH_CUR_TF==="M"||CH_CUR_TF==="3M"||CH_CUR_TF==="6M"||CH_CUR_TF==="12M"?String(t).slice(0,7):fmtDate(t);
 function chartFail(msg){$("chBox").style.background="",$("chBox").innerHTML='<div class="empty-note">'+esc(msg)+' Coba ticker/timeframe lain.</div>'}
@@ -1498,6 +1508,270 @@ function buildArd(d,tf){
     }
     ctx.restore();
   };
+  /* ---------- Chart patterns: deteksi otomatis dari pivot ZigZag (ambang = kelipatan ATR). Garis ditarik tepat lewat high/low pivot, lalu divalidasi terhadap seluruh candle di dalam pola ---------- */
+  const CP_COL={u:"#4caf50",d:"#f23645",n:"#8b5cf6"};
+  const cpC={};
+  const cpCalc=sens=>{
+    if(cpC[sens])return cpC[sens];
+    const H=R.H,L=R.L,C=R.C,out=[];cpC[sens]=out;
+    if(n<40)return out;
+    const atr=new Array(n);
+    {let a=0,sum=0;for(let i=0;i<n;i++){const t0=i&&ok(C[i-1])?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i],t=ok(t0)?t0:(i?atr[i-1]:0);if(i<14){sum+=t;a=sum/(i+1)}else a=(a*13+t)/14;atr[i]=a}}
+    const zz=m=>{
+      const P=[];let dir=0,hi=0,lo=0,ex=null;
+      for(let i=1;i<n;i++){
+        if(!ok(H[i])||!ok(L[i]))continue;const th=m*atr[i];
+        if(dir===0){
+          if(H[i]>H[hi])hi=i;if(L[i]<L[lo])lo=i;
+          if(H[hi]-L[i]>=th){P.push({i:hi,p:H[hi],h:1});dir=-1;ex={i,p:L[i]}}
+          else if(H[i]-L[lo]>=th){P.push({i:lo,p:L[lo],h:0});dir=1;ex={i,p:H[i]}}
+        }else if(dir===1){
+          if(H[i]>=ex.p)ex={i,p:H[i]};else if(ex.p-L[i]>=th){P.push({i:ex.i,p:ex.p,h:1});dir=-1;ex={i,p:L[i]}}
+        }else{
+          if(L[i]<=ex.p)ex={i,p:L[i]};else if(H[i]-ex.p>=th){P.push({i:ex.i,p:ex.p,h:0});dir=1;ex={i,p:H[i]}}
+        }
+      }
+      if(ex&&dir!==0)P.push({i:ex.i,p:ex.p,h:dir===1?1:0,pv:1}); /* pivot terakhir belum terkonfirmasi: pola yang sedang terbentuk */
+      return P;
+    };
+    /* cari tembusan setelah pola selesai: fUp/fDn = level harga (close di atas fUp = tembus ke atas, di bawah fDn = tembus ke bawah); vd = arah tembusan yang sah (0 = dua arah) */
+    const fin=(c,from,maxB,fUp,fDn,vd)=>{
+      const lim=Math.min(n-1,from+maxB);
+      for(let j=from;j<=lim;j++){
+        if(!ok(C[j]))continue;
+        const u=fUp?fUp(j):NaN,d=fDn?fDn(j):NaN;
+        if(u===u&&C[j]>u){if(vd<0)return !1;c.brk=j;c.bdir=1;return !0}
+        if(d===d&&C[j]<d){if(vd>0)return !1;c.brk=j;c.bdir=-1;return !0}
+      }
+      if(from+maxB>=n-1){c.brk=null;c.bdir=0;return !0} /* masih terbentuk */
+      return !1; /* kedaluwarsa tanpa tembusan */
+    };
+    const add=(c,pri,touch)=>{
+      c.e=c.brk!=null?c.brk:n-1;c.x2=c.brk!=null?c.brk:c.b;
+      const dir=c.bdir||c.dir||0;c.col=dir>0?CP_COL.u:dir<0?CP_COL.d:CP_COL.n;
+      const ri=c.brk!=null?c.brk:c.e,tp=c.tf&&dir?c.tf(dir,ri):NaN;
+      c.tp=tp===tp?tp:null;c.tdir=dir;
+      c.score=pri*10+touch*3+(c.brk!=null?15:0)+Math.min(c.b-c.a,80)*.2;
+      out.push(c);
+    };
+    /* ---- double / triple top & bottom ---- */
+    const detDT=(P,k,sg)=>{
+      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p;
+      if(k<2||!isT(P[k])||isT(P[k-1])||!isT(P[k-2]))return;
+      const B=P[k],T=P[k-1],A=P[k-2],at=atr[B.i],depth=Math.min(y(A),y(B))-y(T);
+      if(!(depth>=1.4*at)||Math.abs(y(A)-y(B))>.22*depth||B.i-A.i<5||B.i-A.i>160)return;
+      let pk=[A,B],tr=[T],a=A,nm=sg>0?"Double Top":"Double Bottom",sub=sg>0?"cp_dtop":"cp_dbot";
+      if(k>=4&&isT(P[k-4])&&!isT(P[k-3])){const A0=P[k-4],T0=P[k-3];
+        if(Math.abs(y(A0)-y(A))<=.25*depth&&Math.abs(y(A0)-y(B))<=.25*depth&&Math.abs(y(T0)-y(T))<=.3*depth){pk=[A0,A,B];tr=[T0,T];a=A0;nm=sg>0?"Triple Top":"Triple Bottom";sub=sg>0?"cp_ttop":"cp_tbot"}}
+      const neck=Math.min.apply(null,tr.map(y)),pkMax=Math.max.apply(null,pk.map(y)),hgt=pk.reduce((s0,q)=>s0+y(q),0)/pk.length-neck;
+      if(!(hgt>0))return;
+      const W=B.i-a.i,maxB=Math.max(8,Math.round(W*.6)),nP=sg*neck,iP=sg*(pkMax+.3*hgt),c={cat:"cpDT",sub,name:nm,dir:sg>0?-1:1,a:a.i,b:B.i};
+      if(!fin(c,B.i+1,maxB,sg>0?()=>iP:()=>nP,sg>0?()=>nP:()=>iP,sg>0?-1:1))return;
+      const pts=[];for(let q=0;q<pk.length;q++){pts.push(pk[q]);if(tr[q])pts.push(tr[q])}
+      c.lines=[];for(let q=0;q<pts.length-1;q++)c.lines.push({x1:pts[q].i,y1:pts[q].p,x2:pts[q+1].i,y2:pts[q+1].p});
+      c.lines.push({x1:tr[0].i,y1:nP,x2:null,sl:0,d:1});
+      c.poly=pts.map(q=>[q.i,q.p]);
+      const top=pk.reduce((m2,q)=>sg>0?Math.max(m2,q.p):Math.min(m2,q.p),sg>0?-1/0:1/0);
+      c.labs=[{i:Math.round((a.i+B.i)/2),p:top,t:nm,ab:sg>0}];
+      c.tf=()=>sg*(neck-hgt);
+      add(c,14,pk.length+tr.length);
+    };
+    /* ---- head & shoulders (dan inverse) ---- */
+    const detHS=(P,k,sg)=>{
+      if(k<4)return;
+      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p,RS=P[k],L2=P[k-1],Hd=P[k-2],L1=P[k-3],LS=P[k-4];
+      if(!isT(RS)||isT(L2)||!isT(Hd)||isT(L1)||!isT(LS))return;
+      const at=atr[RS.i],nk=x=>y(L1)+(y(L2)-y(L1))*(x-L1.i)/(L2.i-L1.i),hh=y(Hd)-nk(Hd.i);
+      if(!(hh>=1.8*at))return;
+      if(!(y(Hd)>y(LS)+.12*hh&&y(Hd)>y(RS)+.12*hh))return;
+      if(Math.abs(y(LS)-y(RS))>.35*hh)return;
+      if(y(LS)-nk(LS.i)<.3*hh||y(RS)-nk(RS.i)<.3*hh)return;
+      const tl=Hd.i-LS.i,tr=RS.i-Hd.i;if(tl<3||tr<3||tl/tr>3||tr/tl>3)return;
+      if(Math.abs(y(L2)-y(L1))>.5*hh)return;
+      const W=RS.i-LS.i,maxB=Math.max(8,Math.round(W*.5)),nkp=x=>sg*nk(x),c={cat:"cpHS",sub:sg>0?"cp_hs":"cp_ihs",name:sg>0?"Head & Shoulders":"Inverse Head & Shoulders",dir:sg>0?-1:1,a:LS.i,b:RS.i},hp=()=>Hd.p;
+      if(!fin(c,RS.i+1,maxB,sg>0?hp:nkp,sg>0?nkp:hp,sg>0?-1:1))return;
+      const sl=(L2.p-L1.p)/(L2.i-L1.i);
+      c.lines=[[LS,L1],[L1,Hd],[Hd,L2],[L2,RS]].map(q=>({x1:q[0].i,y1:q[0].p,x2:q[1].i,y2:q[1].p}));
+      c.lines.push({x1:L1.i,y1:L1.p,x2:null,sl,d:1});
+      c.poly=[LS,L1,Hd,L2,RS].map(q=>[q.i,q.p]);
+      c.labs=[{i:LS.i,p:LS.p,t:"Left Shoulder",ab:sg>0},{i:Hd.i,p:Hd.p,t:"Head",ab:sg>0},{i:RS.i,p:RS.p,t:"Right Shoulder",ab:sg>0}];
+      c.tf=(d,ri)=>sg*(nk(ri)-hh);
+      add(c,18,5);
+    };
+    /* ---- pasangan garis tren: segitiga, wedge, channel, rectangle (dan dasar flag/pennant) ---- */
+    const geom=(hs,ls)=>{
+      const u1=hs[0],u2=hs[hs.length-1],l1=ls[0],l2=ls[ls.length-1];
+      if(u2.i-u1.i<3||l2.i-l1.i<3)return null;
+      const su=(u2.p-u1.p)/(u2.i-u1.i),sl=(l2.p-l1.p)/(l2.i-l1.i),up=x=>u1.p+su*(x-u1.i),lo=x=>l1.p+sl*(x-l1.i),x0=Math.min(u1.i,l1.i),x1=Math.max(u2.i,l2.i);
+      return{u1,u2,l1,l2,su,sl,up,lo,x0,x1,W:x1-x0,w0:up(x0)-lo(x0),w1:up(x1)-lo(x1)};
+    };
+    const validGeom=(g,seg,relax)=>{
+      const at=atr[g.x1],tp=.3*at;
+      if(!(g.w1>0&&g.w0>=(relax?.5:1.2)*at&&g.W>=(relax?5:10)&&g.W<=260))return !1;
+      for(let q=0;q<seg.length;q++){const p=seg[q],wi=g.up(p.i)-g.lo(p.i);if(wi<=0)return !1;
+        if(p.h){if(p.p>g.up(p.i)+tp||p.p<g.lo(p.i)||g.up(p.i)-p.p>.3*wi)return !1}
+        else{if(p.p<g.lo(p.i)-tp||p.p>g.up(p.i)||p.p-g.lo(p.i)>.3*wi)return !1}}
+      let bad=0;for(let j=g.x0;j<=g.x1;j++){if(!ok(C[j]))continue;if(C[j]>g.up(j)+.25*at||C[j]<g.lo(j)-.25*at)bad++}
+      return bad<=Math.max(1,Math.round(.04*g.W));
+    };
+    const classify=g=>{
+      const dU=g.su*g.W,dL=g.sl*g.W,fl=.14*g.w0,fU=Math.abs(dU)<=fl,fL=Math.abs(dL)<=fl,conv=g.w1<.7*g.w0&&g.w1>=.12*g.w0,par=Math.abs(g.w1-g.w0)<=.22*g.w0;
+      if(par){
+        if(fU&&fL)return{cat:"cpRect",sub:"cp_rect",name:"Rectangle",dir:0};
+        if(dU>0&&dL>0)return{cat:"cpCh",sub:"cp_cha",name:"Ascending Channel",dir:1};
+        if(dU<0&&dL<0)return{cat:"cpCh",sub:"cp_chd",name:"Descending Channel",dir:-1};
+        return null;
+      }
+      if(conv){
+        if(fU&&dL>0)return{cat:"cpTri",sub:"cp_tasc",name:"Ascending Triangle",dir:1};
+        if(fL&&dU<0)return{cat:"cpTri",sub:"cp_tdesc",name:"Descending Triangle",dir:-1};
+        if(dU<0&&dL>0)return{cat:"cpTri",sub:"cp_tsym",name:"Symmetrical Triangle",dir:0};
+        if(dU>0&&dL>0)return{cat:"cpWed",sub:"cp_wr",name:"Rising Wedge",dir:-1};
+        if(dU<0&&dL<0)return{cat:"cpWed",sub:"cp_wf",name:"Falling Wedge",dir:1};
+      }
+      return null;
+    };
+    const pairLines=g=>[{x1:g.u1.i,y1:g.u1.p,x2:null,sl:g.su},{x1:g.l1.i,y1:g.l1.p,x2:null,sl:g.sl}];
+    const pairPoly=g=>[[g.x0,g.up(g.x0)],[g.x1,g.up(g.x1)],[g.x1,g.lo(g.x1)],[g.x0,g.lo(g.x0)]];
+    const detPair=(P,k)=>{
+      for(let m=4;m<=9;m++){
+        const s=k-m+1;if(s<0)break;
+        const seg=P.slice(s,k+1),hs=seg.filter(q=>q.h),ls=seg.filter(q=>!q.h);
+        if(hs.length<2||ls.length<2)continue;
+        const g=geom(hs,ls);if(!g||!validGeom(g,seg,!1))continue;
+        const t=classify(g);if(!t)continue;
+        let maxB=Math.max(8,Math.round(g.W*.6));
+        if(g.sl>g.su){const apex=Math.floor(g.w1/(g.sl-g.su));maxB=Math.max(3,Math.min(maxB,apex))}
+        const c={cat:t.cat,sub:t.sub,name:t.name,dir:t.dir,a:g.x0,b:g.x1};
+        if(!fin(c,g.x1+1,maxB,g.up,g.lo,0))continue;
+        c.lines=pairLines(g);c.poly=pairPoly(g);
+        const xm=Math.round((g.x0+g.x1)/2);c.labs=[{i:xm,p:g.up(xm),t:t.name,ab:!0}];
+        c.tf=(d,ri)=>d>0?g.up(ri)+g.w0:g.lo(ri)-g.w0;
+        add(c,t.cat==="cpCh"||t.cat==="cpRect"?8:12,seg.length);
+      }
+    };
+    /* ---- flag & pennant: tiang (pole) kuat + konsolidasi sempit ---- */
+    const detFlag=(P,k)=>{
+      for(let cnt=4;cnt<=7;cnt++){
+        const s=k-cnt+1;if(s<1)break;
+        const A=P[s-1],B=P[s],seg=P.slice(s,k+1),pole=B.p-A.p,bull=pole>0;
+        if(bull!==(B.h===1))continue;
+        const at=atr[B.i],pl=Math.abs(pole),pd=B.i-A.i;
+        if(pl<3.5*at||pd<2||pd>25)continue;
+        const hs=seg.filter(q=>q.h),ls=seg.filter(q=>!q.h);
+        if(hs.length<2||ls.length<2)continue;
+        const g=geom(hs,ls);if(!g)continue;
+        if(g.W>Math.max(30,pd*3)||g.w0>.6*pl)continue;
+        const ext=bull?Math.min.apply(null,ls.map(q=>q.p)):Math.max.apply(null,hs.map(q=>q.p));
+        if(Math.abs(B.p-ext)>.5*pl||!validGeom(g,seg,!0))continue;
+        const dU=g.su*g.W,dL=g.sl*g.W,conv=g.w1<.7*g.w0,par=Math.abs(g.w1-g.w0)<=.25*g.w0;
+        let pen=null;
+        if(par&&(bull?dU<0&&dL<0:dU>0&&dL>0))pen=!1;else if(conv&&dU<=.1*g.w0&&dL>=-.1*g.w0)pen=!0;
+        if(pen===null)continue;
+        const nm=(bull?"Bull ":"Bear ")+(pen?"Pennant":"Flag"),c={cat:"cpFlag",sub:"cp_"+(pen?"p":"f")+(bull?"b":"s"),name:nm,dir:bull?1:-1,a:A.i,b:g.x1};
+        const maxB=Math.max(6,Math.round(g.W*.8));
+        if(!fin(c,g.x1+1,maxB,g.up,g.lo,bull?1:-1))continue;
+        c.lines=[{x1:A.i,y1:A.p,x2:B.i,y2:B.p,d:2}].concat(pairLines(g));c.poly=pairPoly(g);
+        const xm=Math.round((g.x0+g.x1)/2);c.labs=[{i:xm,p:bull?g.up(xm):g.lo(xm),t:nm,ab:bull}];
+        c.tf=(d,ri)=>bull?g.up(ri)+pl:g.lo(ri)-pl;
+        add(c,20,seg.length+2);
+      }
+    };
+    /* ---- cup & handle (dan inverse): kurva parabola dicocokkan ke low (atau high) antara dua rim ---- */
+    const fitQ=(i0,i1,sg)=>{
+      const N=i1-i0;if(N<6)return null;
+      let s0=0,s1=0,s2=0,s3=0,s4=0,t0=0,t1=0,t2=0,cnt=0,sy=0;
+      for(let j=i0;j<=i1;j++){const v=sg>0?L[j]:-H[j];if(!ok(v))continue;const t=(j-i0)/N;s0++;s1+=t;s2+=t*t;s3+=t*t*t;s4+=t*t*t*t;t0+=v;t1+=t*v;t2+=t*t*v;sy+=v;cnt++}
+      if(cnt<6)return null;
+      const det3=(a,b,c,d,e,f,g,h,i)=>a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g),D=det3(s0,s1,s2,s1,s2,s3,s2,s3,s4);
+      if(Math.abs(D)<1e-12)return null;
+      const c0=det3(t0,s1,s2,t1,s2,s3,t2,s3,s4)/D,c1=det3(s0,t0,s2,s1,t1,s3,s2,t2,s4)/D,c2=det3(s0,s1,t0,s1,s2,t1,s2,s3,t2)/D,mean=sy/cnt;
+      let sr=0,st=0;for(let j=i0;j<=i1;j++){const v=sg>0?L[j]:-H[j];if(!ok(v))continue;const t=(j-i0)/N,f=c0+c1*t+c2*t*t;sr+=(v-f)*(v-f);st+=(v-mean)*(v-mean)}
+      return{c0,c1,c2,r2:st>0?1-sr/st:0,vx:c2?-c1/(2*c2):.5};
+    };
+    const detCup=(P,k,sg)=>{
+      const isT=q=>q.h===(sg>0?1:0),y=q=>sg*q.p;
+      if(k<3||isT(P[k])||!isT(P[k-1]))return;
+      const Hp=P[k-1],Lh=P[k],at=atr[Hp.i];
+      for(let j=k-3;j>=Math.max(0,k-13);j-=2){
+        const H0=P[j];if(!isT(H0))continue;
+        const mid=P.slice(j+1,k-1),lows=mid.filter(q=>!isT(q));if(!lows.length)continue;
+        let Lc=lows[0];lows.forEach(q=>{if(y(q)<y(Lc))Lc=q});
+        const rim=Math.max(y(H0),y(Hp)),depth=(y(H0)+y(Hp))/2-y(Lc),wd=Hp.i-H0.i;
+        if(!(depth>=3*at)||wd<18||wd>300||Math.abs(y(H0)-y(Hp))>.15*depth)continue;
+        if(mid.some(q=>y(q)>rim+.05*depth))continue;
+        const fr=(Lc.i-H0.i)/wd;if(fr<.25||fr>.75)continue;
+        const f=fitQ(H0.i,Hp.i,sg);if(!f||f.c2<=0||f.r2<.75||f.vx<.2||f.vx>.8)continue;
+        const hd=y(Hp)-y(Lh),hw=Lh.i-Hp.i;if(hd<.08*depth||hd>.5*depth||hw<2||hw>.5*wd)continue;
+        const rimP=sg*rim,botP=Lc.p,maxB=Math.max(8,Math.round(wd*.4)),c={cat:"cpCup",sub:sg>0?"cp_cup":"cp_icup",name:sg>0?"Cup & Handle":"Inverted Cup & Handle",dir:sg>0?1:-1,a:H0.i,b:Lh.i};
+        if(!fin(c,Lh.i+1,maxB,sg>0?()=>rimP:()=>botP,sg>0?()=>botP:()=>rimP,sg>0?1:-1))continue;
+        c.lines=[];let pv=null;
+        for(let q=0;q<=16;q++){const t=q/16,x=H0.i+t*wd,v=sg*(f.c0+f.c1*t+f.c2*t*t);if(pv)c.lines.push({x1:pv[0],y1:pv[1],x2:x,y2:v});pv=[x,v]}
+        c.lines.push({x1:Hp.i,y1:Hp.p,x2:Lh.i,y2:Lh.p});
+        c.lines.push({x1:H0.i,y1:H0.p,x2:null,sl:(Hp.p-H0.p)/(Hp.i-H0.i),d:1});
+        c.labs=[{i:Hp.i,p:Hp.p,t:c.name,ab:sg>0}];
+        c.tf=()=>sg*(rim+depth);
+        add(c,16,4);
+      }
+    };
+    const m1=[3.4,2.3,1.6][(sens||2)-1]||2.3;
+    [m1,m1*1.9].forEach(m=>{
+      const P=zz(m);
+      for(let k=2;k<P.length;k++){detDT(P,k,1);detDT(P,k,-1);detHS(P,k,1);detHS(P,k,-1);detPair(P,k);detFlag(P,k);detCup(P,k,1);detCup(P,k,-1)}
+    });
+    return out;
+  };
+  let cpSel=null,cpSK="";
+  const cpGet=()=>{
+    const o=IC.opts,key=Object.keys(o).filter(x=>x.indexOf("cp")===0).sort().map(x=>x+o[x]).join("|");
+    if(cpSel&&cpSK===key)return cpSel;
+    const N=Math.max(1,Math.min(30,parseInt(o.cpN)||8)),acc=[];
+    cpCalc(parseInt(o.cpS)||2).filter(c=>o[c.cat]!==!1&&o[c.sub]!==!1).slice().sort((a,b)=>b.score-a.score).forEach(c=>{
+      const clash=acc.some(d=>{const ov=Math.min(c.x2,d.x2)-Math.max(c.a,d.a);return ov>.5*Math.min(c.x2-c.a,d.x2-d.a)});
+      if(!clash)acc.push(c)});
+    acc.sort((a,b)=>b.x2-a.x2);cpSK=key;return cpSel=acc.slice(0,N);
+  };
+  const paintCp=(ctx,right,pb,layer,sn)=>{
+    const o=IC.opts;if(!o.cp)return;
+    const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();if(!vr)return;
+    const list=cpGet();if(!list.length)return;
+    const X=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:sn(x)},Y=p=>cs.priceToCoordinate(p),bgc=document.documentElement.style.getPropertyValue("--bg")||"#0b1220";
+    ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
+    list.forEach(c=>{
+      if(c.e<vr.from-2||c.a>vr.to+2)return;
+      if(layer!=="f"&&c.poly){
+        ctx.beginPath();let st=!1;
+        c.poly.forEach(q=>{const x=X(q[0]),y=Y(q[1]);if(isNaN(x)||y===null)return;st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=!0});
+        if(st){ctx.closePath();ctx.fillStyle=hexA(c.col,.1);ctx.fill()}
+      }
+      if(layer==="b")return;
+      c.lines.forEach(l=>{
+        const x2=l.x2==null?c.e:l.x2,y2=l.x2==null?l.y1+l.sl*(x2-l.x1):l.y2;
+        const xa=X(l.x1),xb=X(x2),ya=Y(l.y1),yb=Y(y2);if(isNaN(xa)||isNaN(xb)||ya===null||yb===null)return;
+        ctx.strokeStyle=l.d===2?hexA(c.col,.6):c.col;ctx.lineWidth=l.d===2?1:1.6;ctx.setLineDash(l.d===1?[5,4]:l.d===2?[2,3]:[]);
+        ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.stroke();ctx.setLineDash([]);
+      });
+      ctx.font="700 10px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      (c.labs||[]).forEach(lb=>{
+        const x=X(lb.i),y=Y(lb.p);if(isNaN(x)||y===null||x<-60||x>right+60)return;
+        const w=ctx.measureText(lb.t).width+10,h=15,bx=Math.min(Math.max(2,x-w/2),right-w-2),by=lb.ab?y-h-6:y+6;
+        ctx.fillStyle=c.col;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,w,h,3);else ctx.rect(bx,by,w,h);ctx.fill();
+        ctx.fillStyle="#fff";ctx.fillText(lb.t,bx+w/2,by+h/2+.5);
+      });
+      if(c.brk!=null){const xb=X(c.brk),yb=Y(R.C[c.brk]);if(!isNaN(xb)&&yb!==null){ctx.fillStyle=c.col;ctx.beginPath();ctx.arc(xb,yb,3.5,0,6.283);ctx.fill();ctx.strokeStyle=bgc;ctx.lineWidth=1;ctx.stroke()}}
+      if(o.cpTg&&c.tp!=null){
+        const ri=c.brk!=null?c.brk:c.e,len=Math.max(6,Math.round((c.b-c.a)*.6)),xa=X(ri),xb=X(ri+len),yt=Y(c.tp),y0=Y(R.C[ri]);
+        if(!isNaN(xa)&&!isNaN(xb)&&yt!==null){
+          const dash=c.brk!=null?[6,4]:[2,4];ctx.strokeStyle=c.col;ctx.lineWidth=1.2;ctx.setLineDash(dash);
+          ctx.beginPath();ctx.moveTo(xa,yt);ctx.lineTo(xb,yt);ctx.stroke();
+          if(y0!==null){ctx.beginPath();ctx.moveTo(xa,y0);ctx.lineTo(xa,yt);ctx.stroke();ctx.setLineDash([]);const d=yt<y0?1:-1;ctx.fillStyle=c.col;ctx.beginPath();ctx.moveTo(xa,yt);ctx.lineTo(xa-4,yt+d*7);ctx.lineTo(xa+4,yt+d*7);ctx.closePath();ctx.fill()}
+          ctx.setLineDash([]);ctx.font="700 10px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign="left";ctx.textBaseline=c.tdir>0?"bottom":"top";ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=bgc;
+          const tx="Target "+fmtNum(c.tp),tx0=Math.min(xb+4,right-ctx.measureText(tx).width-4);ctx.strokeText(tx,tx0,yt+(c.tdir>0?-2:2));ctx.fillStyle=c.col;ctx.fillText(tx,tx0,yt+(c.tdir>0?-2:2));
+        }
+      }
+    });
+    ctx.restore();
+  };
   const bgCache=[];
   const paintP=(ctx,w,h,right,pb,layer)=>{
     const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
@@ -1570,6 +1844,7 @@ function buildArd(d,tf){
             ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
           ctx.restore();
         }
+        if(IC.opts.cp)paintCp(ctx,right,pb,layer,sn);
         if(IC.opts.smcs||IC.opts.smco)paintSmc(ctx,right,pb,layer,sn);
         if(IC.opts.fr||IC.opts.fe)paintFib(ctx,right,pb,layer,sn);
         if(layer!=="b"&&IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
@@ -2141,8 +2416,26 @@ const AL_TFS=new Set(["30","45","60","120","180","240","D","W","M","3M","6M","12
   document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 })();
 /* ---- Panel indikator (kanan, PC & HP): saklarnya menggerakkan checkbox asli di #chBar ---- */
-const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"],["fr","rulers","#14b8a6","Auto Fib Retracement","Level Fibonacci otomatis dari swing terakhir"],["fe","arrows-expand","#e91e63","Auto Fib Extension","Proyeksi Fibonacci otomatis dari pola A-B-C"],["smcs","graph-up-arrow","#2dd4bf","SMC structure","BOS, CHoCH, liquidity, premium & discount"],["smco","columns-gap","#34d399","SMC order blocks & FVG","Order blocks and fair value gaps (FVG)"]];
-const IND_CFG={smcs:[["sInt","Internal structure (BOS / CHoCH putus-putus)"],["sSw","Swing structure (BOS / CHoCH garis penuh)"],["sEq","Liquidity: Equal High / Equal Low"],["sHL","Strong / Weak High & Low"],["sPD","Premium, Equilibrium & Discount"]],smco:[["oInt","Internal order blocks"],["oSw","Swing order blocks"],["oFvg","Fair value gaps (FVG)"]]};
+const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"],["fr","rulers","#14b8a6","Auto Fib Retracement","Level Fibonacci otomatis dari swing terakhir"],["fe","arrows-expand","#e91e63","Auto Fib Extension","Proyeksi Fibonacci otomatis dari pola A-B-C"],["smcs","graph-up-arrow","#2dd4bf","SMC structure","BOS, CHoCH, liquidity, premium & discount"],["smco","columns-gap","#34d399","SMC order blocks & FVG","Order blocks and fair value gaps (FVG)"],["cp","bounding-box","#ef4444","Chart patterns","Head & shoulders, double tops, triangles, flags"]];
+const IND_CFG={smcs:[["sInt","Internal structure (BOS / CHoCH putus-putus)"],["sSw","Swing structure (BOS / CHoCH garis penuh)"],["sEq","Liquidity: Equal High / Equal Low"],["sHL","Strong / Weak High & Low"],["sPD","Premium, Equilibrium & Discount"]],smco:[["oInt","Internal order blocks"],["oSw","Swing order blocks"],["oFvg","Fair value gaps (FVG)"]],
+cp:[["cpN","Jumlah pola ditampilkan","n",1,30],["cpS","Sensitivitas deteksi","s",[[1,"Rendah (pola besar saja)"],[2,"Sedang"],[3,"Tinggi (lebih banyak pola)"]]],
+["cpDT","Double and triple tops and bottoms","t",[["cp_dtop","Double top"],["cp_dbot","Double bottom"],["cp_ttop","Triple top"],["cp_tbot","Triple bottom"]]],
+["cpHS","Head and shoulders","t",[["cp_hs","Head and shoulders"],["cp_ihs","Inverse head and shoulders"]]],
+["cpTri","Triangles","t",[["cp_tasc","Ascending triangle"],["cp_tdesc","Descending triangle"],["cp_tsym","Symmetrical triangle"]]],
+["cpWed","Wedges","t",[["cp_wr","Rising wedge"],["cp_wf","Falling wedge"]]],
+["cpFlag","Flags and pennants","t",[["cp_fb","Bull flag"],["cp_fs","Bear flag"],["cp_pb","Bull pennant"],["cp_ps","Bear pennant"]]],
+["cpCup","Cup and handle (and inverse)","t",[["cp_cup","Cup and handle"],["cp_icup","Inverted cup and handle"]]],
+["cpRect","Rectangles"],
+["cpCh","Channels","t",[["cp_cha","Ascending channel"],["cp_chd","Descending channel"]]],
+["cpTg","Targets"]]};
+const cfgHTML=k=>IND_CFG[k].map(c=>{
+  const v=IC.opts[c[0]],lb=esc(c[1]);
+  if(c[2]==="n")return '<div class="cf"><span>'+lb+'</span><input type="number" class="cfn" data-c="'+c[0]+'" min="'+c[3]+'" max="'+c[4]+'" value="'+v+'" style="width:64px"></div>';
+  if(c[2]==="s")return '<div class="cf"><span>'+lb+'</span><select class="cfn" data-c="'+c[0]+'">'+c[3].map(o=>'<option value="'+o[0]+'"'+(o[0]==v?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select></div>';
+  const sw='<input type="checkbox" class="cfs" data-c="'+c[0]+'"'+(v?" checked":"")+'>';
+  if(c[2]==="t")return '<div class="cfg"><div class="cf"><span class="cfx"><i class="bi bi-chevron-right"></i>'+lb+'</span>'+sw+'</div><div class="cfsub" hidden>'+c[3].map(o=>'<label class="cf"><span>'+esc(o[1])+'</span><input type="checkbox" class="cfs" data-c="'+o[0]+'"'+(IC.opts[o[0]]?" checked":"")+'></label>').join("")+'</div></div>';
+  return '<label class="cf"><span>'+lb+'</span>'+sw+'</label>';
+}).join("");
 const indCb=k=>$("chBar").querySelector('[data-o="'+k+'"]');
 let indWl=!1;
 function indClose(back){
@@ -2159,13 +2452,19 @@ function indOpen(){
   document.body.appendChild(el);
   el.querySelector(".wl-x").onclick=()=>indClose();
   el.querySelector(".ip-b").onclick=e=>{
+    const xx=e.target.closest(".cfx");
+    if(xx){const sb=xx.closest(".cfg").querySelector(".cfsub");sb.hidden=!sb.hidden;xx.classList.toggle("open",!sb.hidden);return}
     const g=e.target.closest(".ip-g");
     if(g){ /* ikon gear: buka / tutup pengaturan indikator (tidak ikut menyalakan indikator) */
       e.stopPropagation();const row=g.closest(".ip-r"),nx=row.nextElementSibling;
       if(nx&&nx.classList.contains("ip-cfg")){nx.remove();return}
       const bx=document.createElement("div");bx.className="ip-cfg";
-      bx.innerHTML=IND_CFG[g.dataset.g].map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(IC.opts[c[0]]?" checked":"")+'><span>'+esc(c[1])+'</span></label>').join("");
-      bx.onchange=ev=>{const c=ev.target.dataset&&ev.target.dataset.c;if(!c)return;IC.opts[c]=ev.target.checked;LS.set("bc_opts",JSON.stringify(IC.opts));IC.apply&&IC.apply()};
+      bx.innerHTML=cfgHTML(g.dataset.g);
+      bx.onchange=ev=>{const t=ev.target,c=t.dataset&&t.dataset.c;if(!c)return;
+        if(t.type==="checkbox")IC.opts[c]=t.checked;
+        else if(t.type==="number"){let v=parseInt(t.value);if(isNaN(v))v=+t.min;v=Math.max(+t.min,Math.min(+t.max,v));t.value=v;IC.opts[c]=v}
+        else IC.opts[c]=parseInt(t.value);
+        LS.set("bc_opts",JSON.stringify(IC.opts));IC.apply&&IC.apply()};
       row.after(bx);return;
     }
     const r=e.target.closest(".ip-r");if(!r||!r.dataset.k)return;
