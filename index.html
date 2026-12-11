@@ -468,14 +468,14 @@ body{bottom:0}
   <span id="who" class="badge" style="display:none"></span>
   <button type="button" class="btn r" id="favBtn" style="display:none" title="Daftar favorit"><i class="bi bi-star"></i></button>
   <button type="button" class="btn r" id="chBarToggle" title="Sembunyikan / tampilkan pilihan indikator"><i class="bi bi-sliders"></i><span class="lbl">Indikator</span><i class="bi bi-chevron-up" id="chBarIc"></i></button>
-  <button type="button" class="btn r" id="accBtn" style="display:none" title="Akun saya (ubah username / password)"><i class="bi bi-person-gear"></i><span class="lbl">Akun</span></button>
+  <button type="button" class="btn r" id="accBtn" style="display:none" title="Akun dan versi aplikasi"><i class="bi bi-person-gear"></i><span class="lbl">Akun</span></button>
   <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
   <button type="button" class="btn r" id="actBtn" style="display:none" title="Aktivitas tamu"><i class="bi bi-activity"></i><span class="lbl">Aktivitas</span></button>
   <button type="button" class="btn r" id="admBtn" style="display:none" title="Panel admin"><i class="bi bi-shield-lock"></i><span class="lbl">Admin</span></button>
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11k","v":"11 Des 2026","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."],"log":[{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11l","v":"11 Des 2026","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."],"log":[{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -578,6 +578,7 @@ function open(j){
 /* Versi yang sedang berjalan tapi belum dikonfirmasi (tombol Perbarui belum ditekan). */
 const me=parse(document.getElementById("updNotes").outerHTML);
 function remind(){if(!me||!me.id||(lsGet(SEEN)||"")>=me.id||!bar.hidden)return;if(unseen(me).length)open(me);else lsSet(SEEN,me.id)}
+window.bcVerCheck=()=>getT("reload").then(t=>{const j=parse(t);if(!j)throw 0;return j});
 window.bcUpdShow=()=>getT("reload").then(t=>open(parse(t))).catch(()=>open(null));
 let base=null,shown=null,busy=false;
 async function check(){if(busy||document.hidden)return;busy=true;try{const t=await getT("no-cache"),now=hash(t),j=parse(t);if(base===null)base=now;
@@ -2076,7 +2077,7 @@ function setHdr(on){
   if(!on){indClose(!1);wlClose()}
   $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";$("favBtn").style.display=on?"":"none";
   $("admBtn").style.display=$("actBtn").style.display=on&&SES&&SES.role==="admin"?"":"none";
-  $("accBtn").style.display=on&&SES&&SES.role!=="admin"?"":"none";
+  $("accBtn").style.display=on&&SES?"":"none";
   $("alBtn").style.display=on?"":"none";$("rfBtn").style.display=on?"":"none";
   if(on&&SES)$("who").textContent=SES.u+(SES.role==="admin"?" (admin)":"");
 }
@@ -2483,7 +2484,7 @@ const fdt=ms=>ms?new Date(ms).toLocaleString("id-ID",{day:"2-digit",month:"short
 const fdur=ms=>{ms=Math.max(0,Math.round(ms/1e3));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60);return h?h+" j "+m+" m":m?m+" m":ms+" d"};
 /* Akun saya (tamu): ubah username dan/atau password sendiri. Wajib mengisi password saat ini. */
 function accOpen(){
-  if(!SES||SES.role==="admin"||$("accOv"))return;
+  if(!SES||$("accOv"))return;
   const ov=document.createElement("div");ov.id="accOv";ov.className="lim-ov";
   ov.innerHTML='<div class="lim-box adm-box" style="max-width:420px"><div class="adm-top"><h3>Akun saya</h3><button type="button" class="adm-x" id="accX" title="Tutup">&times;</button></div>'+
     '<form class="adm-form" id="accF" autocomplete="off">'+
@@ -2491,10 +2492,14 @@ function accOpen(){
     '<label>Email (untuk reset password bila lupa)</label><input type="email" id="accE" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nama@email.com" style="flex-basis:100%">'+
     '<label>Password baru (kosongkan bila tidak diganti, minimal 6 karakter)</label><input type="password" id="accN" maxlength="64" autocomplete="new-password" style="flex-basis:100%"><input type="password" id="accN2" maxlength="64" autocomplete="new-password" placeholder="Ulangi password baru" style="flex-basis:100%">'+
     '<label>Password saat ini (wajib)</label><input type="password" id="accO" maxlength="64" autocomplete="current-password" style="flex-basis:100%" required>'+
-    '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div></div>';
+    '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div><div id="accVer" style="border-top:1px solid #2a3a63;margin-top:10px;padding-top:10px;font-size:12px"><div id="accVt"></div><button type="button" class="btn r" id="accVc" style="margin-top:8px">Cek pembaruan</button> <span id="accVm"></span></div></div>';
   document.body.appendChild(ov);
+  if(SES.role==="admin"){$("accF").style.display="none";ov.querySelector("h3").textContent="Akun: "+SES.u}
   ["accN","accN2","accO"].forEach(id=>eyeify($(id)));
   const msg=t=>{$("accMsg").textContent=t||""};
+  const me=JSON.parse($("updNotes").textContent);
+  $("accVt").textContent="Versi aplikasi: "+me.id+" ("+me.v+")";
+  $("accVc").onclick=()=>{$("accVm").textContent="Memeriksa...";window.bcVerCheck().then(j=>{if(j.id>me.id){close();window.bcUpdShow()}else $("accVm").textContent="Sudah versi terbaru."}).catch(()=>{$("accVm").textContent="Gagal memeriksa. Cek koneksi."})};
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape"&&!/INPUT/.test((e.target||{}).tagName||""))close()};
   $("accU").value=SES.u;
   let em0="";authReq("myProfile",{token:SES.token}).then(r=>{em0=(r&&r.e)||"";if(!$("accE").value)$("accE").value=em0}).catch(()=>{});
