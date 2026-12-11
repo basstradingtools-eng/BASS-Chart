@@ -1514,7 +1514,9 @@ function buildArd(d,tf){
       [[x,b],[a,cc],[b,D],[x,D]].forEach(s=>line(s[0],s[1],rgb(k,.65),1,[4,4]));
       const zx=d?d[0]:cc[0],zw=Math.max(30,xe-zx);ctx.fillStyle=rgb(col.prz,.18);ctx.fillRect(zx,Math.min(z0,z1),zw,Math.abs(z1-z0));ctx.strokeStyle=rgb(col.prz,.8);ctx.lineWidth=1;ctx.strokeRect(zx,Math.min(z0,z1),zw,Math.abs(z1-z0));
       ctx.font="700 10px Inter,system-ui,sans-serif";
-      if(o.rat){const mid=(p,s,v)=>v!=null&&tag(v.toFixed(3),(p[0]+s[0])/2,(p[1]+s[1])/2,"rgba(10,16,28,.82)",k);mid(x,b,c.r[0]);mid(a,cc,c.r[1]);mid(b,D,c.r[2]);mid(x,D,c.r[3])}
+      const cy=c.k==="cypher";
+      if(o.leg){ctx.font="700 10px Inter,system-ui,sans-serif";const nm=(p,s,t)=>tag(t,(p[0]+s[0])/2,(p[1]+s[1])/2,k,"#fff");nm(x,a,"XA");nm(a,b,"AB");nm(b,cc,"BC");nm(cc,D,"CD")}
+      if(o.rat){ctx.font="700 10px Inter,system-ui,sans-serif";const mid=(p,s,v,n,r)=>v!=null&&tag(n+" = "+v.toFixed(3)+" "+r,(p[0]+s[0])/2,(p[1]+s[1])/2,"rgba(10,16,28,.82)",k);mid(x,b,c.r[0],"AB","XA");mid(a,cc,c.r[1],cy?"XC":"BC",cy?"XA":"AB");mid(b,D,c.r[2],"CD","BC");mid(x,D,c.r[3],"D",cy?"XC":"XA")}
       if(o.lab){q.concat(c.pot?[D]:[]).forEach((p,i)=>{const up=(i%2===1)===(c.d>0);tag("XABCD"[i]+(c.pot&&i===4?"?":""),p[0],p[1]+(up?-11:11),k,"#fff")});
         ctx.font="800 11px Inter,system-ui,sans-serif";
         tag((c.d>0?"▲ Bullish ":"▼ Bearish ")+c.t+" "+c.s+"%"+(c.pot?" · potensial":c.st?" ("+c.st+")":""),D[0],D[1]+(c.d>0?30:-30),k,"#fff")}
@@ -2235,7 +2237,7 @@ const cuPick=btn=>{
   document.body.appendChild(box);
 };
 Object.assign(IND_CFG,{ut:[],ma:[],ha:[],srsi:[]});
-const HM_LIST=[["gartley","Gartley"],["bat","Bat"],["altbat","Alt Bat"],["butterfly","Butterfly"],["crab","Crab"],["deepcrab","Deep Crab"],["shark","Shark"],["cypher","Cypher"]],HM_SHOW=[["pot","Potential patterns (PRZ ahead)"],["rat","Ratios"],["tg","Targets and stop"],["lab","Labels"]];
+const HM_LIST=[["gartley","Gartley"],["bat","Bat"],["altbat","Alt Bat"],["butterfly","Butterfly"],["crab","Crab"],["deepcrab","Deep Crab"],["shark","Shark"],["cypher","Cypher"]],HM_SHOW=[["pot","Potential patterns (PRZ ahead)"],["rat","Ratios (AB = 0.618 XA, dst.)"],["tg","Targets and stop"],["lab","Labels"],["leg","Leg names (XA, AB, BC, CD)"]];
 CU_DEF.hmO=Object.assign({num:3},...HM_LIST.concat(HM_SHOW).map(x=>({[x[0]]:!0})));CU_DEF.hmC={bull:"#00c9a7",bear:"#f0357a",prz:"#f5b301"};
 CU_HTML.hm=()=>{const o=cuG("hmO"),c=cuG("hmC"),head=(t,g)=>cuF("<b>"+t+"</b>",'<button type="button" class="btn r" data-all="'+g+'" data-v="1">All</button><button type="button" class="btn r" data-all="'+g+'" data-v="0">None</button>'),row=x=>cuF(x[1],cuChk("hmO."+x[0],o[x[0]]));
   return head("Patterns","p")+HM_LIST.map(row).join("")+head("Show","s")+row(HM_SHOW[0])+cuF("Completed patterns shown",cuNum("hmO.num",o.num,0,15))+HM_SHOW.slice(1).map(row).join("")+'<div class="cf"><b>Style</b></div>'+cuF("Bullish",cuCol("hmC.bull",c.bull))+cuF("Bearish",cuCol("hmC.bear",c.bear))+cuF("PRZ",cuCol("hmC.prz",c.prz))};
