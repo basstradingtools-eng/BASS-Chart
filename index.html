@@ -1967,6 +1967,7 @@ document.addEventListener("pointerdown",sgOutside,!0);
 document.addEventListener("mousedown",sgOutside,!0);
 document.addEventListener("touchstart",sgOutside,{capture:!0,passive:!0});
 const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],["5","5 minutes"],["10","10 minutes"],["15","15 minutes"],["30","30 minutes"],["45","45 minutes"]]],["Hours",[["60","1 hour"],["120","2 hours"],["180","3 hours"],["240","4 hours"]]],["Days",[["D","1 day"],["W","1 week"],["M","1 month"],["3M","3 months"],["6M","6 months"],["12M","12 months"]]]];
+const AL_TFS=new Set(["30","45","60","120","180","240","D","W","M","3M","6M","12M"]);   /* timeframe yang boleh untuk alert: 30 menit - 12 bulan */
 (function buildTfMenu(){
   const m=$("tfMenu");
   m.innerHTML=TF_DEFS.map(s=>'<div class="tfsec"><div class="tfh"><span>'+s[0]+'</span><i class="bi bi-chevron-up"></i></div>'+s[1].map(x=>'<button type="button" class="tfi" data-tf="'+x[0]+'">'+x[1]+'</button>').join("")+"</div>").join("");
@@ -2357,7 +2358,7 @@ async function alTick(){
   try{
     for(const a of AL.slice()){
       if(!SES)break;
-      const now=Date.now();if(alLast[a.id]&&now-alLast[a.id]<alIntervalMs(a.tf))continue;
+      if(!AL_TFS.has(String(a.tf)))continue;const now=Date.now();if(alLast[a.id]&&now-alLast[a.id]<alIntervalMs(a.tf))continue;
       alLast[a.id]=now;
       while(Date.now()-(window.__tchAt||0)<1500)await new Promise(r=>setTimeout(r,500));
       try{await alRun(a)}catch(e){if(/SESSION/.test(e&&e.message))break}
@@ -2395,7 +2396,7 @@ const fmtNumA=(v,m)=>typeof v==="number"&&isFinite(v)?v.toLocaleString("en-US",{
 function alNoteTxt(){
   const p="Notification" in window?Notification.permission:"none";
   const a=p==="granted"?"Notifikasi browser aktif.":p==="denied"?"Notifikasi browser diblokir di pengaturan situs; alert tetap muncul di layar dengan bunyi.":p==="none"?"Browser ini tidak mendukung notifikasi; alert muncul di layar dengan bunyi.":"Notifikasi browser akan diminta saat alert dipasang.";
-  return a+" Alert dicek otomatis tiap 1\u201310 menit (sesuai timeframe) selama BASS Chart terbuka; sinyal yang sudah ada saat alert dipasang tidak dibunyikan.";
+  return a+" Alert tersedia untuk timeframe 30 menit sampai 12 bulan. Alert dicek otomatis tiap 3\u201310 menit (sesuai timeframe) selama BASS Chart terbuka; sinyal yang sudah ada saat alert dipasang tidak dibunyikan.";
 }
 function alRender(){
   const box=$("alList");if(!box)return;
@@ -2405,7 +2406,7 @@ function alRender(){
 function alDlg(){
   if(!SES||$("alOv"))return;
   const ov=document.createElement("div");ov.id="alOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  const tfo=TF_DEFS.map(s=>'<optgroup label="'+s[0]+'">'+s[1].map(x=>'<option value="'+x[0]+'"'+(x[0]===chTf?" selected":"")+">"+x[1]+"</option>").join("")+"</optgroup>").join("");
+  const tfo=TF_DEFS.map(s=>[s[0],s[1].filter(x=>AL_TFS.has(x[0]))]).filter(s=>s[1].length).map(s=>'<optgroup label="'+s[0]+'">'+s[1].map(x=>'<option value="'+x[0]+'"'+(x[0]===chTf?" selected":"")+">"+x[1]+"</option>").join("")+"</optgroup>").join("");
   ov.innerHTML='<div class="lim-box adm-box" style="max-width:440px"><div class="adm-top"><h3><i class="bi bi-bell-fill"></i> Pasang Alert</h3><button type="button" class="adm-x" id="alX" title="Tutup">&times;</button></div><div id="alMsg" class="adm-msg"></div>'
    +'<div class="al-f"><label>Ticker</label><div class="al-tk" id="alTk">'+esc(chCur.t?chSym():"-")+'</div><input type="text" class="al-q" id="alQ" placeholder="Cari ticker lain (kode / nama)" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="alSg"></div></div>'
    +'<div class="al-f"><label for="alTf">Timeframe</label><select id="alTf">'+tfo+'</select></div>'
@@ -2448,6 +2449,7 @@ function alDlg(){
     const sig={b:$("alB").checked,s:$("alS").checked,r:$("alR").checked};
     if(!sig.b&&!sig.s&&!sig.r){msg("Pilih minimal satu sinyal.");return}
     const item={t:pick.t,m:pick.m,tf:$("alTf").value,sig,cc:$("alCc").checked,lb:pick.m==="GL"?glLabel(pick.t):pick.t};
+    if(!AL_TFS.has(String(item.tf))){msg("Alert hanya bisa dipasang untuk timeframe 30 menit sampai 12 bulan.");return}
     if("Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{const n=ov.querySelector(".al-note");if(n)n.textContent=alNoteTxt()})}catch(e){}}
     try{const C=window.AudioContext||window.webkitAudioContext;if(C){alAudio=alAudio||new C();if(alAudio.state==="suspended")alAudio.resume()}}catch(e){}
     $("alAdd").disabled=!0;msg("Menyimpan...");
