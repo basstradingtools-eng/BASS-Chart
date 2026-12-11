@@ -478,9 +478,12 @@ set(cur);
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn,#thMob")&&pick()});
 })();</script>
 <style>/* layar login selalu gelap */.au{--bg:#0b1220;--pn:#131a2b;--pn2:#1b2540;--ln:#26324d;--tx:#d6dcec;--mu:#7d89a6;color-scheme:dark;background-color:#0b1220;color:var(--tx)}</style>
-<style>/* watermark: di tengah area chart (tanpa sumbu harga & tanggal), opacity 6%, tidak bisa diklik */
-#chBox::after{content:"BASS CHART";white-space:nowrap;position:absolute;left:0;top:0;right:64px;bottom:26px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(28px,6vw,64px)/1.15 system-ui,-apple-system,sans-serif;color:var(--tx);opacity:.06;pointer-events:none;user-select:none;z-index:1}
-@media(pointer:coarse),(max-width:700px){#chBox::after{right:46px;font-size:clamp(24px,9vw,40px)}}
+<style>/* watermark BASS CHART: elemen di dalam panel candle, posisinya dihitung dari lebar skala harga & tinggi sumbu waktu sehingga selalu persis di tengah area candle */
+.bcwm{position:absolute;left:0;top:0;right:64px;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font:700 40px/1.15 system-ui,-apple-system,sans-serif;color:var(--tx);opacity:.06;pointer-events:none;user-select:none;z-index:1}
+.ip-g{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;color:var(--mu);font-size:16px}
+.ip-g:hover{background:var(--ln);color:var(--tx)}
+.ip-cfg{display:flex;flex-direction:column;gap:7px;padding:4px 14px 10px 60px;background:var(--pn)}
+.ip-cfg label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx);cursor:pointer}
 </style>
 </head>
 <body>
@@ -513,7 +516,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11q","v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."],"log":[{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":5}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11r","v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."],"log":[{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":6}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -539,6 +542,8 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
     <label><input type="checkbox" data-o="macd">MACD Divergence</label>
     <label><input type="checkbox" data-o="fr">Auto Fib Retracement</label>
     <label><input type="checkbox" data-o="fe">Auto Fib Extension</label>
+    <label><input type="checkbox" data-o="smcs">SMC structure</label>
+    <label><input type="checkbox" data-o="smco">SMC order blocks &amp; FVG</label>
   </div>
   <div id="chSum"></div>
 </div>
@@ -726,7 +731,7 @@ function glResolve(v){
 }
 let AL=[],alSeen={},alLast={},alBusy=0,alLoaded=0,alAudio=null;
 let chCur={t:"",mk:"IDX"};
-let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1}};
+let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1,smcs:!1,smco:!1,sInt:!0,sSw:!0,sEq:!0,sHL:!0,sPD:!0,oInt:!0,oSw:!0,oFvg:!0}};
 let CH_CUR_TF="D",CH_KEEP=null,CH_SIG="",CH_N=0;
 let chFmtT=t=>typeof t=="number"?fmtDate(chIso(t).slice(0,10))+" "+chIso(t).slice(11,16):CH_CUR_TF==="M"||CH_CUR_TF==="3M"||CH_CUR_TF==="6M"||CH_CUR_TF==="12M"?String(t).slice(0,7):fmtDate(t);
 function chartFail(msg){$("chBox").style.background="",$("chBox").innerHTML='<div class="empty-note">'+esc(msg)+' Coba ticker/timeframe lain.</div>'}
@@ -848,6 +853,10 @@ function buildArd(d,tf){
   const W0=Math.max(100,box.clientWidth);
   const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>bcMk(LW,el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
+  /* Watermark "BASS CHART": selalu di tengah area candle (di luar skala harga di kanan dan sumbu waktu di bawah), ikut ukuran panel */
+  const wmEl=mkDiv("bcwm");wmEl.textContent="BASS CHART";pP.appendChild(wmEl);
+  const wmPos=()=>{try{const pw=chart.priceScale("right").width()||(TCH?46:64),tb=pP.__tsh||0,w=Math.max(100,box.clientWidth)-pw;
+    wmEl.style.right=pw+"px";wmEl.style.bottom=tb+"px";wmEl.style.fontSize=Math.max(22,Math.min(64,Math.round(w/12)))+"px"}catch(e){}};
   /* Watermark "BASS Chart": fitur bawaan Lightweight Charts, digambar di belakang candle dan selalu di tengah panel harga (tidak ikut bergeser saat scroll / zoom / ubah ukuran). Opasitas 30%. */
   chart.applyOptions({watermark:{visible:!1,text:"BASS Chart",color:"rgba(182,192,214,0.03)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
@@ -918,7 +927,7 @@ function buildArd(d,tf){
     pS.style.display=sp1.style.display=o.srsi&&!IC.full?"":"none";
     pM.style.display=sp2.style.display=o.macd&&!IC.full?"":"none";
     curH={p:0,s:0,m:0};
-    try{chart.applyOptions({watermark:{fontSize:Math.max(28,Math.min(88,Math.round(Wd/8.5)))}})}catch(e){}vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});
+    try{chart.applyOptions({watermark:{fontSize:Math.max(28,Math.min(88,Math.round(Wd/8.5)))}})}catch(e){}vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});wmPos();
   };
   IC.layout=layout;
   /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
@@ -1187,7 +1196,7 @@ function buildArd(d,tf){
     cs.setData(candleData());
     layout();
   };
-  apply();
+  apply();IC.apply=()=>{apply();try{reqUpd&&reqUpd()}catch(e){}};
 
   /* ---------- sinkron zoom/geser antar panel ---------- */
   let syncing=!1;
@@ -1371,6 +1380,124 @@ function buildArd(d,tf){
       ctx.restore();
     });
   };
+  /* ---------- SMC (port skrip LuxAlgo "Smart Money Concepts"): struktur BOS/CHoCH, EQH/EQL, strong/weak high-low, premium/equilibrium/discount, order block & FVG ---------- */
+  const smcC={};
+  const smcCalc=()=>{
+    if(smcC.v)return smcC.v;
+    const H=R.H,L=R.L,C=R.C,O=R.O,S={st:[],eq:[],obI:[],obS:[],fvg:[],tr:null,sw:0};smcC.v=S;
+    if(n<12)return S;
+    const atr=new Array(n).fill(NaN),pH=new Array(n),pL=new Array(n);
+    {let a=NaN,sum=0,cnt=0;
+      for(let i=0;i<n;i++){
+        const tr=i&&ok(C[i-1])?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i];
+        if(ok(tr)){if(cnt<200){sum+=tr;cnt++;if(cnt===200)a=sum/200}else a=(a*199+tr)/200}
+        atr[i]=a;
+      }}
+    for(let i=0;i<n;i++){const hv=ok(atr[i])&&(H[i]-L[i])>=2*atr[i];pH[i]=hv?L[i]:H[i];pL[i]=hv?H[i]:L[i]} /* bar volatil: high/low ditukar agar order block tidak terlalu lebar */
+    const mk=()=>({c:NaN,l:NaN,x:!1,i:0,pc:NaN}),swH=mk(),swL=mk(),inH=mk(),inL=mk(),eqH=mk(),eqL=mk();
+    const tr={top:NaN,bot:NaN,i:0,ti:0,bi:0},lg=[{v:0,p:0},{v:0,p:0},{v:0,p:0}];
+    let swT=0,inT=0,cum=0,fa=[],obI=[],obS=[];
+    const piv=(i,size,k,hiP,loP)=>{
+      const g=lg[k];
+      if(i>=size){let mx=-1/0,mn=1/0;for(let j=i-size+1;j<=i;j++){if(H[j]>mx)mx=H[j];if(L[j]<mn)mn=L[j]}
+        if(H[i-size]>mx)g.v=0;else if(L[i-size]<mn)g.v=1}
+      const ch=g.v-g.p;g.p=g.v;const x=i-size;
+      if(ch===1){const p=loP;
+        if(k===2&&Math.abs(p.c-L[x])<.1*atr[i])S.eq.push({a:p.i,ya:p.c,b:x,yb:L[x],h:!1});
+        p.l=p.c;p.c=L[x];p.x=!1;p.i=x;
+        if(k===0){tr.bot=p.c;tr.i=x;tr.bi=x}
+      }else if(ch===-1){const p=hiP;
+        if(k===2&&Math.abs(p.c-H[x])<.1*atr[i])S.eq.push({a:p.i,ya:p.c,b:x,yb:H[x],h:!0});
+        p.l=p.c;p.c=H[x];p.x=!1;p.i=x;
+        if(k===0){tr.top=p.c;tr.i=x;tr.ti=x}
+      }
+    };
+    const ds=(i,int)=>{
+      const ph=int?inH:swH,pl=int?inL:swL,lst=int?obI:obS;
+      if(i>0&&C[i]>ph.c&&C[i-1]<=ph.pc&&!ph.x&&(!int||inH.c!==swH.c)){
+        const tag=(int?inT:swT)===-1?"CHoCH":"BOS";ph.x=!0;if(int)inT=1;else swT=1;
+        S.st.push({a:ph.i,b:i,y:ph.c,t:tag,u:!0,n:int});
+        let m=1/0,k=-1;for(let j=ph.i;j<i;j++){if(pL[j]<m){m=pL[j];k=j}}
+        if(k>=0){lst.unshift({i:k,hi:pH[k],lo:pL[k],u:!0});if(lst.length>100)lst.pop()}
+      }
+      if(i>0&&C[i]<pl.c&&C[i-1]>=pl.pc&&!pl.x&&(!int||inL.c!==swL.c)){
+        const tag=(int?inT:swT)===1?"CHoCH":"BOS";pl.x=!0;if(int)inT=-1;else swT=-1;
+        S.st.push({a:pl.i,b:i,y:pl.c,t:tag,u:!1,n:int});
+        let m=-1/0,k=-1;for(let j=pl.i;j<i;j++){if(pH[j]>m){m=pH[j];k=j}}
+        if(k>=0){lst.unshift({i:k,hi:pH[k],lo:pL[k],u:!1});if(lst.length>100)lst.pop()}
+      }
+    };
+    for(let i=0;i<n;i++){
+      if(fa.length)fa=fa.filter(g=>!(g.u?L[i]<g.bt:H[i]>g.tp));
+      tr.top=Math.max(H[i],tr.top);if(tr.top===H[i])tr.ti=i;
+      tr.bot=Math.min(L[i],tr.bot);if(tr.bot===L[i])tr.bi=i;
+      piv(i,50,0,swH,swL);piv(i,5,1,inH,inL);piv(i,3,2,eqH,eqL);
+      ds(i,!0);ds(i,!1);
+      obI=obI.filter(b=>!(b.u?L[i]<b.lo:H[i]>b.hi));obS=obS.filter(b=>!(b.u?L[i]<b.lo:H[i]>b.hi));
+      if(i>=1&&ok(O[i-1])&&O[i-1]){
+        const bd=(C[i-1]-O[i-1])/(O[i-1]*100);cum+=Math.abs(bd);
+        if(i>=2){const th=cum/i*2;
+          if(L[i]>H[i-2]&&C[i-1]>H[i-2]&&bd>th)fa.push({i,u:!0,tp:L[i],bt:H[i-2]});
+          else if(H[i]<L[i-2]&&C[i-1]<L[i-2]&&-bd>th)fa.push({i,u:!1,tp:L[i-2],bt:H[i]})}
+      }
+      swH.pc=swH.c;swL.pc=swL.c;inH.pc=inH.c;inL.pc=inL.c;
+    }
+    S.fvg=fa;S.obI=obI.slice(0,5);S.obS=obS.slice(0,5);S.tr=tr;S.sw=swT;
+    return S;
+  };
+  const paintSmc=(ctx,right,pb,layer,sn)=>{
+    const o=IC.opts;if(!o.smcs&&!o.smco)return;
+    const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();if(!vr)return;
+    const S=smcCalc(),X=i=>{const x=ts.logicalToCoordinate(i);return x===null?NaN:sn(x)},Y=p=>cs.priceToCoordinate(p),GR="#089981",RD="#F23645",GY="#878b94",t=S.tr,hasT=t&&ok(t.top)&&ok(t.bot);
+    const bgc=document.documentElement.style.getPropertyValue("--bg")||"#0b1220";
+    ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();
+    const box=(x1,x2,ya,yb,fill,stroke)=>{if(!(x1<=x2)||ya===null||yb===null)return;const tp=Math.min(ya,yb),h=Math.max(1,Math.abs(yb-ya));ctx.fillStyle=fill;ctx.fillRect(x1,tp,x2-x1,h);if(stroke&&x2-x1>2){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x1+.5,tp+.5,x2-x1-1,h-1)}};
+    const txt=(s0,x,y,col,al,bl,px)=>{ctx.font="600 "+px+"px Inter,system-ui,-apple-system,Segoe UI,sans-serif";ctx.textAlign=al;ctx.textBaseline=bl;ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=bgc;ctx.strokeText(s0,x,y);ctx.fillStyle=col;ctx.fillText(s0,x,y)};
+    const x0=hasT?Math.min(right,Math.max(0,X(t.i)||0)):0;
+    if(layer!=="f"){ /* kotak: di belakang candle */
+      if(o.smcs&&o.sPD&&hasT){
+        bx(x0,right,Y(t.top),Y(.95*t.top+.05*t.bot),"rgba(242,54,69,.2)");
+        bx(x0,right,Y(.525*t.top+.475*t.bot),Y(.525*t.bot+.475*t.top),"rgba(135,139,148,.2)");
+        bx(x0,right,Y(.95*t.bot+.05*t.top),Y(t.bot),"rgba(8,153,129,.2)");
+      }
+      if(o.smco){
+        const ob=(a,int)=>a.forEach(b=>{const xa=Math.max(0,X(b.i)||0);if(xa>=right)return;
+          const fill=int?(b.u?"rgba(49,121,245,.2)":"rgba(247,124,128,.2)"):(b.u?"rgba(24,72,204,.2)":"rgba(178,40,51,.2)");
+          bx(xa,right,Y(b.hi),Y(b.lo),fill,int?null:fill)});
+        if(o.oInt)ob(S.obI,!0);if(o.oSw)ob(S.obS,!1);
+        if(o.oFvg)S.fvg.forEach(g=>{if(g.i+1<vr.from-2||g.i-1>vr.to+2)return;const c=g.u?"rgba(0,255,104,.3)":"rgba(255,0,8,.3)";bx(X(g.i-1),X(g.i+1),Y(g.tp),Y(g.bt),c,c)});
+      }
+    }
+    if(layer!=="b"&&o.smcs){ /* garis & label: di depan candle */
+      ctx.lineWidth=1;
+      S.st.forEach(q=>{
+        if(q.n?!o.sInt:!o.sSw)return;if(q.b<vr.from-1||q.a>vr.to+1)return;
+        const y0=Y(q.y);if(y0===null)return;const x1=X(q.a),x2=X(q.b);if(isNaN(x1)||isNaN(x2))return;
+        const col=q.u?GR:RD,yy=Math.round(y0)+.5;
+        ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(q.n?[4,3]:[]);ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);ctx.stroke();ctx.setLineDash([]);
+        const xm=(Math.max(x1,0)+Math.min(x2,right))/2;
+        txt(q.t,xm,q.u?yy-2:yy+2,col,"center",q.u?"bottom":"top",q.n?9:11);
+      });
+      if(o.sEq)S.eq.forEach(q=>{
+        if(q.b<vr.from-1||q.a>vr.to+1)return;
+        const ya=Y(q.ya),yb=Y(q.yb);if(ya===null||yb===null)return;const x1=X(q.a),x2=X(q.b);if(isNaN(x1)||isNaN(x2))return;
+        const col=q.h?RD:GR;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,ya);ctx.lineTo(x2,yb);ctx.stroke();ctx.setLineDash([]);
+        txt(q.h?"EQH":"EQL",(Math.max(x1,0)+Math.min(x2,right))/2,q.h?yb-2:yb+2,col,"center",q.h?"bottom":"top",9);
+      });
+      if(hasT&&o.sHL){
+        const yt=Y(t.top),yb=Y(t.bot),xt=Math.max(0,X(t.ti)||0),xb=Math.max(0,X(t.bi)||0);
+        if(yt!==null){const yy=Math.round(yt)+.5;ctx.strokeStyle=RD;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xt,yy);ctx.lineTo(right,yy);ctx.stroke();txt(S.sw===-1?"Strong High":"Weak High",right-4,yy-2,RD,"right","bottom",10)}
+        if(yb!==null){const yy=Math.round(yb)+.5;ctx.strokeStyle=GR;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xb,yy);ctx.lineTo(right,yy);ctx.stroke();txt(S.sw===1?"Strong Low":"Weak Low",right-4,yy+2,GR,"right","top",10)}
+      }
+      if(hasT&&o.sPD){
+        const xl=X(n-1),xc=Math.min(right-40,Math.max(40,(x0+(isNaN(xl)?right:xl))/2)),yt=Y(t.top),yb=Y(t.bot),ye=Y((t.top+t.bot)/2);
+        if(yt!==null)txt("Premium",xc,yt+2,RD,"center","top",11);
+        if(ye!==null)txt("Equilibrium",Math.min(right-4,isNaN(xl)?right-4:xl),ye,GY,"right","middle",11);
+        if(yb!==null)txt("Discount",xc,yb-2,GR,"center","bottom",11);
+      }
+    }
+    ctx.restore();
+  };
   const bgCache=[];
   const paintP=(ctx,w,h,right,pb,layer)=>{
     const dpr=window.devicePixelRatio||1,sn=v=>Math.round(v*dpr)/dpr,cr=(v,lw)=>{const k=v*dpr,m=Math.max(1,Math.round(lw*dpr));return(m%2?Math.floor(k)+.5:Math.round(k))/dpr};
@@ -1443,6 +1570,7 @@ function buildArd(d,tf){
             ctx.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.fillStyle="#fff";ctx.fillText("🚀",x,y+1)});
           ctx.restore();
         }
+        if(IC.opts.smcs||IC.opts.smco)paintSmc(ctx,right,pb,layer,sn);
         if(IC.opts.fr||IC.opts.fe)paintFib(ctx,right,pb,layer,sn);
         if(layer!=="b"&&IC.dw)try{IC.dw.draw(ctx,w,h,right)}catch(e){}
     }catch(e){}
@@ -1467,7 +1595,7 @@ function buildArd(d,tf){
   }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{bg.detachPrimitive(primB)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
 
   /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar (dicek berkala, bukan tiap frame) */
-  const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW()},300);IC.alignT=alignT;
+  const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW();wmPos()},300);IC.alignT=alignT;
   setTimeout(()=>{if(IC.chart===chart)alignW()},60);
 
   /* Alat gambar (garis, fib, dll.) berubah karena sentuhan/klik, bukan karena data: minta gambar ulang saat ada interaksi. */
@@ -2013,7 +2141,8 @@ const AL_TFS=new Set(["30","45","60","120","180","240","D","W","M","3M","6M","12
   document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 })();
 /* ---- Panel indikator (kanan, PC & HP): saklarnya menggerakkan checkbox asli di #chBar ---- */
-const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"],["fr","rulers","#14b8a6","Auto Fib Retracement","Level Fibonacci otomatis dari swing terakhir"],["fe","arrows-expand","#e91e63","Auto Fib Extension","Proyeksi Fibonacci otomatis dari pola A-B-C"]];
+const IND=[["bb","cloud-haze2","#38bdf8","Calm Cloud","Awan tren di belakang candle"],["ut","arrow-down-up","#22c55e","Buy / Sell","Tanda sinyal beli dan jual"],["ma","graph-up","#f59e0b","Moving Average","MA 5, 10, 20, 50 dan 200"],["bol","distribute-vertical","#a855f7","Bollinger Bands","Rentang volatilitas harga"],["ha","bar-chart-steps","#f97316","Heikin Ashi","Candle yang diperhalus"],["rk","rocket-takeoff","#ef4444","Rocket","Sinyal lonjakan harga"],["sd","layers-half","#10b981","Supply & Demand","Zona jual dan beli penting"],["vol","bar-chart-fill","#64748b","Volume","Jumlah transaksi per candle"],["srsi","activity","#06b6d4","Stochastic RSI","Jenuh beli dan jenuh jual"],["macd","shuffle","#ec4899","MACD Divergence","Momentum melawan arah harga"],["fr","rulers","#14b8a6","Auto Fib Retracement","Level Fibonacci otomatis dari swing terakhir"],["fe","arrows-expand","#e91e63","Auto Fib Extension","Proyeksi Fibonacci otomatis dari pola A-B-C"],["smcs","graph-up-arrow","#2dd4bf","SMC structure","BOS, CHoCH, liquidity, premium & discount"],["smco","columns-gap","#34d399","SMC order blocks & FVG","Order blocks and fair value gaps (FVG)"]];
+const IND_CFG={smcs:[["sInt","Internal structure (BOS / CHoCH putus-putus)"],["sSw","Swing structure (BOS / CHoCH garis penuh)"],["sEq","Liquidity: Equal High / Equal Low"],["sHL","Strong / Weak High & Low"],["sPD","Premium, Equilibrium & Discount"]],smco:[["oInt","Internal order blocks"],["oSw","Swing order blocks"],["oFvg","Fair value gaps (FVG)"]]};
 const indCb=k=>$("chBar").querySelector('[data-o="'+k+'"]');
 let indWl=!1;
 function indClose(back){
@@ -2025,11 +2154,20 @@ function indOpen(){
   if(matchMedia("(min-width:900px)").matches){indWl=!!$("wl");wlClose();document.body.classList.add("ind-on")}
   const el=document.createElement("aside");el.id="indP";el.setAttribute("aria-label","Indikator");
   el.innerHTML='<div class="ip-h"><b>Indikator</b><button type="button" class="wl-x" title="Tutup">&times;</button></div><div class="ip-b"><button type="button" class="ip-r" id="thMob"><span class="ip-i" style="color:#f5b301;background:#f5b30122"><i class="bi bi-palette"></i></span><span class="ip-t"><b>Tema tampilan</b><small>Mode gelap dan terang</small></span></button>'+IND.map(x=>
-    '<button type="button" class="ip-r" role="switch" data-k="'+x[0]+'" aria-checked="'+!!(indCb(x[0])||{}).checked+'"><span class="ip-i" style="color:'+x[2]+';background:'+x[2]+'22"><i class="bi bi-'+x[1]+'"></i></span><span class="ip-t"><b>'+esc(x[3])+'</b><small>'+esc(x[4])+'</small></span><span class="ip-sw"></span></button>').join("")
+    '<button type="button" class="ip-r" role="switch" data-k="'+x[0]+'" aria-checked="'+!!(indCb(x[0])||{}).checked+'"><span class="ip-i" style="color:'+x[2]+';background:'+x[2]+'22"><i class="bi bi-'+x[1]+'"></i></span><span class="ip-t"><b>'+esc(x[3])+'</b><small>'+esc(x[4])+'</small></span>'+(IND_CFG[x[0]]?'<span class="ip-g" role="button" title="Pengaturan" data-g="'+x[0]+'"><i class="bi bi-gear"></i></span>':'')+'<span class="ip-sw"></span></button>').join("")
     +'<div class="ip-sum">'+$("chSum").innerHTML+'</div></div>';
   document.body.appendChild(el);
   el.querySelector(".wl-x").onclick=()=>indClose();
   el.querySelector(".ip-b").onclick=e=>{
+    const g=e.target.closest(".ip-g");
+    if(g){ /* ikon gear: buka / tutup pengaturan indikator (tidak ikut menyalakan indikator) */
+      e.stopPropagation();const row=g.closest(".ip-r"),nx=row.nextElementSibling;
+      if(nx&&nx.classList.contains("ip-cfg")){nx.remove();return}
+      const bx=document.createElement("div");bx.className="ip-cfg";
+      bx.innerHTML=IND_CFG[g.dataset.g].map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(IC.opts[c[0]]?" checked":"")+'><span>'+esc(c[1])+'</span></label>').join("");
+      bx.onchange=ev=>{const c=ev.target.dataset&&ev.target.dataset.c;if(!c)return;IC.opts[c]=ev.target.checked;LS.set("bc_opts",JSON.stringify(IC.opts));IC.apply&&IC.apply()};
+      row.after(bx);return;
+    }
     const r=e.target.closest(".ip-r");if(!r||!r.dataset.k)return;
     const cb=indCb(r.dataset.k);if(!cb)return;
     cb.checked=!cb.checked;cb.onchange&&cb.onchange();
