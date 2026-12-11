@@ -790,6 +790,7 @@ HU=["#f23645","#ff9800","#ffeb3b","#4caf50","#089981","#00bcd4","#2962ff","#673a
 sw=(c,cur)=>'<button type="button" data-col="'+c+'" style="background:'+c+'"'+(c.toLowerCase()===String(cur).toLowerCase()?' class="on"':"")+"></button>",
 swHtml=cur=>{let h='<div class="dw-sw">';GR.forEach(c=>h+=sw(c,cur));[.8,.6,.4,0,-.35].forEach(t=>HU.forEach(c=>h+=sw(t?mixc(c,t):c,cur)));return h+"</div>"};
 function popClose(){popA="";pop.style.display="none"}
+document.addEventListener("pointerdown",e=>{if(!popA)return;const t=e.target;if(t&&t.closest&&!pop.contains(t)&&!ft.contains(t))popClose()},!0);
 function ftPos(){const bw=box.clientWidth,bh=box.clientHeight,w=ft.offsetWidth,h=ft.offsetHeight;let l=ftX!==null?ftX:(bw-w)/2+22,t=ftY!==null?ftY:8;l=Math.max(2,Math.min(l,bw-w-2));t=Math.max(2,Math.min(t,bh-h-2));ft.style.left=l+"px";ft.style.top=t+"px";return[l,t]}
 function ftUpdate(){const d=S.sel>=0&&!S.tool&&!S.cur&&!S.hide?S.list[S.sel]:null;if(!d){ft.style.display="none";popClose();return}const lc=d.c||"#f5b301",ib=(ic,a,tip,col)=>'<button type="button" data-a="'+a+'" title="'+tip+'"><i class="bi '+ic+'"></i>'+(col?'<u style="background:'+col+'"></u>':"")+"</button>";
 let h='<button type="button" class="dw-grip" title="Geser toolbar"><i class="bi bi-grip-vertical"></i></button>'+ib("bi-pencil","ln","Warna garis",lc);
@@ -1517,6 +1518,7 @@ function buildArd(d,tf){
       if(o.lab){q.concat(c.pot?[D]:[]).forEach((p,i)=>{const up=(i%2===1)===(c.d>0);tag("XABCD"[i]+(c.pot&&i===4?"?":""),p[0],p[1]+(up?-11:11),k,"#fff")});
         ctx.font="800 11px Inter,system-ui,sans-serif";
         tag((c.d>0?"▲ Bullish ":"▼ Bearish ")+c.t+" "+c.s+"%"+(c.pot?" · potensial":c.st?" ("+c.st+")":""),D[0],D[1]+(c.d>0?30:-30),k,"#fff")}
+      if(o.lab&&!(c.pot&&o.tg)){ctx.font="800 9px Inter,system-ui,sans-serif";const pt="PRZ",pw=ctx.measureText(pt).width+10,zt=Math.min(z0,z1),zb=Math.max(z0,z1);tag(pt,zx+zw-pw/2,c.d>0?zt-9:zb+9,rgb(col.prz,.92),"#111")} /* keterangan kotak kuning = PRZ (Potential Reversal Zone) */
       if(o.tg){ctx.font="700 10px Inter,system-ui,sans-serif";const hz=(v,t,cl)=>{const y=Y(v);if(y===null||v==null)return;const x2=xe+Math.max(80,len*3);line([last[0],y],[x2,y],cl,1.2,[6,4]);tag(t+" "+fmtNum(v),x2,y-9,"rgba(10,16,28,.82)",cl)};
         if(c.pot){tag("PRZ "+fmtNum(Math.min(...c.z))+" – "+fmtNum(Math.max(...c.z)),xe,mz,col.prz.slice(0,7),"#111")}else{hz(c.t1,"T1",k);hz(c.t2,"T2",k);hz(c.sl,"Stop","#9aa4b2")}}
     });
@@ -2225,8 +2227,8 @@ const cuPick=btn=>{
   const path=btn.dataset.col,a=path.split("."),cur=a.slice(1).reduce((o,k)=>o[k],cuG(a[0]));
   let hex=cur.slice(0,7),al=cur.length>7?Math.round(parseInt(cur.slice(7),16)/2.55):100;
   const rows=["#ffffff #dbdbdb #b8b8b8 #9c9c9c #808080 #636363 #4a4a4a #2e2e2e #0f0f0f #000000","#f23645 #ff9800 #ffeb3b #4caf50 #089981 #00bcd4 #2962ff #673ab7 #9c27b0 #e91e63","#fccbcd #ffe0b2 #fff9c4 #c8e6c9 #ace5dc #b2ebf2 #bbd9fb #d1c4e9 #e1bee7 #f8bbd0","#f77c80 #ffb74d #fff176 #81c784 #42bda8 #4dd0e1 #5b9cf6 #9575cd #ba68c8 #f06292","#b22833 #f57c00 #fbc02d #388e3c #056656 #0097a7 #1848cc #512da8 #7b1fa2 #c2185b","#801922 #e65100 #f57f17 #1b5e20 #00332a #006064 #0c3299 #311b92 #4a148c #880e4f"];
-  const box=document.createElement("div");box.id="cuPal";box.style.cssText="position:fixed;z-index:99999;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;max-width:94vw;padding:12px;border-radius:10px;background:var(--bg,#111);border:1px solid #666;box-shadow:0 8px 30px #0008";
-  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">'+rows.join(" ").split(" ").map(c=>'<button type="button" data-h="'+c+'" style="aspect-ratio:1;border:0;border-radius:3px;background:'+c+'"></button>').join("")+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:10px">+ <input type="color" value="'+hex+'"></div><div style="margin-top:8px">Opacity <b>'+al+'%</b><input type="range" min="0" max="100" value="'+al+'" style="width:100%"></div><button type="button" class="btn r" data-x style="margin-top:8px;width:100%">Selesai</button>';
+  const box=document.createElement("div");box.id="cuPal";box.style.cssText="position:fixed;z-index:99999;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:10px;background:var(--bg,#111);color:var(--tx,#fff);border:1px solid #666;box-shadow:0 8px 30px #0008";
+  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:100%">'+rows.join(" ").split(" ").map(c=>'<button type="button" data-h="'+c+'" style="display:block;width:100%;min-width:0;height:auto;aspect-ratio:1;padding:0;margin:0;border:0;border-radius:3px;background:'+c+'"></button>').join("")+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:10px">+ <input type="color" value="'+hex+'" style="max-width:100%"></div><div style="margin-top:8px">Opacity <b>'+al+'%</b><input type="range" min="0" max="100" value="'+al+'" style="width:100%;max-width:100%;box-sizing:border-box;margin:6px 0 0"></div><button type="button" class="btn r" data-x style="margin-top:8px;width:100%;box-sizing:border-box">Selesai</button>';
   const put=()=>{const v=hex+Math.round(al*2.55).toString(16).padStart(2,"0");btn.style.background=v;box.querySelector("b").textContent=al+"%";cuSet(path,v)};
   box.onclick=e=>{if(e.target.dataset.h){hex=e.target.dataset.h;put()}else if(e.target.hasAttribute("data-x"))box.remove()};
   box.oninput=e=>{if(e.target.type==="range")al=+e.target.value;else hex=e.target.value;put()};
@@ -2286,6 +2288,17 @@ function indOpen(){
   };
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")indClose()});
+/* tutup popup (palet warna, panel indikator, watchlist) bila klik / sentuh di luar areanya */
+(()=>{const swallow=()=>{const f=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",f,{capture:!0,once:!0});setTimeout(()=>document.removeEventListener("click",f,!0),700)};
+  document.addEventListener("pointerdown",e=>{
+    const t=e.target;if(!t||!t.closest)return;
+    const pal=document.getElementById("cuPal");
+    if(pal){if(pal.contains(t))return;pal.remove();if(!t.closest("[data-col]"))swallow();return}
+    const ip=$("indP");
+    if(ip&&!ip.contains(t)&&!t.closest("#chBarToggle")){indClose();swallow();return}
+    const wl=$("wl");
+    if(wl&&!wl.contains(t)&&!t.closest("#favBtn,#wlOpenBtn,#ov,.ov,.adm,[role=dialog]")&&matchMedia("(max-width:899px)").matches){wlClose();swallow()}
+  },!0)})();
 $("chBarToggle").onclick=indOpen;
 
 $("chBar").addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.o)LS.set("bc_opts",JSON.stringify(IC.opts))});
