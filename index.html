@@ -860,6 +860,7 @@ const mkRefresh=(el,ch,st)=>frameGate(()=>{st.until=Date.now()+800;const ps=ch.p
 function buildArd(d,tf){
   const box=$("chBox"),LW=window.LightweightCharts;CH_CUR_TF=tf;
   let R;try{R=indRevive(d)}catch(e){return chartFail("Data indikator dari server tidak valid: "+e.message+".")}
+  R._q={t:d.ticker,m:d.market,tf:d.tf||tf,n:R.n,lt:R.T[R.n-1]};   /* identitas bar yang sedang tampil: server memastikan menghitung di bar yang sama */
   box.innerHTML="";
   const ok=x=>typeof x=="number"&&!isNaN(x),T=R.T,n=R.n;
   const mkDiv=(cls,css)=>{const e=document.createElement("div");e.className=cls;if(css)e.style.cssText=css;return e};
@@ -910,7 +911,7 @@ function buildArd(d,tf){
   const ha=chart.addCandlestickSeries({upColor:"rgba(76,175,79,0.4)",downColor:"rgba(242,54,70,0.4)",borderUpColor:"#4caf4f",borderDownColor:"#f23646",wickUpColor:"#4caf4f",wickDownColor:"#f23646",borderVisible:!0,priceLineVisible:!1,lastValueVisible:!1});
   ha.setData(T.map((t,i)=>({time:t,open:R.hk[i].o,high:R.hk[i].h,low:R.hk[i].l,close:R.hk[i].c})));
   const haB=chart.addBarSeries({visible:!1,thinBars:!1,priceLineVisible:!1,lastValueVisible:!1});haB.setData(T.map((t,i)=>({time:t,open:R.hk[i].o,high:R.hk[i].h,low:R.hk[i].l,close:R.hk[i].c})));
-  const bandL=[];{const x=[];let q=T.length>1?1/0:86400;for(let i=Math.max(1,T.length-60);i<T.length;i++){const d=cuSec(T[i])-cuSec(T[i-1]);d>0&&d<q&&(q=d)}cuSec.gap=q}
+  const bandL=[];IC.gap=R.x&&R.x.gap||86400;
   const maCol=["rgba(255,255,255,0.58)","rgba(255,235,59,0.6)","rgba(0,174,255,0.69)","rgba(250,58,0,0.66)","rgba(100,1,158,0.6)"],
     maS=R.ma.map((arr,k)=>{const s=line(chart,maCol[k]);s.setData(ser(arr));return s}),
     bolS=[["#2962FF","m"],["#F23645","u"],["#089981","l"]].map(c=>{const s=line(chart,c[0]);s.setData(ser(R.bb[c[1]]));return s}), /* Bollinger Bands: basis biru, upper merah, lower hijau */
@@ -1247,7 +1248,7 @@ function buildArd(d,tf){
   $("chBar").querySelectorAll("[data-o]").forEach(cb=>{cb.checked=!!IC.opts[cb.dataset.o];cb.onchange=()=>{IC.opts[cb.dataset.o]=cb.checked;apply();try{showLeg(n-1)}catch(e){}}});
 
   /* ---------- ringkasan di atas ---------- */
-  const rl=R.rocks.length?R.rocks[R.rocks.length-1]:null,ul=R.utKeep.length?R.utKeep[R.utKeep.length-1]:null,last=R.C[n-1],chg=n>1?(last/R.C[n-2]-1)*100:0;
+  const rl=R.rocks.length?R.rocks[R.rocks.length-1]:null,ul=R.utKeep.length?R.utKeep[R.utKeep.length-1]:null,last=R.C[n-1],chg=R.x?R.x.chg:0;
   $("chSum").innerHTML="<b>"+esc(chCur.mk==="GL"?glLabel(d.ticker):d.ticker)+'</b> <span class="badge text-bg-secondary">'+esc(CH_TF[tf])+"</span> "+fmtNum(last)+" ("+(chg>=0?"+":"")+chg.toFixed(2)+"%) | "+(ul?"<b>"+ul.t+"</b> "+chFmtT(T[ul.i])+" | trend "+(R.pos[n-1]===1?"naik":R.pos[n-1]===-1?"turun":"-"):"Buy: belum ada sinyal")+" | 🚀 aktif: "+R.rocks.length+(rl?" (terakhir "+chFmtT(T[rl.i])+", "+rl.how+(rl.done?", target +10% tercapai":"")+")":"");
 
   /* ---------- legenda tiap panel ---------- */
@@ -1255,7 +1256,7 @@ function buildArd(d,tf){
   let lastLegI=-2;
   const showLeg=i=>{
     if(i===lastLegI)return;lastLegI=i;
-    legP.textContent="O "+fmtNum(R.O[i])+"  H "+fmtNum(R.H[i])+"  L "+fmtNum(R.L[i])+"  C "+fmtNum(R.C[i])+"  Vol "+Math.round(R.V[i]).toLocaleString("en-US")+(ok(R.volMA[i])&&R.volMA[i]>0?"  ("+(R.V[i]/R.volMA[i]).toFixed(1)+"x MA20)":"");
+    legP.textContent="O "+fmtNum(R.O[i])+"  H "+fmtNum(R.H[i])+"  L "+fmtNum(R.L[i])+"  C "+fmtNum(R.C[i])+"  Vol "+Math.round(R.V[i]).toLocaleString("en-US")+(R.x&&R.x.volX[i]!=null?"  ("+R.x.volX[i].toFixed(1)+"x MA20)":"");
   };
   showLeg(n-1);
 
@@ -1474,7 +1475,7 @@ function buildArd(d,tf){
       let st="Belum tembus";
       if(c.brk!=null){
         st=(c.tdir>0?"Tembus \u25B2 ":"Tembus \u25BC ")+fmtNum(R.C[c.brk]);
-        if(o.cpTg&&c.tp!=null){let hit=!1;for(let j=c.brk+1;j<R.C.length&&!hit;j++)hit=c.tdir>0?R.H[j]>=c.tp:R.L[j]<=c.tp;if(hit)st+=" \u00B7 target tercapai"}
+        if(o.cpTg&&c.tp!=null&&c.th)st+=" \u00B7 target tercapai"
       }
       const mainLab=(c.labs||[]).length===3?1:0;
       (c.labs||[]).forEach((lb,li)=>{
@@ -1498,40 +1499,21 @@ function buildArd(d,tf){
     ctx.restore();
   };
   /* ---- VPVR + POC: volume tiap candle dibagi ke baris harga yang dilewati rentang High-Low-nya (proporsional), hanya candle yang terlihat di layar ---- */
-  const vpTick=p=>{const mk=d.market||"IDX";if(mk==="IDX")return p<200?1:p<500?2:p<2000?5:p<5000?10:25;return p>=1?.01:p>=.1?.001:.0001};
-  const vpMemo={k:"",v:null};
+  /* VPVR + POC + VAH/VAL dihitung di SERVER untuk rentang bar yang terlihat; browser hanya meminta & menggambar. Selama menunggu, profil terakhir tetap digambar. */
+  const vpMemo={k:"",v:null,ask:"",tm:0};
   const vpCalc=(i0,i1)=>{
-    const o=cuG("vpO"),key=[i0,i1,n,R.V[n-1],R.H[n-1],R.L[n-1],R.C[n-1],o.rm,o.rows,o.tpr,o.va,d.market].join("|");
+    const o=cuG("vpO"),q=R._q,key=[q.t,q.m,q.tf,q.n,q.lt,i0,i1,o.rm,o.rows,o.tpr,o.va].join("|");
     if(vpMemo.k===key)return vpMemo.v;
-    let lo=Infinity,hi=-Infinity;
-    for(let i=i0;i<=i1;i++){if(ok(R.H[i])&&ok(R.L[i])){if(R.L[i]<lo)lo=R.L[i];if(R.H[i]>hi)hi=R.H[i]}}
-    let out=null;
-    if(hi>lo){
-      const tk=vpTick((lo+hi)/2);let rh=o.rm==="t"?Math.max(1,Math.round(o.tpr))*tk:Math.max(tk,Math.ceil((hi-lo)/Math.max(2,o.rows)/tk-1e-9)*tk);
-      let st=Math.floor(lo/rh+1e-9)*rh,nr=Math.ceil((hi-st)/rh-1e-9);
-      if(nr>500){rh=Math.ceil((hi-lo)/500/tk)*tk;st=Math.floor(lo/rh+1e-9)*rh;nr=Math.ceil((hi-st)/rh-1e-9)}
-      if(nr<1)nr=1;
-      const up=new Float64Array(nr),dn=new Float64Array(nr);
-      for(let i=i0;i<=i1;i++){
-        const h=R.H[i],l=R.L[i],v=R.V[i];if(!ok(h)||!ok(l)||!ok(v)||v<=0)continue;
-        const arr=R.C[i]>=R.O[i]?up:dn;
-        if(h<=l){arr[Math.min(nr-1,Math.max(0,Math.floor((l-st)/rh+1e-9)))]+=v;continue}
-        const a=Math.max(0,Math.floor((l-st)/rh+1e-9)),b=Math.max(a,Math.min(nr-1,Math.ceil((h-st)/rh-1e-9)-1));
-        for(let r=a;r<=b;r++){const ra=st+r*rh,ov=Math.min(h,ra+rh)-Math.max(l,ra);if(ov>0)arr[r]+=v*ov/(h-l)}
-      }
-      const tot=new Float64Array(nr);let sum=0,mx=0,poc=0,mid=(nr-1)/2;
-      for(let r=0;r<nr;r++){tot[r]=up[r]+dn[r];sum+=tot[r];if(tot[r]>mx||(tot[r]===mx&&Math.abs(r-mid)<Math.abs(poc-mid))){mx=tot[r];poc=r}}
-      if(sum>0){
-        let a=poc,b=poc,acc=tot[poc];const goal=sum*o.va/100,g=r=>r>=0&&r<nr?tot[r]:0;
-        while(acc<goal&&(a>0||b<nr-1)){
-          const upS=g(b+1)+g(b+2),dnS=g(a-1)+g(a-2);
-          if(b<nr-1&&(upS>=dnS||a<=0)){for(let k=0;k<2&&b<nr-1;k++){b++;acc+=tot[b]}}
-          else if(a>0){for(let k=0;k<2&&a>0;k++){a--;acc+=tot[a]}}
-        }
-        out={st,rh,nr,up,dn,tot,mx,poc,pocP:st+(poc+.5)*rh,vaLo:a,vaHi:b,vah:st+(b+1)*rh,val:st+a*rh};
-      }
+    if(vpMemo.ask!==key){
+      vpMemo.ask=key;clearTimeout(vpMemo.tm);
+      vpMemo.tm=setTimeout(()=>{
+        if(!SES||IC.chart!==chart)return;
+        authReq("vpvr",{token:SES.token,t:q.t,m:q.m,tf:q.tf,n:q.n,lt:q.lt,i0,i1,o:{rm:o.rm,rows:o.rows,tpr:o.tpr,va:o.va},cid:clientId()})
+          .then(r=>{if(vpMemo.ask!==key)return;vpMemo.k=key;vpMemo.v=r&&r.p?r.p:null;kick()})
+          .catch(()=>{if(vpMemo.ask===key){vpMemo.k=key;vpMemo.v=null;kick()}});
+      },180);
     }
-    vpMemo.k=key;vpMemo.v=out;return out;
+    return vpMemo.v;
   };
   const paintVp=(ctx,right,pb,layer,sn)=>{
     const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();if(!vr)return;
@@ -1745,11 +1727,11 @@ function indRevive(d){
   const b=d.bars,n=b.length,P=d.R,col=k=>b.map(r=>r[k]),nan=a=>a.map(v=>v===null||v===void 0?NaN:v),blank=()=>new Array(n).fill(NaN);
   const base={n,T:col(0),O:col(1),H:col(2),L:col(3),C:col(4),V:col(5)};
   if(!P)return Object.assign(base,{bgAlpha:new Array(n).fill(0),stop:blank(),pos:new Array(n).fill(0),utKeep:[],ma:[0,1,2,3,4].map(blank),bgEma:[0,1,2,3].map(blank),
-    hk:base.T.map((t,i)=>({o:base.O[i],h:base.H[i],l:base.L[i],c:base.C[i]})),rocks:[],zones:[],bos:[],smc:null,cp:null,fib:null,hm:null,volMA:blank(),atr5:blank(),atr50:blank(),hollow:new Array(n).fill(!1),hollowTop:blank(),
+    hk:base.T.map((t,i)=>({o:base.O[i],h:base.H[i],l:base.L[i],c:base.C[i]})),rocks:[],zones:[],bos:[],x:null,smc:null,cp:null,fib:null,hm:null,volMA:blank(),atr5:blank(),atr50:blank(),hollow:new Array(n).fill(!1),hollowTop:blank(),
     srK:blank(),srD:blank(),bb:{m:blank(),u:blank(),l:blank()},mcd:{m:blank(),s:blank(),h:blank(),bull:[],bear:[],lbl:""}});
   if(!P.mcd||!P.hk||P.stop.length!==n)throw new Error("panjang data tidak cocok");
   const hk=base.T.map((t,i)=>({o:P.hk.o[i],h:P.hk.h[i],l:P.hk.l[i],c:P.hk.c[i]}));
-  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:P.zones||[],bos:P.bos,smc:P.smc||null,cp:P.cp||null,hm:P.hm||null,fib:P.fib||null,
+  return Object.assign(base,{bgAlpha:P.bgAlpha,stop:nan(P.stop),pos:P.pos,utKeep:P.utKeep,ma:P.ma.map(nan),bgEma:P.bgEma.map(nan),hk,rocks:P.rocks,zones:P.zones||[],bos:P.bos,x:P.x||null,smc:P.smc||null,cp:P.cp||null,hm:P.hm||null,fib:P.fib||null,
     volMA:nan(P.volMA),atr5:nan(P.atr5),atr50:nan(P.atr50),hollow:P.hollow,hollowTop:nan(P.hollowTop),srK:nan(P.srK),srD:nan(P.srD),bb:P.bb&&P.bb.m&&P.bb.m.length===n?{m:nan(P.bb.m),u:nan(P.bb.u),l:nan(P.bb.l)}:{m:blank(),u:blank(),l:blank()},
     mcd:{m:nan(P.mcd.m),s:nan(P.mcd.s),h:nan(P.mcd.h),bull:P.mcd.bull,bear:P.mcd.bear,lbl:P.mcd.lbl}});
 }
@@ -1780,35 +1762,6 @@ const loadLwc=()=>window.LightweightCharts&&window.LightweightCharts.createChart
 loadLwc().catch(()=>{});
 
 /* ---------- data demo (acak, deterministik per ticker) ---------- */
-function demoData(t,mk,tf){
-  let h=2166136261;for(const ch of t+tf)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
-  const rnd=()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296};
-  const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return(s-3)/Math.sqrt(.5)};
-  const intra=chIntra(tf),N=intra?900:tf==="W"?420:tf==="M"?110:tf==="3M"?60:tf==="6M"?32:tf==="12M"?16:720,pad=x=>String(x).padStart(2,"0");
-  const times=[];
-  if(intra){const step=+tf,d=new Date();d.setUTCHours(0,0,0,0);let days=0;const slots=[];
-    for(let m=9*60;m<15*60+50;m+=step)slots.push(m);
-    const dl=[];while(dl.length*slots.length<N+slots.length){const w=d.getUTCDay();if(w!==0&&w!==6)dl.push(d.getTime());d.setUTCDate(d.getUTCDate()-1)}
-    dl.reverse().forEach(day=>slots.forEach(m=>times.push(Math.floor(day/1e3)+m*60)));
-    while(times.length>N)times.shift();
-  }else{const d=new Date();d.setUTCHours(0,0,0,0);const out=[];
-    for(let i=0;out.length<N;i++){const w=d.getUTCDay();
-      if(tf==="D"){if(w!==0&&w!==6)out.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1)}
-      else if(tf==="W"){const dd=new Date(d);dd.setUTCDate(dd.getUTCDate()-((w+6)%7));out.push(dd.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-7)}
-      else{const ms=tf==="M"?1:tf==="3M"?3:tf==="6M"?6:12;d.setUTCDate(1);out.push(d.getUTCFullYear()+"-"+pad(Math.floor(d.getUTCMonth()/ms)*ms+1)+"-01");d.setUTCMonth(d.getUTCMonth()-ms)}}
-    out.reverse().forEach(x=>times.push(x));}
-  let p=150+rnd()*4000,drift=0,vol=.02,left=0,vb=1e6*(1+rnd()*20);const bars=[];
-  const scale=intra?.35:tf==="W"?2.2:tf==="M"?4.5:tf==="3M"?7:tf==="6M"?10:tf==="12M"?14:1;
-  times.forEach((tm,i)=>{
-    if(left--<=0){left=25+Math.floor(rnd()*80);drift=(rnd()-.5)*.006*scale;vol=(.006+rnd()*.022)*scale}
-    const o=p,c=Math.max(1,o*(1+drift+gauss()*vol*.5)),hi=Math.max(o,c)*(1+rnd()*vol*.6),lo=Math.min(o,c)*(1-rnd()*vol*.6);
-    let v=vb*(.4+rnd()*1.2);if(rnd()<.035)v*=3+rnd()*7;
-    const tick=p<200?1:p<500?2:p<2000?5:p<5000?10:25,rd=x=>mk==="US"||mk==="GL"?Math.round(x*100)/100:Math.max(tick,Math.round(x/tick)*tick);
-    bars.push([tm,rd(o),rd(hi),rd(lo),rd(c),Math.round(v)]);p=c;
-  });
-  return{ticker:t,market:mk,tf,bars,source:"demo"};
-}
-
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
 const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
@@ -1819,7 +1772,7 @@ function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
 function chFetch(t,mk,tf,pf){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).chartData(t,mk,tf,clientId(),SES&&SES.token||"",!!pf,freshAge()));
-  if(isDemo())return new Promise(r=>setTimeout(()=>r(demoData(t,mk,tf)),120));
+  if(isDemo())return Promise.reject(new Error("Data grafik hanya dihitung & dikirim oleh server. Isi URL server dulu."));
   const key=(LS.get("bc_key","")||"").trim(),u=apiUrl();
   const url=u+(u.indexOf("?")<0?"?":"&")+"action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+(pf?"&pf=1":"")+(freshAge()!==""?"&age="+freshAge():"")+(key?"&key="+encodeURIComponent(key):"");
   return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal mengambil data.");return j.data});
@@ -1900,7 +1853,7 @@ function renderArd(){
     if(my!==chSeq)return;
     const res=r[0];
     if(chCur.auto){chCur.auto=!1;if(res.mk!==chCur.mk)chCur.mk=res.mk;chRemember(t,res.mk);if(chCur.sr)rcAdd(t,res.mk);chUpdateHead()}
-    rcFromBars(t,res.mk,res.d.bars,tf);
+    rcFromBars(t,res.mk,res.d.q);
     const fin=()=>{CH_SIG=arSig(res.d);CH_N=res.d.bars.length;arLast=Date.now();if(res.d.stale&&res.d.limit)chLimitPop(res.d.limit,!0)};
     if(!shown){buildArd(res.d,tf);fin();return}
     if(arSig(shown)===arSig(res.d)){fin();return}
@@ -2075,19 +2028,12 @@ function rcAdd(t,m,n){
   LS.set("bc_recent",JSON.stringify(RECENT));
 }
 /* Harga & % dari data grafik yang baru dimuat (langsung ada tanpa menunggu server); data server (quotes) menimpanya bila lebih baru. */
-function rcFromBars(t,m,bars,tf){
+function rcFromBars(t,m,q){                          /* q = {c,d,p} dihitung server; browser hanya menyimpan */
   try{
-    const n=bars.length;if(n<2)return;
-    const last=bars[n-1][4];let prev=null;
-    if(tf==="D")prev=bars[n-2][4];
-    else if(/^\d+$/.test(String(tf))){                 /* intraday: pembanding = penutupan hari sebelumnya */
-      const off=m==="IDX"?25200:m==="US"?-18000:0,day=ts=>Math.floor((ts+off)/86400),d0=day(bars[n-1][0]);
-      for(let i=n-2;i>=0;i--)if(day(bars[i][0])<d0){prev=bars[i][4];break}
-    }else return;                                       /* W / M / 3M...: perubahan 1 candle bukan perubahan harian */
-    if(!(last>0)||!(prev>0))return;
+    if(!q||!(q.c>0))return;
     const k=m+":"+t,cur=wlPx[k];
     if(cur&&cur.at&&Date.now()-cur.at<6e4&&!cur.bar)return;
-    wlPx[k]={c:last,d:last-prev,p:(last-prev)/prev*100,at:Date.now(),bar:1};
+    wlPx[k]={c:q.c,d:q.d,p:q.p,at:Date.now(),bar:1};
     LS.set("bc_px",JSON.stringify(wlPx));
   }catch(e){}
 }
@@ -2241,38 +2187,31 @@ const CU_DEF={utC:{key:2,atr:5},maC:[5,10,20,50,200].map((len,i)=>({on:!0,type:"
 haC:{type:"candles",bu:"#4caf4f66",bd:"#f2364666",ou:"#4caf4f",od:"#f23646",wu:"#4caf4f",wd:"#f23646"},
 srC:{k:3,d:3,rsi:14,st:14,src:"close",tf:"chart",wait:!0,kOn:!0,kCol:"#2962ff",kLs:0,dOn:!0,dCol:"#ff6d00",dLs:0,uOn:!0,uCol:"#787b86",u:80,mOn:!0,mCol:"#787b8680",m:50,lOn:!0,lCol:"#787b86",l:20,bgOn:!0,bg:"#2196f31a"}};
 const cuG=k=>{const d=CU_DEF[k],v=IC.opts[k];return Array.isArray(d)?d.map((x,i)=>Object.assign({},x,v&&v[i])):Object.assign({},d,v)};
-const cuMA=(type,src,len,V)=>{const n=src.length,nan=()=>new Array(n).fill(NaN);
-  const ema=s=>{const a=2/(len+1);let p=NaN;return s.map(v=>p=p===p?a*v+(1-a)*p:v)};
-  const rma=s=>{const o=nan();let p=NaN,sum=0,c=0;for(let i=0;i<n;i++){if(s[i]!==s[i]||s[i]==null)continue;if(c<len){sum+=s[i];if(++c===len)o[i]=p=sum/len}else o[i]=p=(s[i]+(len-1)*p)/len}return o};
-  const win=w=>{const o=nan();for(let i=len-1;i<n;i++){let s=0,t=0;for(let k=0;k<len;k++){const q=w(i-k,k);s+=src[i-k]*q;t+=q}o[i]=s/t}return o};
-  if(type==="sma")return win(()=>1);if(type==="wma")return win((i,k)=>len-k);if(type==="vwma")return win(i=>V[i]||0);if(type==="rma")return rma(src);
-  const e1=ema(src);if(type!=="tema")return e1;const e2=ema(e1),e3=ema(e2);return e1.map((v,i)=>3*v-3*e2[i]+e3[i]);
-};
-const cuSec=t=>typeof t==="number"?t:typeof t==="string"?Date.parse(t)/1000:Date.UTC(t.year,t.month-1,t.day)/1000;
 const CU_TF=[["15",900],["30",1800],["60",3600],["240",14400],["D",86400],["W",604800],["M",2592000]];
-const cuKey=(t,tf)=>{const s=cuSec(t);if(tf==="W")return Math.floor((s/86400+3)/7);if(tf==="M"){const d=new Date(s*1000);return d.getUTCFullYear()*12+d.getUTCMonth()}return Math.floor(s/CU_TF.find(x=>x[0]===tf)[1])};
-const cuStoch=(R,T,c)=>{
-  const n=T.length,src=i=>c.src==="open"?R.O[i]:c.src==="high"?R.H[i]:c.src==="low"?R.L[i]:c.src==="hl2"?(R.H[i]+R.L[i])/2:c.src==="hlc3"?(R.H[i]+R.L[i]+R.C[i])/3:c.src==="ohlc4"?(R.O[i]+R.H[i]+R.L[i]+R.C[i])/4:R.C[i];
-  let ends=[];for(let i=0;i<n;i++)if(c.tf==="chart"||i===n-1||cuKey(T[i],c.tf)!==cuKey(T[i+1],c.tf))ends.push(i);
-  const S=ends.map(src),m=S.length,up=S.map((v,i)=>i?Math.max(v-S[i-1],0):NaN),dn=S.map((v,i)=>i?Math.max(S[i-1]-v,0):NaN),u=cuMA("rma",up,c.rsi),d=cuMA("rma",dn,c.rsi);
-  const rsi=u.map((v,i)=>v===v&&d[i]===d[i]?(d[i]===0?100:v===0?0:100-100/(1+v/d[i])):NaN);
-  const raw=rsi.map((v,i)=>{const w=rsi.slice(Math.max(0,i-c.st+1),i+1);if(w.length<c.st||w.some(x=>x!==x))return NaN;const hi=Math.max(...w),lo=Math.min(...w);return hi>lo?(v-lo)/(hi-lo)*100:NaN});
-  const sm=(a,l)=>a.map((v,i)=>{if(i<l-1)return NaN;let s=0;for(let q=0;q<l;q++)s+=a[i-q];return s/l}),K=sm(raw,c.k),D=sm(K,c.d);
-  if(c.tf==="chart")return[K,D];
-  return[K,D].map(a=>{const o=new Array(n).fill(NaN);let j=0,last=NaN;for(let i=0;i<n;i++){if(j<m&&i===ends[j]){if(!(j===m-1&&c.wait))last=a[j];j++}o[i]=last}if(!c.wait){const f=m>1?ends[m-2]+1:0;for(let i=f;i<n;i++)o[i]=a[m-1]}return o});
+/* Buy/Sell (Key Value, ATR), Moving Average (tipe, panjang) dan Stochastic RSI (K, D, RSI, Stoch, source, timeframe) dihitung di SERVER.
+   Browser hanya mengirim pengaturan yang berbeda dari bawaan, lalu memakai garis & sinyal yang dikirim balik. */
+const cuMemo={},cuInfl={};
+const cuNN=a=>a.map(v=>v==null?NaN:v);
+const cuUse=(R,r)=>{
+  if(r.ut){R.stop=cuNN(r.ut.stop);R.pos=r.ut.pos;R.utKeep=r.ut.utKeep}
+  if(r.ma)R.ma=r.ma.map(cuNN);
+  if(r.sr){R.srK=cuNN(r.sr.k);R.srD=cuNN(r.sr.d)}
 };
 const cuCalc=(R,T)=>{
-  const o=R._o||(R._o={stop:R.stop,pos:R.pos,utKeep:R.utKeep,ma:R.ma,srK:R.srK,srD:R.srD}),n=T.length,u=cuG("utC"),s=cuG("srC");
-  if(u.key===2&&u.atr===5){R.stop=o.stop;R.pos=o.pos;R.utKeep=o.utKeep}else{
-    const C=R.C,tr=C.map((v,i)=>i?Math.max(R.H[i]-R.L[i],Math.abs(R.H[i]-C[i-1]),Math.abs(R.L[i]-C[i-1])):R.H[i]-R.L[i]),atr=cuMA("rma",tr,u.atr),st=new Array(n).fill(NaN),pos=new Array(n).fill(0),sig=[],nz=v=>v===v&&v!=null?v:0;
-    for(let i=0;i<n;i++){const c=C[i],c1=i?C[i-1]:NaN,p=i?nz(st[i-1]):0,l=u.key*atr[i];st[i]=c>p&&c1>p?Math.max(p,c-l):c<p&&c1<p?Math.min(p,c+l):c>p?c-l:c+l;
-      pos[i]=c1<p&&c>p?1:c1>p&&c<p?-1:i?pos[i-1]:0;
-      if(i&&st[i]===st[i]&&st[i-1]===st[i-1]){if(c>st[i]&&c1<=st[i-1])sig.push({i,t:"Buy"});else if(c<st[i]&&c1>=st[i-1])sig.push({i,t:"Sell"})}}
-    R.stop=st;R.pos=pos;R.utKeep=sig;
-  }
-  R.ma=cuG("maC").map(m=>m.on?cuMA(m.type,R.C,m.len,R.V):new Array(n).fill(NaN));
-  const def=["k","d","rsi","st","src","tf"].every(k=>s[k]===CU_DEF.srC[k]);
-  [R.srK,R.srD]=def?[o.srK,o.srD]:cuStoch(R,T,s);
+  const o=R._o||(R._o={stop:R.stop,pos:R.pos,utKeep:R.utKeep,ma:R.ma,srK:R.srK,srD:R.srD}),u=cuG("utC"),s=cuG("srC"),m=cuG("maC"),cfg={};
+  R.stop=o.stop;R.pos=o.pos;R.utKeep=o.utKeep;R.ma=o.ma;R.srK=o.srK;R.srD=o.srD;     /* mulai dari hasil bawaan server */
+  if(!(u.key===CU_DEF.utC.key&&u.atr===CU_DEF.utC.atr))cfg.u={key:u.key,atr:u.atr};
+  if(m.some((x,i)=>!x.on||x.type!==CU_DEF.maC[i].type||x.len!==CU_DEF.maC[i].len))cfg.ma=m.map(x=>({on:x.on,type:x.type,len:x.len}));
+  if(!["k","d","rsi","st","src","tf"].every(k=>s[k]===CU_DEF.srC[k]))cfg.s={k:s.k,d:s.d,rsi:s.rsi,st:s.st,src:s.src,tf:s.tf,wait:s.wait};
+  if(!Object.keys(cfg).length||!R._q||!SES)return;
+  const q=R._q,key=[q.t,q.m,q.tf,q.n,q.lt,JSON.stringify(cfg)].join("|"),hit=cuMemo[key];
+  if(hit){if(hit.r)cuUse(R,hit.r);return}
+  if(cuInfl[key])return;
+  cuInfl[key]=1;
+  authReq("indCfg",{token:SES.token,t:q.t,m:q.m,tf:q.tf,n:q.n,lt:q.lt,cfg,cid:clientId()})
+    .then(r=>{cuMemo[key]={r:r&&r.ok?r.r:null}})
+    .catch(()=>{cuMemo[key]={r:null}})
+    .finally(()=>{delete cuInfl[key];if(IC.chart&&IC.apply)IC.apply()});     /* gambar ulang dengan hasil dari server */
 };
 /* panel pengaturan */
 const cuF=(l,h)=>'<div class="cf"><span>'+l+'</span><span style="display:flex;gap:6px;align-items:center">'+h+'</span></div>';
@@ -2284,7 +2223,7 @@ const CU_HTML={
   ut:()=>{const u=cuG("utC");return cuF("Key Value (sensitivitas)",cuNum("utC.key",u.key,.1,20,.1))+cuF("ATR Period",cuNum("utC.atr",u.atr,1,200))},
   ma:()=>cuG("maC").map((m,i)=>cuF(cuChk("maC."+i+".on",m.on)+" MA "+(i+1),cuSel("maC."+i+".type",m.type,["ema","sma","rma","vwma","wma","tema"].map(x=>[x,x]))+cuNum("maC."+i+".len",m.len,1,500)+cuCol("maC."+i+".col",m.col))).join(""),
   ha:()=>{const h=cuG("haC");return cuF("Candle Type",cuSel("haC.type",h.type,[["hollow","Hollow"],["bars","Bars"],["candles","Candles"]]))+cuF("HA body",cuCol("haC.bu",h.bu)+cuCol("haC.bd",h.bd))+cuF("HA border",cuCol("haC.ou",h.ou)+cuCol("haC.od",h.od))+cuF("HA wick",cuCol("haC.wu",h.wu)+cuCol("haC.wd",h.wd))},
-  srsi:()=>{const s=cuG("srC"),q="srC.",ls=k=>cuSel(q+k,s[k],[[0,"Garis"],[2,"Putus"],[1,"Titik"]]),tfs=[["chart","Chart"]].concat(CU_TF.filter(x=>x[1]>cuSec.gap).map(x=>[x[0],{15:"15m",30:"30m",60:"1H",240:"4H",D:"1D",W:"1W",M:"1M"}[x[0]]]));
+  srsi:()=>{const s=cuG("srC"),q="srC.",ls=k=>cuSel(q+k,s[k],[[0,"Garis"],[2,"Putus"],[1,"Titik"]]),tfs=[["chart","Chart"]].concat(CU_TF.filter(x=>x[1]>(IC.gap||0)).map(x=>[x[0],{15:"15m",30:"30m",60:"1H",240:"4H",D:"1D",W:"1W",M:"1M"}[x[0]]]));
     return '<div class="cf"><b>Inputs</b></div>'+cuF("K",cuNum(q+"k",s.k,1,100))+cuF("D",cuNum(q+"d",s.d,1,100))+cuF("RSI Length",cuNum(q+"rsi",s.rsi,1,200))+cuF("Stochastic Length",cuNum(q+"st",s.st,1,200))+cuF("RSI Source",cuSel(q+"src",s.src,["close","open","high","low","hl2","hlc3","ohlc4"].map(x=>[x,x])))+cuF("Timeframe",cuSel(q+"tf",s.tf,tfs))+cuF("Wait for timeframe closes",cuChk(q+"wait",s.wait))
     +'<div class="cf"><b>Style</b></div>'+cuF(cuChk(q+"kOn",s.kOn)+" K",cuCol(q+"kCol",s.kCol)+ls("kLs"))+cuF(cuChk(q+"dOn",s.dOn)+" D",cuCol(q+"dCol",s.dCol)+ls("dLs"))
     +[["u","Upper Band"],["m","Middle Band"],["l","Lower Band"]].map(b=>cuF(cuChk(q+b[0]+"On",s[b[0]+"On"])+" "+b[1],cuCol(q+b[0]+"Col",s[b[0]+"Col"])+cuNum(q+b[0],s[b[0]],0,100))).join("")+cuF(cuChk(q+"bgOn",s.bgOn)+" Background",cuCol(q+"bg",s.bg))}
@@ -2383,7 +2322,7 @@ updateDemoNote();
 
 /* Auto refresh dihapus. CH_SIG/CH_N/arLast tetap dipakai renderArd. */
 let arLast=0;
-const arHasX=d=>!!(d&&d.R&&("smc" in d.R)&&("cp" in d.R)&&("hm" in d.R)&&("fib" in d.R));   /* data dari versi lama (sebelum SMC & chart pattern ada di server) tidak punya dua kunci ini */
+const arHasX=d=>!!(d&&d.R&&("smc" in d.R)&&("cp" in d.R)&&("hm" in d.R)&&("fib" in d.R)&&("x" in d.R));   /* data dari versi lama (sebelum SMC & chart pattern ada di server) tidak punya dua kunci ini */
 const arSig=d=>{const b=d&&d.bars||[];return b.length+":"+JSON.stringify(b[b.length-1])+":"+(arHasX(d)?"x":"-")};
 
 function boot(){
@@ -2707,32 +2646,8 @@ function alLoad(){
   alSeenLoad();
   return alReq("alertList").then(r=>{AL=r&&r.list||[];alLoaded=1;alSeenSave();alCount();alRender();setTimeout(alTick,2500)}).catch(()=>{});
 }
-function alSignals(d,a){
-  const R=d&&d.R,b=d&&d.bars;if(!R||!b||!b.length)return[];
-  const n=b.length,lo=a.cc?n-3:n-2,hi=a.cc?n-2:n-1,out=[];
-  const hit=i=>i>=lo&&i<=hi&&i>=0&&b[i];
-  (R.utKeep||[]).forEach(x=>{if(hit(x.i)){const k=x.t==="Buy"?"b":"s";if(a.sig[k])out.push({k,i:x.i})}});
-  if(a.sig.r)(R.rocks||[]).forEach(x=>{if(hit(x.i))out.push({k:"r",i:x.i})});
-  const res=out.map(o=>({k:o.k,key:o.k+":"+b[o.i][0],price:b[o.i][4]}));
-  if(a.sig.d)alDemand(R,b,lo,hi,a.m).forEach(x=>res.push(x));
-  return res;
-}
-/* Alert area Demand: zona Demand dari indikator Supply & Demand (server). Alert berbunyi saat candle MASUK zona (low <= batas atas zona, high >= batas bawah zona, close tidak menembus bawah zona),
-   bukan tiap candle selama harga berada di dalam zona. Aturan "mulai dihitung" sama dengan hitungan jumlah test zona (setelah bar ke-10 dari titik asal zona). */
-function alDemand(R,b,lo,hi,m){
-  const res=[],fin=Number.isFinite;
-  (R.zones||[]).forEach(z=>{
-    if(!z||z.type!=="D"||!fin(z.top)||!fin(z.bottom)||!b[z.left])return;
-    const inZ=i=>{const r=b[i];return !!r&&r[3]<=z.top&&r[2]>=z.bottom&&r[4]>=z.bottom};
-    for(let i=Math.max(lo,z.left+11,1);i<=hi;i++){
-      if(!b[i]||!inZ(i)||inZ(i-1))continue;
-      res.push({k:"d",key:"d:"+b[z.left][0]+":"+b[i][0],price:b[i][4],msg:"Candle masuk area DEMAND "+fmtNumA(z.bottom,m)+" \u2013 "+fmtNumA(z.top,m)+" \u00B7 harga "+fmtNumA(b[i][4],m)+(i===b.length-1&&z.tests?" \u00B7 test ke-"+z.tests:"")});
-    }
-  });
-  return res;
-}
 async function alRun(a){
-  const d=await chFetch(a.t,a.m,a.tf),sg=alSignals(d,a),seen=alSeen[a.id];
+  const r=await alReq("alertSig",{id:a.id,cid:clientId()}),sg=(r&&r.sg)||[],seen=alSeen[a.id];   /* sinyal BUY / SELL / Rocket / Demand dihitung server */
   if(!seen){alSeen[a.id]=sg.map(x=>x.key);alSeenSave();return}      /* pengecekan pertama hanya mencatat sinyal yang sudah ada, tidak membunyikan */
   const fresh=sg.filter(x=>seen.indexOf(x.key)<0);
   if(fresh.length){alSeen[a.id]=seen.concat(fresh.map(x=>x.key)).slice(-40);alSeenSave();alFire(a,fresh)}
