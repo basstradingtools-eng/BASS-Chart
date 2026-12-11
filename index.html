@@ -250,9 +250,9 @@ select{border-radius:6px 0 0 6px}
 .chsp::after{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--ln)}
 .chsp:hover,.chsp:active{background:#2962ff}
 .chleg{position:absolute;left:10px;top:6px;max-width:calc(100% - 80px);z-index:4;pointer-events:none;white-space:pre-wrap;color:var(--tx);font:12px/1.4 Calibri,Arial,sans-serif;text-shadow:0 0 3px var(--bg)}
-.chzm{position:absolute;right:78px;bottom:34px;z-index:8;display:flex;gap:4px;opacity:.55;transition:opacity .15s}
+.chzm{position:absolute;right:90px;bottom:34px;z-index:8;display:flex;gap:4px;opacity:.55;transition:opacity .15s}
 .chzm:hover{opacity:1}
-.chzm.pzb{position:absolute;right:72px;top:4px;bottom:auto;display:flex!important;opacity:.5;z-index:9}
+.chzm.pzb{position:absolute;right:84px;top:4px;bottom:auto;display:flex!important;opacity:.5;z-index:9}
 .chzm.pzb:hover{opacity:1}
 .chzm.pzb button{width:24px;height:24px;font-size:13px}
 @media(pointer:coarse){.chzm.pzb{right:56px;opacity:.7}}
@@ -445,6 +445,10 @@ body{bottom:0}
 .chrf{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 6px);bottom:2px;z-index:12;height:22px;min-width:56px;padding:0 8px;border:0;border-radius:999px;background:#f5b301;color:#0b1220;font:700 11px/22px system-ui,-apple-system,sans-serif;white-space:nowrap;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .chrf:active{background:#ffc928;transform:scale(.94)}
 @media(pointer:coarse),(max-width:700px){.chrf{display:flex}#rfBtn{display:none!important}}
+/* Keterangan "created by Ardhia": PC = pojok kanan bawah, tepat di bawah skala harga pada baris sumbu tanggal (ukuran diatur JS: crPos).
+   HP = baris tersendiri di bawah chart, tepat di bawah tombol Refresh; chart dan tombol Refresh digeser ke atas sehingga tidak ada yang bertumpuk. */
+.chcr{position:absolute;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 2px;white-space:nowrap;overflow:hidden;font:600 8px/1 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--tx);opacity:.6;pointer-events:none;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse),(max-width:700px){.chp{bottom:15px}.chrf{bottom:17px}.chcr{right:calc(env(safe-area-inset-right,0px) + 6px)!important;bottom:1px!important;width:auto!important;height:13px!important;padding:0!important;font-size:9px!important;opacity:.7}}
 </style><style>#thOv{position:fixed;inset:0;z-index:8700;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
 #thBox{width:100%;max-width:320px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:16px}
 #thBox div{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
@@ -525,7 +529,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11t","v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server."],"log":[{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":8}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11t","v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."],"log":[{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":8}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -861,12 +865,24 @@ function buildArd(d,tf){
   const wrap=mkDiv("chp"),pP=mkDiv("chpane"),sp1=mkDiv("chsp"),pS=mkDiv("chpane"),sp2=mkDiv("chsp"),pM=mkDiv("chpane");
   wrap.append(pP,sp1,pS,sp2,pM);box.appendChild(wrap);
   const W0=Math.max(100,box.clientWidth);
-  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>bcMk(LW,el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:64},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
+  const TCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);const mkChart=(el,vis)=>bcMk(LW,el,{width:W0,height:200,layout:{background:{type:"solid",color:"#0b1220"},textColor:"#b6c0d6",fontSize:TCH?11:12},grid:{vertLines:{color:"#141d31"},horzLines:{color:"#141d31"}},rightPriceScale:{borderColor:"#26324d",minimumWidth:TCH?46:76},timeScale:{borderColor:"#26324d",rightOffset:6,minBarSpacing:1.5,maxBarSpacing:28,timeVisible:chIntra(tf),secondsVisible:!1,visible:vis},crosshair:{mode:0,vertLine:{labelVisible:!1,color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"},horzLine:{color:"#9aa7c4",width:1,style:2,labelBackgroundColor:"#2a3a63"}},trackingMode:{exitMode:0},kineticScroll:{touch:!1,mouse:!1},handleScale:{mouseWheel:!0,pinch:!0,axisPressedMouseMove:{time:!0,price:!0},axisDoubleClickReset:!0},handleScroll:{mouseWheel:!0,pressedMouseMove:!1,horzTouchDrag:!1,vertTouchDrag:!1}});
   const chart=mkChart(pP,!0),chartS=mkChart(pS,!1),chartM=mkChart(pM,!1),charts=[chart,chartS,chartM];
   /* Watermark "BASS CHART": selalu di tengah area candle (di luar skala harga di kanan dan sumbu waktu di bawah), ikut ukuran panel */
   const wmEl=mkDiv("bcwm");wmEl.textContent="BASS CHART";pP.appendChild(wmEl);
   const wmPos=()=>{try{const pw=chart.priceScale("right").width()||(TCH?46:64),tb=pP.__tsh||0,w=Math.max(100,box.clientWidth)-pw;
     wmEl.style.right=pw+"px";wmEl.style.bottom=tb+"px";wmEl.style.fontSize=Math.max(22,Math.min(64,Math.round(w/12)))+"px"}catch(e){}};
+  /* Keterangan "created by Ardhia" (PC: sudut kanan bawah di bawah skala harga, sebaris dengan sumbu tanggal; HP: di bawah tombol Refresh lewat CSS) */
+  const crEl=mkDiv("chcr");crEl.textContent="created by Ardhia";box.appendChild(crEl);
+  let crCtx=null;
+  const crPos=()=>{try{
+    const o=IC.opts,lc=o.macd&&!IC.full?chartM:o.srsi&&!IC.full?chartS:chart,
+      pw=Math.round(lc.priceScale("right").width())||(TCH?46:76),th=Math.round(lc.timeScale().height())||26;
+    crEl.style.width=pw+"px";crEl.style.height=th+"px";
+    if(!crCtx)crCtx=document.createElement("canvas").getContext("2d");
+    crCtx.font="600 8px Inter,system-ui,-apple-system,Segoe UI,sans-serif";
+    const tw=crCtx.measureText(crEl.textContent).width||1,fs=Math.max(6.5,Math.min(9,Math.floor(80*(pw-6)/tw)/10));
+    crEl.style.fontSize=fs+"px";
+  }catch(e){}};
   /* Watermark "BASS Chart": fitur bawaan Lightweight Charts, digambar di belakang candle dan selalu di tengah panel harga (tidak ikut bergeser saat scroll / zoom / ubah ukuran). Opasitas 30%. */
   chart.applyOptions({watermark:{visible:!1,text:"BASS Chart",color:"rgba(182,192,214,0.03)",fontSize:Math.max(28,Math.min(88,Math.round(W0/8.5))),fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",fontStyle:"bold",horzAlign:"center",vertAlign:"center"}});
   [chartS,chartM].forEach(c=>c.applyOptions({crosshair:{horzLine:{visible:!1,labelVisible:!1}},handleScroll:{vertTouchDrag:!1},handleScale:{axisPressedMouseMove:{time:!0,price:!1},axisDoubleClickReset:!1}}));chart.applyOptions({handleScale:{axisPressedMouseMove:{time:!0,price:!1}}});
@@ -924,7 +940,7 @@ function buildArd(d,tf){
   const SP=5,FR=IC.FR=IC.FR||{s:.22,m:.22};
   let curH={p:0,s:0,m:0},curAvail=0,lastLK="";
   const layout=()=>{
-    const o=IC.opts,H=Math.max(220,box.clientHeight),Wd=Math.max(100,box.clientWidth);
+    const o=IC.opts,H=Math.max(220,wrap.clientHeight),Wd=Math.max(100,box.clientWidth);
     {const lk=H+"|"+Wd+"|"+(o.srsi&&!IC.full)+"|"+(o.macd&&!IC.full)+"|"+FR.s+"|"+FR.m;if(lk===lastLK)return;lastLK=lk}
     const vis=[{k:"p",el:pP,c:chart}];
     if(o.srsi&&!IC.full)vis.push({k:"s",el:pS,c:chartS});
@@ -937,7 +953,7 @@ function buildArd(d,tf){
     pS.style.display=sp1.style.display=o.srsi&&!IC.full?"":"none";
     pM.style.display=sp2.style.display=o.macd&&!IC.full?"":"none";
     curH={p:0,s:0,m:0};
-    try{chart.applyOptions({watermark:{fontSize:Math.max(28,Math.min(88,Math.round(Wd/8.5)))}})}catch(e){}vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});wmPos();
+    try{chart.applyOptions({watermark:{fontSize:Math.max(28,Math.min(88,Math.round(Wd/8.5)))}})}catch(e){}vis.forEach((v,i)=>{const last=i===vis.length-1;curH[v.k]=hs[i];v.el.style.height=hs[i]+"px";v.c.resize(Wd,hs[i]);v.c.applyOptions({timeScale:{visible:last}});v.el.__tsh=last?26:0});wmPos();crPos();
   };
   IC.layout=layout;
   /* Crosshair sentuh (HP): muncul lewat tekan-tahan, saat aktif chart dibekukan (hanya garis yang bergerak); ketuk sekali untuk menutup; tidak muncul saat cubit zoom. */
@@ -1315,7 +1331,7 @@ function buildArd(d,tf){
   try{IC.dw=dwInit({box:pP,chart,cs,T,R,n,key:(chCur.mk||"IDX")+"_"+String(d.ticker||chCur.t||"")+"_"+tf})}catch(e){IC.dw=null}
 
   /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar */
-  let mw=64;
+  let mw=76;
   const alignW=()=>{const o=IC.opts;let m=mw;[chart].concat(o.srsi?[chartS]:[],o.macd?[chartM]:[]).forEach(c=>{try{m=Math.max(m,c.priceScale("right").width())}catch(e){}});
     if(m>mw){mw=m;charts.forEach(c=>c.applyOptions({rightPriceScale:{minimumWidth:mw}}))}};
 
@@ -1562,7 +1578,7 @@ function buildArd(d,tf){
   }catch(e){usePrim=false;try{cs.detachPrimitive(primP)}catch(_){}try{bg.detachPrimitive(primB)}catch(_){}try{srKS.detachPrimitive(primS)}catch(_){}}
 
   /* lebar skala harga disamakan agar sumbu waktu ketiga panel sejajar (dicek berkala, bukan tiap frame) */
-  const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW();wmPos()},300);IC.alignT=alignT;
+  const alignT=setInterval(()=>{if(IC.chart!==chart){clearInterval(alignT);return}alignW();wmPos();crPos()},300);IC.alignT=alignT;
   setTimeout(()=>{if(IC.chart===chart)alignW()},60);
 
   /* Alat gambar (garis, fib, dll.) berubah karena sentuhan/klik, bukan karena data: minta gambar ulang saat ada interaksi. */
