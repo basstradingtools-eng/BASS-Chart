@@ -450,7 +450,8 @@ body{bottom:0}
 #thBox div{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 #thBox button{border:2px solid var(--ln);border-radius:8px;padding:8px 12px;cursor:pointer}#thBox button.on{border-color:var(--ac)}
 #thRow{display:none}@media (pointer:coarse){#thBtn{display:none!important}#thRow{display:flex}}</style>
-<script>(function(){
+<script>window.bcVn=n=>(1+Math.floor(n/11))+"."+n%11;
+(function(){
 /* nama: [mode, latar, panel, panel2, garis, teks, teks redup, grid chart] */
 const T={Navy:["Gelap","#0b1220","#131a2b","#1b2540","#26324d","#d6dcec","#7d89a6","#141d31"],
 Hitam:["Gelap","#000000","#0d0d0f","#1a1a1e","#2a2a30","#e6e6e6","#8a8a92","#141417"],
@@ -508,7 +509,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11n","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."],"log":[{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"ver":"1.2"}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11o","v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."],"log":[{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":3}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -602,7 +603,7 @@ function open(j){
   pend=j&&j.id||null;
   const list=unseen(j);
   document.getElementById("updT").textContent="Pembaruan tersedia";
-  document.getElementById("updSub").textContent=(j&&j.ver?"Versi "+j.ver:"Yang baru")+(j&&j.v?" · diperbarui "+j.v:"");
+  document.getElementById("updSub").textContent=(j&&j.no!=null?"Versi "+bcVn(j.no):"Yang baru")+(j&&j.v?" · diperbarui "+j.v:"");
   const ul=document.getElementById("updList");ul.textContent="";
   (list.length?list:["Perbaikan dan peningkatan."]).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});
   document.getElementById("updGo").textContent="Perbarui";
@@ -1373,7 +1374,7 @@ function buildArd(d,tf){
     ctx.save();
     try{
         if(layer==="b"&&IC.opts.sd){ /* alas tak tembus di bawah zona S/D: garis grid & cloud tidak terlihat memotong zona */
-          const ts0=chart.timeScale();ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.fillStyle="#0b1220";
+          const ts0=chart.timeScale();ctx.save();ctx.beginPath();ctx.rect(0,0,right,pb);ctx.clip();ctx.fillStyle=document.documentElement.style.getPropertyValue("--bg")||"#0b1220";
           R.zones.forEach(z=>{const y1=cs.priceToCoordinate(z.top),y2=cs.priceToCoordinate(z.bottom);if(y1===null||y2===null||Math.max(y1,y2)<0||Math.min(y1,y2)>pb)return;const xl=ts0.logicalToCoordinate(Math.max(0,Math.min(n-1,z.left))),x1=Math.max(0,xl===null?0:sn(xl)),t=sn(Math.min(y1,y2)),b=sn(Math.max(y1,y2));ctx.fillRect(x1,t,right-x1,Math.max(1/dpr,b-t))});
           ctx.restore();
         }
@@ -1405,8 +1406,8 @@ function buildArd(d,tf){
           R.zones.forEach(z=>{const y1=Y(z.top),y2=Y(z.bottom);if(y1===null||y2===null||Math.max(y1,y2)<0||Math.min(y1,y2)>pb+2)return;const x1=Math.max(0,X(z.left)),top=sn(Math.min(y1,y2)),bot=sn(Math.max(y1,y2)),hh=Math.max(px1,bot-top);
             if(bot<-2||top>pb+2)return;
             ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.30)":"rgba(0,255,255,0.30)";ctx.fillRect(x1,top,right-x1,hh);
-            ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.25)":"rgba(255,255,255,0.25)";ctx.fillRect(x1,top,right-x1,px1);ctx.fillRect(x1,top+hh-px1,right-x1,px1);ctx.fillRect(x1,top,px1,hh);
-            const ym=cr((top+top+hh)/2,px1);ctx.fillStyle="rgba(255,255,255,0.35)";ctx.fillRect(x1,ym-px1/2,right-x1,px1)});
+            ctx.fillStyle=z.type==="S"?"rgba(245,55,55,0.25)":document.documentElement.style.colorScheme==="light"?"rgba(0,130,140,0.35)":"rgba(255,255,255,0.25)";ctx.fillRect(x1,top,right-x1,px1);ctx.fillRect(x1,top+hh-px1,right-x1,px1);ctx.fillRect(x1,top,px1,hh);
+            const ym=cr((top+top+hh)/2,px1);ctx.fillStyle=document.documentElement.style.colorScheme==="light"?"rgba(19,23,34,0.30)":"rgba(255,255,255,0.35)";ctx.fillRect(x1,ym-px1/2,right-x1,px1)});
           R.bos.forEach(b=>{const y0=Y(b.mid);if(y0===null)return;const y=cr(y0,px1);ctx.strokeStyle=b.type==="S"?"rgba(245,55,55,0.55)":"rgba(0,255,255,0.55)";ctx.lineWidth=px1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(Math.max(0,X(b.left)),y);ctx.lineTo(X(b.right),y);ctx.stroke();ctx.setLineDash([])});
           ctx.restore();
         }
@@ -2532,7 +2533,7 @@ function accOpen(){
   ["accN","accN2","accO"].forEach(id=>eyeify($(id)));
   const msg=t=>{$("accMsg").textContent=t||""};
   const me=JSON.parse($("updNotes").textContent);
-  $("accVt").textContent="Versi "+me.ver+" · diperbarui "+me.v;
+  $("accVt").textContent="Versi "+bcVn(me.no)+" · diperbarui "+me.v;
   $("accVc").onclick=()=>{$("accVm").textContent="Memeriksa...";window.bcVerCheck().then(j=>{if(j.id>me.id){close();window.bcUpdShow()}else $("accVm").textContent="Sudah versi terbaru."}).catch(()=>{$("accVm").textContent="Gagal memeriksa. Cek koneksi."})};
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape"&&!/INPUT/.test((e.target||{}).tagName||""))close()};
   $("accU").value=SES.u;
