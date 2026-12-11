@@ -449,7 +449,7 @@ body{bottom:0}
 #thBox{width:100%;max-width:320px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:16px}
 #thBox div{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 #thBox button{border:2px solid var(--ln);border-radius:8px;padding:8px 12px;cursor:pointer}#thBox button.on{border-color:var(--ac)}
-#thRow{display:none}@media (pointer:coarse){#thBtn{display:none!important}#thRow{display:flex}}</style>
+#indP #thMob{display:none}@media (pointer:coarse){#thBtn{display:none!important}#indP #thMob{display:flex}}</style>
 <script>window.bcVn=n=>(1+Math.floor(n/11))+"."+n%11;
 (function(){
 /* nama: [mode, latar, panel, panel2, garis, teks, teks redup, grid chart] */
@@ -509,7 +509,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11o","v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."],"log":[{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":3}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11p","v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."],"log":[{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":4}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -522,7 +522,6 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <div id="chBar">
-  <div class="row" id="thRow"><button type="button" class="btn r" id="thMob"><i class="bi bi-palette"></i> Tema tampilan</button></div>
   <div class="row">
     <label><input type="checkbox" data-o="bb">Calm Cloud</label>
     <label><input type="checkbox" data-o="ut">Buy / Sell</label>
@@ -2021,13 +2020,13 @@ function indOpen(){
   if($("indP")){indClose();return}
   if(matchMedia("(min-width:900px)").matches){indWl=!!$("wl");wlClose();document.body.classList.add("ind-on")}
   const el=document.createElement("aside");el.id="indP";el.setAttribute("aria-label","Indikator");
-  el.innerHTML='<div class="ip-h"><b>Indikator</b><button type="button" class="wl-x" title="Tutup">&times;</button></div><div class="ip-b">'+IND.map(x=>
+  el.innerHTML='<div class="ip-h"><b>Indikator</b><button type="button" class="wl-x" title="Tutup">&times;</button></div><div class="ip-b"><button type="button" class="ip-r" id="thMob"><span class="ip-i" style="color:#f5b301;background:#f5b30122"><i class="bi bi-palette"></i></span><span class="ip-t"><b>Tema tampilan</b><small>Mode gelap dan terang</small></span></button>'+IND.map(x=>
     '<button type="button" class="ip-r" role="switch" data-k="'+x[0]+'" aria-checked="'+!!(indCb(x[0])||{}).checked+'"><span class="ip-i" style="color:'+x[2]+';background:'+x[2]+'22"><i class="bi bi-'+x[1]+'"></i></span><span class="ip-t"><b>'+esc(x[3])+'</b><small>'+esc(x[4])+'</small></span><span class="ip-sw"></span></button>').join("")
     +'<div class="ip-sum">'+$("chSum").innerHTML+'</div></div>';
   document.body.appendChild(el);
   el.querySelector(".wl-x").onclick=()=>indClose();
   el.querySelector(".ip-b").onclick=e=>{
-    const r=e.target.closest(".ip-r");if(!r)return;
+    const r=e.target.closest(".ip-r");if(!r||!r.dataset.k)return;
     const cb=indCb(r.dataset.k);if(!cb)return;
     cb.checked=!cb.checked;cb.onchange&&cb.onchange();
     r.setAttribute("aria-checked",cb.checked);el.querySelector(".ip-sum").innerHTML=$("chSum").innerHTML;
