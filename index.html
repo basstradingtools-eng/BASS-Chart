@@ -478,6 +478,9 @@ set(cur);
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn,#thMob")&&pick()});
 })();</script>
 <style>/* layar login selalu gelap */.au{--bg:#0b1220;--pn:#131a2b;--pn2:#1b2540;--ln:#26324d;--tx:#d6dcec;--mu:#7d89a6;color-scheme:dark;background-color:#0b1220;color:var(--tx)}</style>
+<style>/* nama developer: strip sendiri di bawah chart, 1 baris, tidak menimpa chart/tombol */
+#devTag{flex:none;height:14px;padding:0 calc(env(safe-area-inset-right,0px) + 8px) 0 8px;background:var(--bg);color:var(--mu);font:600 9px/14px system-ui,-apple-system,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none}
+</style>
 </head>
 <body>
 
@@ -509,7 +512,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Sembunyikan toolbar atas" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-11p","v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."],"log":[{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":4}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-11q","v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."],"log":[{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}],"no":5}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -539,6 +542,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   <div id="chSum"></div>
 </div>
 <div id="chBox"></div>
+<div id="devTag">created by Ardhia</div>
 
 <div id="auth" class="au" role="dialog" aria-modal="true" aria-labelledby="auH">
   <div class="au-card">
