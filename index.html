@@ -1840,8 +1840,8 @@ loadLwc().catch(()=>{});
 
 /* ---------- data demo (acak, deterministik per ticker) ---------- */
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
-/* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+/* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi  dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
+const DEFAULT_API="https://script.google.com/macros/s/AKfycbwFKa0he7nBpjbyoyTKx52captgRUmEym_iE10FO9rFFOziAy7cMp9j_0BbMaF_4WkW/exec";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
