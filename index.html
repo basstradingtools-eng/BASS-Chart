@@ -701,7 +701,7 @@ const GL_CAT=[
   ["Global (proksi ETF)",[["URTH","MSCI World","ETF URTH"],["ACWI","MSCI ACWI","ETF ACWI"],["EEM","MSCI Emerging Markets","ETF EEM"],["EIDO","MSCI Indonesia","ETF EIDO"]]]]},
  {n:"Komoditas",e:"🛢️",k:"KOMODITI",gr:[
   ["Energi",glCo([["CL=F","Crude Oil WTI","Minyak mentah WTI"],["BZ=F","Brent Oil","Minyak Brent"],["NG=F","Natural Gas","Gas alam"],["HO=F","Heating Oil","Heating oil"],["RB=F","RBOB Gasoline","Bensin RBOB"]])],
-  ["Logam",glCo([["GC=F","Gold","Emas"],["SI=F","Silver","Perak"],["PL=F","Platinum","Platinum"],["PA=F","Palladium","Paladium"],["HG=F","Copper","Tembaga"]])],
+  ["Logam",glCo([["XAUUSD=X","XAU/USD","Emas spot (Gold / Dolar AS)"],["GC=F","Gold","Emas"],["SI=F","Silver","Perak"],["PL=F","Platinum","Platinum"],["PA=F","Palladium","Paladium"],["HG=F","Copper","Tembaga"]])],
   ["Pertanian",glCo([["ZC=F","Corn","Jagung"],["ZW=F","Wheat","Gandum"],["ZS=F","Soybean","Kedelai"],["ZL=F","Soybean Oil","Minyak kedelai"],["ZM=F","Soybean Meal","Bungkil kedelai"],["ZO=F","Oats","Oat"],["ZR=F","Rough Rice","Beras"],["KC=F","Coffee","Kopi"],["CC=F","Cocoa","Kakao"],["SB=F","Sugar","Gula"],["CT=F","Cotton","Kapas"],["OJ=F","Orange Juice","Jus jeruk"]])],
   ["Peternakan",glCo([["LE=F","Live Cattle","Sapi hidup"],["GF=F","Feeder Cattle","Sapi feeder"],["HE=F","Lean Hogs","Babi"]])]]},
  {n:"Kripto",e:"₿",k:"KRIPTO",gr:[
@@ -718,7 +718,7 @@ GL_CAT.forEach((c,ci)=>c.gr.forEach(g=>g[1].forEach(x=>{const o={s:x[0],l:x[1],n
 /* ===== Ikon instrumen GL: bendera (indeks & FX), logo koin (kripto), lencana logam / emoji (komoditas) ===== */
 const GL_FLAG={"^JKSE":"id","^STI":"sg","^KLSE":"my","^SET.BK":"th","PSEI.PS":"ph","^N225":"jp","^HSI":"hk","000001.SS":"cn","399001.SZ":"cn","^KS11":"kr","^TWII":"tw","^AXJO":"au","^NZ50":"nz","^BSESN":"in","^NSEI":"in","^GSPC":"us","^DJI":"us","^IXIC":"us","^NDX":"us","^RUT":"us","^VIX":"us","^GSPTSE":"ca","^BVSP":"br","^MXX":"mx","^MERV":"ar","^FTSE":"gb","^GDAXI":"de","^FCHI":"fr","^STOXX50E":"eu","^STOXX":"eu","^IBEX":"es","FTSEMIB.MI":"it","^AEX":"nl","^SSMI":"ch","^BFX":"be","^OMXS30":"se","^TA125.TA":"il","^TASI.SR":"sa","^J203.JO":"za","^CASE30":"eg","EIDO":"id","DX-Y.NYB":"us"};
 const GL_CFLAG={USD:"us",EUR:"eu",GBP:"gb",JPY:"jp",CHF:"ch",AUD:"au",CAD:"ca",NZD:"nz",IDR:"id",SGD:"sg",CNY:"cn",MYR:"my",HKD:"hk",KRW:"kr",THB:"th",INR:"in",PHP:"ph",TWD:"tw",VND:"vn",TRY:"tr",ZAR:"za",MXN:"mx",BRL:"br"};
-const GL_METAL={"GC=F":["Au","#e8b923","#5a4300"],"SI=F":["Ag","#c3ccd8","#2f3a4a"],"PL=F":["Pt","#dfe5ec","#3a4658"],"PA=F":["Pd","#a9b4c2","#26313f"],"HG=F":["Cu","#c8793a","#fff"]};
+const GL_METAL={"XAUUSD=X":["Au","#e8b923","#5a4300"],"GC=F":["Au","#e8b923","#5a4300"],"SI=F":["Ag","#c3ccd8","#2f3a4a"],"PL=F":["Pt","#dfe5ec","#3a4658"],"PA=F":["Pd","#a9b4c2","#26313f"],"HG=F":["Cu","#c8793a","#fff"]};
 const GL_CEMO={"CL=F":"🛢️","BZ=F":"🛢️","NG=F":"🔥","HO=F":"🌡️","RB=F":"⛽","ZC=F":"🌽","ZW=F":"🌾","ZS=F":"🌱","ZL=F":"🌱","ZM=F":"🌱","ZO=F":"🌾","ZR=F":"🍚","KC=F":"☕","CC=F":"🍫","SB=F":"🍬","CT=F":"🧶","OJ=F":"🍊","LE=F":"🐄","GF=F":"🐂","HE=F":"🐖"};
 const tvDate=t=>{const iso=typeof t=="number"?chIso(t):String(t),d=new Date(iso.slice(0,10)+"T00:00:00Z"),M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getUTCMonth()],y="'"+iso.slice(2,4);return /^(M|3M|6M|12M)$/.test(CH_CUR_TF)?M+" "+y:"Sun Mon Tue Wed Thu Fri Sat".split(" ")[d.getUTCDay()]+" "+iso.slice(8,10)+" "+M+" "+y+(typeof t=="number"?"  "+iso.slice(11,16):"")};
 window.glImgErr=glImgErr;
