@@ -1793,14 +1793,14 @@ loadLwc().catch(()=>{});
 /* ---------- data demo (acak, deterministik per ticker) ---------- */
 /* ---------- ambil data: Apps Script penuh -> google.script.run; terpisah -> fetch ke Web App; tanpa keduanya -> demo ---------- */
 /* Bila index.html di-hosting sendiri (bukan lewat alamat script.google.com), isi DEFAULT_API dengan URL web app (.../exec) agar tiap browser langsung terhubung tanpa pengaturan manual. */
-const DEFAULT_API="https://script.google.com/macros/s/AKfycbxIQj2B-wsQ3KJVetk_uR9h0AOVFMm9nJF81y2Td0LVMxn4aEzMtULkk1nMoFW0DjLXQw/exec";
+const DEFAULT_API="__API_URL__";
 try{const u0=(LS.get("bc_api","")||"").trim();if(u0){["https://script.google.com",new URL(u0).origin,"https://script.googleusercontent.com"].filter((x,i,a)=>a.indexOf(x)===i).forEach(h=>{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)})}}catch(e){}
 function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 /* Waktu terakhir tombol Refresh ditekan: data (semua ticker) yang lebih lama dari ini diambil ulang. */
 const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
 /* ---------- server kedua (tambahan kuota): separuh ticker diambil dari sini; bila gagal otomatis kembali ke server utama ---------- */
-const API2="https://script.google.com/macros/s/AKfycbwfre1HEtGRLwlOJYMg8nIIIXoSDOD0IEgAgIqP-yttMqWyJbx113JNNuJf5zXoW6bvyA/exec";   /* tempel URL /exec proyek kedua di antara tanda kutip. Kosong = semua lewat server utama */
+const API2="__API2_URL__";
 function ke2(t,mk){if(!API2||isDemo())return false;let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%2===1}
 function req2(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),2e4);
   return fetch(url,Object.assign({cache:"no-store",signal:c.signal},opt||{})).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data}).finally(()=>clearTimeout(tm))}
