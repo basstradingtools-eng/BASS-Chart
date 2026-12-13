@@ -1792,7 +1792,20 @@ function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 /* Waktu terakhir tombol Refresh ditekan: data (semua ticker) yang lebih lama dari ini diambil ulang. */
 const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
+/* ---------- server kedua (tambahan kuota): separuh ticker diambil dari sini; bila gagal otomatis kembali ke server utama ---------- */
+const API2="https://script.google.com/macros/s/AKfycbwfre1HEtGRLwlOJYMg8nIIIXoSDOD0IEgAgIqP-yttMqWyJbx113JNNuJf5zXoW6bvyA/exec"
+function ke2(t,mk){if(!API2||isDemo())return false;let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%2===1}
+function req2(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),2e4);
+  return fetch(url,Object.assign({cache:"no-store",signal:c.signal},opt||{})).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data}).finally(()=>clearTimeout(tm))}
 function chFetch(t,mk,tf,pf){
+  if(!ke2(t,mk))return chFetch1(t,mk,tf,pf);
+  const url=API2+"?action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+"&pf=1"+(freshAge()!==""?"&age="+freshAge():"");
+  return req2(url).then(d=>{
+    if(!d||d.stale||d.limit)throw new Error("data lama");
+    if(!pf)authReq("note",{token:SES&&SES.token,t,m:mk,f:tf}).catch(()=>{});   /* tetap tercatat di Aktivitas admin */
+    return d}).catch(()=>chFetch1(t,mk,tf,pf));
+}
+function chFetch1(t,mk,tf,pf){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).chartData(t,mk,tf,clientId(),SES&&SES.token||"",!!pf,freshAge()));
   if(isDemo())return Promise.reject(new Error("Data grafik hanya dihitung & dikirim oleh server. Isi URL server dulu."));
   const key=(LS.get("bc_key","")||"").trim(),u=apiUrl();
@@ -2393,6 +2406,11 @@ function setView(v){
 const setMode=r=>setView(r?"reg":"login");
 const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION:\s*)?/,"");
 function authReq(action,args){
+  if((action==="indCfg"||action==="vpvr")&&args&&ke2(args.t,args.m))   /* indikator dihitung di server yang sama dengan datanya */
+    return req2(API2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args})}).then(r=>{if(!r||!r.ok)throw new Error("beda data");return r}).catch(()=>authReq1(action,args));
+  return authReq1(action,args);
+}
+function authReq1(action,args){
   args=args||{};
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).authApi(action,args));
   if(isDemo()){/* mode demo: tanpa server, hanya akun uji demo/demo (bukan akun asli) untuk uji tampilan */
@@ -2902,7 +2920,7 @@ function admOpen(){
       const card=(ttl,used,limit,sub)=>{const has=limit>0,pc=has?Math.min(100,Math.round(used/limit*100)):0,col=pc>=90?"#ff5c6c":pc>=70?"#ffb84d":"#3ddc97";
         return'<div style="flex:1 1 220px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"><div style="color:var(--mu);font-size:12px">'+ttl+'</div><div style="font-size:18px;font-weight:700">'+nf(used)+(has?' <span style="color:var(--mu);font-weight:400;font-size:14px">/ '+nf(limit)+'</span>':'')+'</div>'+(has?'<div style="height:6px;border-radius:3px;background:#0f1626;margin:4px 0"><div style="height:6px;border-radius:3px;width:'+pc+'%;background:'+col+'"></div></div><div style="font-size:12px;color:var(--mu)">'+pc+'% terpakai, sisa '+nf(Math.max(0,limit-used))+'</div>':'')+(sub?'<div style="font-size:11px;color:var(--mu);margin-top:2px">'+sub+'</div>':'')+'</div>'};
       if(lim&&tot&&totN&&$("admQ")){
-        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,"Total sejak dihitung: "+nf(tot.a)+" panggilan"+(totA?" (dari alert: "+nf(totA.d)+" hari ini, "+nf(totA.a)+" total)":"")+". Batas = kuota harian UrlFetch Apps Script.")+card("Pesan Telegram hari ini (semua akun)",totN.d,0,"Telegram tidak punya batas harian (hanya \u00B11 pesan/detik per chat). Total terkirim sejak dihitung: "+nf(totN.a)+" pesan.")}
+        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,(x.q2?"Server utama "+nf(tot.d-x.q2.d)+" · server kedua "+nf(x.q2.d)+" (batas "+nf(lim.satu)+" masing-masing). ":"")+"Total sejak dihitung: "+nf(tot.a)+" panggilan"+(totA?" (dari alert: "+nf(totA.d)+" hari ini, "+nf(totA.a)+" total)":"")+". Batas = kuota harian UrlFetch Apps Script.")+card("Pesan Telegram hari ini (semua akun)",totN.d,0,"Telegram tidak punya batas harian (hanya \u00B11 pesan/detik per chat). Total terkirim sejak dihitung: "+nf(totN.a)+" pesan.")}
       $("admT").innerHTML=rows.map(r=>{
         const g=r.r!=="admin",st=r.d?'<span class="st-lost">Nonaktif</span>':r.live?'<span class="st-on">Sedang aktif</span>':'<span class="st-off">Offline</span>',u=esc(r.u);
         const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
