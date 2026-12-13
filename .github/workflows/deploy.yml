@@ -1,0 +1,23 @@
+name: Deploy ke GitHub Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ganti placeholder dengan URL asli
+        run: |
+          mkdir -p dist
+          cp -r ./* dist/ 2>/dev/null || true
+          sed -i "s|__API_URL__|${{ secrets.API_URL }}|g" dist/index.html
+          sed -i "s|__API2_URL__|${{ secrets.API2_URL }}|g" dist/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
