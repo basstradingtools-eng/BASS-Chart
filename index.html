@@ -2938,11 +2938,31 @@ function admOpen(){
         return'<div style="flex:1 1 220px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"><div style="color:var(--mu);font-size:12px">'+ttl+'</div><div style="font-size:18px;font-weight:700">'+nf(used)+(has?' <span style="color:var(--mu);font-weight:400;font-size:14px">/ '+nf(limit)+'</span>':'')+'</div>'+(has?'<div style="height:6px;border-radius:3px;background:#0f1626;margin:4px 0"><div style="height:6px;border-radius:3px;width:'+pc+'%;background:'+col+'"></div></div><div style="font-size:12px;color:var(--mu)">'+pc+'% terpakai, sisa '+nf(Math.max(0,limit-used))+'</div>':'')+(sub?'<div style="font-size:11px;color:var(--mu);margin-top:2px">'+sub+'</div>':'')+'</div>'};
       if(lim&&tot&&totN&&$("admQ")){
         $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,(x.q2?"Server utama "+nf(tot.d-x.q2.d)+" · server kedua "+nf(x.q2.d)+" (batas "+nf(lim.satu)+" masing-masing). ":"")+"Total sejak dihitung: "+nf(tot.a)+" panggilan"+(totA?" (dari alert: "+nf(totA.d)+" hari ini, "+nf(totA.a)+" total)":"")+". Batas = kuota harian UrlFetch Apps Script.")+card("Pesan Telegram hari ini (semua akun)",totN.d,0,"Telegram tidak punya batas harian (hanya \u00B11 pesan/detik per chat). Total terkirim sejak dihitung: "+nf(totN.a)+" pesan.");
-        if(x.kat){const d2=x.q2?x.q2.d:0,d1=tot.d-d2,K=x.kat,td=v=>'<td style="text-align:right">'+nf(v)+'</td>';let s1=0,s2=0;
-          const br=[["Chart","chart"],["Indikator","ind"],["Harga watchlist","wl"],["Alert","alert"],["Saran ticker","saran"]].map(r=>{const u=+K.utama[r[1]]||0,v=+K.kedua[r[1]]||0;s1+=u;s2+=v;return"<tr><td>"+r[0]+"</td>"+td(u)+td(v)+td(u+v)+"</tr>"}).join("");
-          const l1=Math.max(0,d1-s1),l2=Math.max(0,d2-s2);
-          $("admQ").insertAdjacentHTML("beforeend",'<div style="flex:1 1 100%;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px"><div style="color:var(--mu)">Rincian pemakaian hari ini</div><table style="width:100%"><tr><th style="text-align:left">Kebutuhan</th><th style="text-align:right">Utama</th><th style="text-align:right">Kedua</th><th style="text-align:right">Total</th></tr>'+br
-            +"<tr><td>Belum dirinci</td>"+td(l1)+td(l2)+td(l1+l2)+"</tr><tr><td>Telegram (di luar angka kartu)</td>"+td(K.tg)+td(0)+td(K.tg)+'</tr><tr style="font-weight:700"><td>Total nyata</td>'+td(d1+K.tg)+td(d2)+td(tot.d+K.tg)+'</tr></table><div style="color:var(--mu);margin-top:4px">Batas '+nf(lim.satu||lim.server)+" per server per hari. Indikator umumnya memakai data chart yang sudah diambil, jadi angkanya wajar kecil.</div></div>")}}
+        if(x.det){const td=v=>'<td style="text-align:right">'+nf(v)+'</td>',tg=(x.kat&&x.kat.tg)||0,d2=x.q2?x.q2.d:0,d1=tot.d-d2;
+          const L={chart:"Chart (buka / refresh ticker)",ind:"Indikator kustom & VPVR",wl:"Harga watchlist",alert:"Alert (dicek dari browser)",alertbg:"Alert otomatis (trigger server)",saran:"Saran ticker",uji:"Uji dari editor Apps Script","tc:chart":"Tanpa konteks: ambil chart","tc:wl":"Tanpa konteks: ambil harga","tc:saran":"Tanpa konteks: saran ticker"},nmL=k=>L[k]||k;
+          const D1=(x.det.utama&&x.det.utama.u)||{},D2=(x.det.kedua&&x.det.kedua.u)||{},K1={},K2={},U={};
+          const addm=(D,K)=>Object.keys(D).forEach(a=>Object.keys(D[a]||{}).forEach(k=>{const v=+D[a][k]||0;K[k]=(K[k]||0)+v;U[a]=U[a]||{};U[a][k]=(U[a][k]||0)+v}));
+          addm(D1,K1);addm(D2,K2);
+          const labs=Object.keys(Object.assign({},K1,K2)).sort((a,b)=>((K1[b]||0)+(K2[b]||0))-((K1[a]||0)+(K2[a]||0)));
+          let t1=0,t2=0;
+          const br=labs.map(k=>{const u=K1[k]||0,v=K2[k]||0;t1+=u;t2+=v;return"<tr><td>"+esc(nmL(k))+"</td>"+td(u)+td(v)+td(u+v)+"</tr>"}).join("");
+          const p1=Math.max(0,d1-t1),p2=Math.max(0,d2-t2),mu='style="color:var(--mu)"';
+          const byU={};rows.forEach(r=>{byU[r.u]=r.yh?+r.yh.d||0:0});
+          if(x.sys)byU["(sistem)"]=+x.sys.d||0;
+          Object.keys(U).forEach(a=>{if(!(a in byU))byU[a]=Object.keys(U[a]).reduce((s,k)=>s+U[a][k],0)});
+          const names=Object.keys(byU).filter(a=>byU[a]>0).sort((a,b)=>byU[b]-byU[a]);
+          let sumU=0;
+          const wr=names.map(a=>{const tt=byU[a],m=U[a]||{},tr_=Object.keys(m).reduce((s,k)=>s+m[k],0),pr=Math.max(0,tt-tr_);sumU+=tt;
+            const chips=Object.keys(m).sort((p,q)=>m[q]-m[p]).map(k=>esc(nmL(k))+" "+nf(m[k])).join(" · ");
+            return"<tr><td>"+esc(a==="(sistem)"?"(sistem: tanpa akun / uji editor)":a)+"</td>"+td(tt)+td(tot.d?Math.round(tt/tot.d*100):0).replace("</td>","%</td>")+"<td>"+(chips||"-")+(pr?(chips?" · ":"")+"<span "+mu+">tercatat sebelum pelacak ini dipasang "+nf(pr)+"</span>":"")+"</td></tr>"}).join("");
+          const gone=Math.max(0,tot.d-sumU),bx='flex:1 1 100%;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px',th=(t,r)=>'<th style="text-align:'+(r?"right":"left")+'">'+t+"</th>";
+          $("admQ").insertAdjacentHTML("beforeend",'<div style="'+bx+'"><div style="color:var(--mu)">Rincian pemakaian hari ini: untuk apa</div><table style="width:100%"><tr>'+th("Kebutuhan")+th("Utama",1)+th("Kedua",1)+th("Total",1)+"</tr>"+br
+            +(p1+p2?"<tr "+mu+"><td>Tercatat sebelum pelacak rinci dipasang (hari ini saja)</td>"+td(p1)+td(p2)+td(p1+p2)+"</tr>":"")
+            +"<tr><td>Telegram (di luar angka kartu)</td>"+td(tg)+td(0)+td(tg)+'</tr><tr style="font-weight:700"><td>Total nyata</td>'+td(d1+tg)+td(d2)+td(tot.d+tg)+"</tr></table>"
+            +(p1+p2?'<div style="color:var(--mu);margin-top:4px">'+nf(p1+p2)+" panggilan hari ini terjadi sebelum pelacak rinci ini dipasang, jadi labelnya tidak bisa direkonstruksi (pemakainya tetap terlihat di tabel akun di bawah). Semua panggilan setelahnya berlabel lengkap, dan besok angka ini hilang.</div>":"")
+            +'<div style="color:var(--mu);margin-top:4px">Batas '+nf(lim.satu||lim.server)+" per server per hari. Label &quot;Tanpa konteks&quot; = ada jalur kode yang memanggil server tanpa label; itu tanda ada jalur baru yang perlu diberi nama.</div></div>"
+            +'<div style="'+bx+'"><div style="color:var(--mu)">Rincian pemakaian hari ini: siapa</div><table style="width:100%"><tr>'+th("Akun")+th("Panggilan",1)+th("Porsi",1)+th("Dipakai untuk")+"</tr>"+wr
+            +(gone?"<tr "+mu+"><td>Akun yang sudah dihapus / tidak terdaftar</td>"+td(gone)+td(tot.d?Math.round(gone/tot.d*100):0).replace("</td>","%</td>")+"<td>-</td></tr>":"")+"</table></div>")}}
       $("admT").innerHTML=rows.map(r=>{
         const g=r.r!=="admin",st=r.d?'<span class="st-lost">Nonaktif</span>':r.live?'<span class="st-on">Sedang aktif</span>':'<span class="st-off">Offline</span>',u=esc(r.u);
         const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
