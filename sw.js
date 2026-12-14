@@ -1,9 +1,9 @@
 /* BASS Chart service worker: cache cepat untuk cangkang aplikasi, pustaka grafik, ikon & logo.
    - index.html: selalu ambil versi terbaru dari server (network-first); salinan cache hanya dipakai bila offline / jaringan lambat
-   - manifest / ikon: tampil dari cache dulu, diperbarui di latar belakang (stale-while-revalidate)
+   - manifest / ikon: server dulu (maks. 2,5 detik), lalu cache; ikon tidak lagi tampil usang dan tidak hilang bila jaringan gagal
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v17';
+var VER = 'v19';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -25,7 +25,7 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-var LOGO_RE = /^https:\/\/(financialmodelingprep\.com\/image-stock\/|flagcdn\.com\/|assets\.coincap\.io\/|cdn\.jsdelivr\.net\/gh\/spothq\/|assets\.stockbit\.com\/logos\/)/;
+var LOGO_RE = /^https:\/\/(financialmodelingprep\.com\/image-stock\/|flagcdn\.com\/|assets\.coincap\.io\/|cdn\.jsdelivr\.net\/npm\/cryptocurrency-icons@|assets\.stockbit\.com\/logos\/)/;
 var LIB_RE = /^https:\/\/(cdnjs\.cloudflare\.com\/ajax\/libs\/lightweight-charts\/|cdn\.jsdelivr\.net\/npm\/(bootstrap-icons|lightweight-charts)@)/;
 var LOGO_CACHE = 'logo-v3-' + Math.floor(Date.now() / 6048e5);
 var logoCleaned = false;
@@ -43,7 +43,7 @@ function cacheFirst(e, name) {
       return c.match(r).then(function (hit) {
         if (hit) return hit;
         return fetch(r).then(function (res) {
-          if (res && (res.ok || res.type === 'opaque')) { try { c.put(r, res.clone()); } catch (err) {} }
+          if (res && res.ok) { try { c.put(r, res.clone()); } catch (err) {} }
           return res;
         });
       });
@@ -62,6 +62,27 @@ function swr(e, keyUrl) {
         }).catch(function () { return hit; });
         if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
         return net;
+      });
+    }).catch(function () { return fetch(r); })
+  );
+}
+
+/* Ikon & manifest: ambil dari server dulu agar ikon baru langsung tampil; bila lambat (> 2,5 dtk) / gagal pakai cache; bila cache kosong dan jaringan gagal, biarkan browser mencoba sendiri. */
+function assetFirst(e, keyUrl) {
+  var r = e.request;
+  e.respondWith(
+    caches.open(APP_CACHE).then(function (c) {
+      return c.match(keyUrl).then(function (hit) {
+        var net = fetch(r, { cache: 'no-cache' }).then(function (res) {
+          if (res && res.ok && res.type === 'basic') { try { c.put(keyUrl, res.clone()); } catch (err) {} }
+          return res;
+        });
+        if (!hit) return net.catch(function () { return fetch(r); });
+        e.waitUntil(net.catch(function () {}));
+        return new Promise(function (done) {
+          var t = setTimeout(function () { done(hit); }, 2500);
+          net.then(function (res) { clearTimeout(t); done(res && res.ok ? res : hit); }, function () { clearTimeout(t); done(hit); });
+        });
       });
     }).catch(function () { return fetch(r); })
   );
@@ -136,7 +157,7 @@ self.addEventListener('fetch', function (e) {
     networkFirst(e, u.origin + path);
     return;
   }
-  if (/\.(png|ico|svg|json)$/.test(path)) { swr(e, url); }
+  if (/\.(png|ico|svg|json)$/.test(path)) { assetFirst(e, url); }
 });
 
 self.addEventListener('notificationclick', function (e) {
