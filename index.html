@@ -114,15 +114,12 @@ select{border-radius:6px 0 0 6px}
 #rtBtn{color:#fff!important;font-weight:600;letter-spacing:.01em;border:1px solid #e0525d!important;background:linear-gradient(180deg,#b9303b,#8c1d27)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.35);transition:background .2s,border-color .2s,box-shadow .2s}
 #rtBtn:hover{filter:brightness(1.1)}
 #rtBtn[data-s="live"],#rtBtn[data-s="idle"]{border-color:#3fcf93!important;background:linear-gradient(180deg,#19a068,#0e7a4b)!important}
-#rtBtn[data-s="wait"]{border-color:#f5a64a!important;background:linear-gradient(180deg,#e8892a,#c26a12)!important;animation:rtPulseO 1.8s ease-out infinite}
-#rtBtn[data-s="wait"] i{animation:rtDot 1.8s ease-in-out infinite}
 #rtBtn[data-s="live"]{animation:rtPulse 1.8s ease-out infinite}
 #rtBtn[data-s="live"] i{animation:rtDot 1.8s ease-in-out infinite}
 @keyframes rtPulseO{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 0 rgba(251,146,60,.6)}70%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 9px rgba(251,146,60,0)}}
 @keyframes rtPulse{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 0 rgba(52,211,153,.65)}70%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 9px rgba(52,211,153,0)}}
 @keyframes rtDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.18)}}
-@media (prefers-reduced-motion:reduce){#rtBtn,#rtBtn[data-s="live"],#rtBtn[data-s="wait"],#rtBtn[data-s="live"] i,#rtBtn[data-s="wait"] i{animation:none}}
-.btn.on,.btn.active{background:var(--ac);border-color:var(--ac);color:#fff}
+@media (prefers-reduced-motion:reduce){#rtBtn,#rtBtn[data-s="live"],.btn.on,.btn.active{background:var(--ac);border-color:var(--ac);color:#fff}
 .sp{flex:1}
 #chBar{flex:none;padding:6px 12px;border-bottom:1px solid var(--ln);background:var(--pn)}
 #chBar .row{display:flex;flex-wrap:wrap;gap:6px 16px}
@@ -3339,8 +3336,8 @@ function actOpen(){
   let on=LS.get("bc_rt","0")==="1",E=null,eBusy=0,msg=null,beat=0,drawn=null,sig="",at=0,aBusy=0;
   const BASE={},ALB={},btn=$("rtBtn"),lbl=btn.querySelector(".lbl");
   const isAdm=()=>!!SES&&SES.role==="admin",isAuth=()=>!!SES&&(isAdm()||!!SES.rt),active=()=>on&&isAuth()&&Date.now()-beat<15e3;
-  const paint=()=>{const l=active(),onn=on&&isAuth();btn.dataset.s=!onn?"":chCur.mk!=="IDX"?"idle":l?"live":"wait";
-    lbl.textContent=!onn?"Realtime OFF":btn.dataset.s==="wait"?"Mencari Server":"Realtime ON"};
+  const paint=()=>{const l=active(),onn=on&&isAuth();btn.dataset.s=!onn?"":l&&chCur.mk==="IDX"?"live":"idle";
+    lbl.textContent=onn?"Realtime ON":"Realtime OFF"};
   function denied(){
     if(document.getElementById("rtOv"))return;
     const ov=document.createElement("div");ov.id="rtOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
@@ -3467,7 +3464,7 @@ function actOpen(){
     }catch(e){want=null;pushLp=0;btn.title="Meneruskan ke HP gagal: "+e.message}finally{pushBusy=0;if(pushLp&&!want)setTimeout(relayPush,30)}
   }
   async function relayPull(){
-    if(pullBusy||(isAdm()&&local())||document.hidden||Date.now()-born<4e3||chCur.mk!=="IDX"||!chCur.t||Date.now()-pullAt<(pullErr?3e3:pullLp?0:3e3))return;
+    if(pullBusy||(isAdm()&&local())||Date.now()-born<4e3||chCur.mk!=="IDX"||!chCur.t||Date.now()-pullAt<(pullErr?3e3:pullLp?0:3e3))return;
     pullBusy=1;pullAt=Date.now();
     try{
       const code=chCur.t,list=FAV.concat(RECENT).filter(x=>x.m==="IDX").map(x=>x.t);
@@ -3482,15 +3479,25 @@ function actOpen(){
       }
     }catch(e){pullErr=1;pullH="";btn.title="Data dari laptop gagal diambil: "+e.message;if(/SESSION/.test(e.message))showAuth(sesMsg(e));else if(/Akses ditolak/.test(e.message))pingNow()}finally{pullBusy=0;if(pullLp&&!pullErr)setTimeout(relayPull,40)}
   }
+  /* titipkan sesi admin ke extension: saat jendela ini ditutup, extension yang meneruskan data ke server */
+  const titip=()=>{
+    if(!SES||!isAdm()||!local()||GAS)return;
+    window.postMessage(on?{source:"bass-page",type:"relay",cfg:{api:apiUrl(),key:(LS.get("bc_key","")||"").trim(),token:SES.token}}:{source:"bass-page",type:"relay",cfg:null},location.origin);
+  };
+  $("outBtn").addEventListener("click",()=>window.postMessage({source:"bass-page",type:"relay",cfg:null},location.origin));
   const relay=()=>{if(!on||!isAuth())return;relayPush();relayPull()};
   /* detak dari Web Worker: tidak diperlambat saat tab laptop di belakang / diminimalkan */
-  let beatW=null;try{beatW=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(1),1000)"],{type:"text/javascript"})));beatW.onmessage=relay}catch(e){}
-  if(!beatW)setInterval(relay,1000);
+  let beatW=null;try{beatW=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(1),1000)"],{type:"text/javascript"})));beatW.onmessage=()=>{ask();relay()}}catch(e){}
+  if(!beatW)setInterval(()=>{ask();relay()},1000);
+  /* kembali ke app (HP bangun, pindah window, internet tersambung lagi): ambil data saat itu juga */
+  const bangun=()=>{if(document.hidden)return;pullAt=0;pullErr=0;pullH="";ask();relay()};
+  for(const ev of ["focus","pageshow","online"])addEventListener(ev,bangun);
+  document.addEventListener("visibilitychange",bangun);
   /* izin dicabut saat sedang dipakai: kembali ke chart biasa */
   let dulu=!1;
   const cekIzin=()=>{const kini=isAuth();if(dulu&&!kini&&SES){msg=null;beat=0;sig="";shown=null;if(chCur.t)renderArd()}dulu=kini};
-  const ask=()=>{cekIzin();paint();if(on&&isAuth()&&chCur.t)window.postMessage({source:"bass-page",type:"watch",code:chCur.t},"*")};
-  setInterval(ask,1000);setInterval(alerts,3000);
+  const ask=()=>{cekIzin();paint();titip();if(on&&isAuth()&&chCur.t)window.postMessage({source:"bass-page",type:"watch",code:chCur.t},"*")};
+  setInterval(alerts,3000);
 })();
 })();
 </script>
