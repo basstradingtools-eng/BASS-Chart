@@ -3445,10 +3445,10 @@ function actOpen(){
   });
   /* ---- Chart Realtime di HP ----
      Laptop (ada extension) meneruskan bar 1 menit & harga ke server; HP (tanpa extension) mengambilnya lalu memakai mesin yang sama. */
-  let localAt=0,want=null,pushBusy=0,pullBusy=0,pushAt=0,pullAt=0;
+  let localAt=0,want=null,pushBusy=0,pullBusy=0,pushAt=0,pullAt=0,pushLp=0,pullLp=0,pullH="",pullCode="",pullErr=0;
   const born=Date.now(),local=()=>Date.now()-localAt<15e3;
   async function relayPush(){
-    if(pushBusy||!isAdm()||!local()||!chCur.t||Date.now()-pushAt<(want?2500:1e4))return;
+    if(pushBusy||!isAdm()||!local()||!chCur.t||Date.now()-pushAt<(want?1e3:pushLp?0:1e4))return;   /* server baru: saat belum ada peminta, server menahan jawaban (long poll) sehingga permintaan tamu langsung diketahui */
     pushBusy=1;pushAt=Date.now();
     try{
       const codes=want?Object.keys(want.codes):[],list=want?Object.keys(want.list).concat(codes):[],bars={},px={};
@@ -3458,20 +3458,24 @@ function actOpen(){
         seen=Math.max(seen,d.beat||0);if(codes.length)bars[c]=d.bars;
         for(const k of list)if(d.px&&d.px[k])px[k]=d.px[k];
       }
-      if(seen){const r=await authReq("rtPush",{token:SES.token,age:Math.max(0,Date.now()-seen),bars,px});want=r&&r.want||null}
-    }catch(e){want=null;btn.title="Meneruskan ke HP gagal: "+e.message}finally{pushBusy=0}
+      if(seen){const r=await authReq("rtPush",{token:SES.token,age:Math.max(0,Date.now()-seen),bars,px,w:want?0:4000});want=r&&r.want||null;pushLp=r&&r.lp?1:0}
+    }catch(e){want=null;pushLp=0;btn.title="Meneruskan ke HP gagal: "+e.message}finally{pushBusy=0;if(pushLp&&!want)setTimeout(relayPush,30)}
   }
   async function relayPull(){
-    if(pullBusy||(isAdm()&&local())||document.hidden||Date.now()-born<4e3||chCur.mk!=="IDX"||!chCur.t||Date.now()-pullAt<3e3)return;
+    if(pullBusy||(isAdm()&&local())||document.hidden||Date.now()-born<4e3||chCur.mk!=="IDX"||!chCur.t||Date.now()-pullAt<(pullErr?3e3:pullLp?0:3e3))return;
     pullBusy=1;pullAt=Date.now();
     try{
       const code=chCur.t,list=FAV.concat(RECENT).filter(x=>x.m==="IDX").map(x=>x.t);
-      const r=await authReq("rtPull",{token:SES.token,code,list});
-      if(!(isAdm()&&local())&&on&&isAuth()&&r&&r.age!=null){
-        beat=Date.now()-r.age;msg={code:r.code,bars:r.bars||[],px:r.px||{},beat};
-        paint();prices();chartTick().catch(x=>{btn.title="Realtime gagal: "+x.message});
+      if(code!==pullCode){pullCode=code;pullH=""}
+      /* server baru: menunggu sampai ada data berubah lalu mengirimnya seketika (long poll); h = sidik data yang sudah dipegang, bila sama server hanya membalas penanda kecil */
+      const r=await authReq("rtPull",{token:SES.token,code,list,w:3500,h:pullH});
+      pullErr=0;pullLp=r&&r.lp?1:0;
+      if(!(isAdm()&&local())&&on&&isAuth()&&r&&r.age!=null&&r.code===chCur.t){
+        beat=Date.now()-r.age;
+        if(r.same&&msg&&msg.code===r.code){msg.beat=beat;paint()}
+        else{pullH=r.h||"";msg={code:r.code,bars:r.bars||[],px:r.px||{},beat};paint();prices();chartTick().catch(x=>{btn.title="Realtime gagal: "+x.message})}
       }
-    }catch(e){btn.title="Data dari laptop gagal diambil: "+e.message;if(/SESSION/.test(e.message))showAuth(sesMsg(e));else if(/Akses ditolak/.test(e.message))pingNow()}finally{pullBusy=0}
+    }catch(e){pullErr=1;pullH="";btn.title="Data dari laptop gagal diambil: "+e.message;if(/SESSION/.test(e.message))showAuth(sesMsg(e));else if(/Akses ditolak/.test(e.message))pingNow()}finally{pullBusy=0;if(pullLp&&!pullErr)setTimeout(relayPull,40)}
   }
   const relay=()=>{if(!on||!isAuth())return;relayPush();relayPull()};
   /* detak dari Web Worker: tidak diperlambat saat tab laptop di belakang / diminimalkan */
