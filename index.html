@@ -559,7 +559,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
   <button type="button" class="btn r" id="mkBtn" title="Indeks dunia, komoditas, kripto &amp; mata uang"><i class="bi bi-globe2"></i><span class="lbl">Pasar</span></button>
   <button type="button" class="btn r alb" id="alBtn" style="display:none" title="Pasang alert sinyal BUY / SELL / Rocket"><i class="bi bi-bell"></i><span class="lbl">Alert</span><span class="alc" id="alCnt" hidden></span></button>
-  <button type="button" class="btn r" id="rtBtn" title="Chart Realtime (extension BASS Live)"><i class="bi bi-broadcast"></i><span class="lbl">Realtime OFF</span></button>
+  <button type="button" class="btn r" id="rtBtn" title="Chart Realtime (extension BASS Live)"><i class="rti" style="display:inline-flex"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707m2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708m5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708m2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></i><span class="lbl">Realtime OFF</span></button>
   <button type="button" class="btn r" id="rfBtn" style="display:none" title="Refresh chart (ambil data terbaru)"><i class="bi bi-arrow-clockwise"></i><span class="lbl">Refresh</span></button>
   <button type="button" class="btn r" id="thBtn" title="Tema tampilan"><i class="bi bi-palette"></i><span class="lbl">Tema</span></button>
   <span class="sp"></span>
@@ -3089,7 +3089,6 @@ function accOpen(){
     '<label>Password saat ini (wajib)</label><input type="password" id="accO" maxlength="64" autocomplete="current-password" style="flex-basis:100%" required>'+
     '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div><div id="accVer" style="border-top:1px solid #2a3a63;margin-top:10px;padding-top:10px;font-size:12px"><div id="accVt"></div><button type="button" class="btn r" id="accVc" style="margin-top:8px">Cek pembaruan</button> <span id="accVm"></span></div></div>';
   document.body.appendChild(ov);
-  if(SES.role==="admin"){$("accF").style.display="none";ov.querySelector("h3").textContent="Akun: "+SES.u}
   ["accN","accN2","accO"].forEach(id=>eyeify($(id)));
   const msg=t=>{$("accMsg").textContent=t||""};
   const me=JSON.parse($("updNotes").textContent);
@@ -3279,6 +3278,7 @@ function actOpen(){
   let tab="",lastR=null;
   const mut=t=>'<span style="color:var(--mu)">'+t+"</span>";
   const liveTbl=(r,list,showU)=>list.length?'<div class="adm-wrap"><table><thead><tr>'+(showU?"<th>Pengguna</th>":"")+"<th>Sedang membuka</th><th>Sejak</th><th>Login</th></tr></thead><tbody>"+list.map(x=>"<tr>"+(showU?"<td><b>"+esc(x.u)+"</b></td>":"")+"<td>"+(x.t?chip(x):mut("belum membuka ticker"))+"</td><td>"+(x.at?esc(ago(r.now,x.at)):"-")+"</td><td>"+esc(fdt(x.i))+"</td></tr>").join("")+"</tbody></table></div>":"";
+  const rnTbl=r=>{const L=r.rn||[];return L.length?'<h4 style="margin:16px 0 6px;font-size:14px;color:#f5a64a">Perubahan username ('+L.length+')</h4><div class="adm-wrap"><table><thead><tr><th>Waktu</th><th>Peran</th><th>Username lama (as is)</th><th>Username baru (to be)</th></tr></thead><tbody>'+L.map(x=>"<tr><td>"+esc(fdt(x.at))+" "+mut("("+esc(ago(r.now,x.at))+")")+"</td><td>"+esc(x.r||"tamu")+"</td><td><b>"+esc(x.f)+"</b></td><td><b>"+esc(x.t)+"</b></td></tr>").join("")+"</tbody></table></div>":""};
   const evTbl=(r,list,showU)=>list.length?'<h4 style="margin:16px 0 6px;font-size:14px;color:#ff8a98">Peringatan login di perangkat lain ('+list.length+')</h4><div class="adm-wrap" style="max-height:30vh;overflow-y:auto"><table><thead><tr><th>Waktu</th>'+(showU?"<th>Akun</th>":"")+"<th>Perangkat baru</th><th>Perangkat lama</th><th>Keterangan</th></tr></thead><tbody>"+list.map(x=>"<tr><td>"+esc(fdt(x.at))+" "+mut("("+esc(ago(r.now,x.at))+")")+"</td>"+(showU?"<td><b>"+esc(x.u)+"</b></td>":"")+"<td>"+esc(x.nd||"-")+"</td><td>"+esc(x.od||"-")+"</td><td>"+(x.lv?'<span class="st-lost">Perangkat lama sedang aktif, otomatis dikeluarkan</span>':'<span class="st-off">Sesi lama dicabut</span>')+"</td></tr>").join("")+"</tbody></table></div>":"";
   const popular=rows=>{
     const cnt={};rows.forEach(x=>{const k=x.t+" · "+x.m;cnt[k]=(cnt[k]||0)+1});
@@ -3298,7 +3298,7 @@ function actOpen(){
     const hs=$("actHist"),sc=hs?hs.scrollTop:0;
     let h;
     if(!tab){
-      h='<h4 style="margin:4px 0 6px;font-size:14px">Sedang aktif sekarang ('+live.length+")</h4>"+(liveTbl(r,live,!0)||mut("Tidak ada pengguna aktif."))+evTbl(r,r.ev||[],!0)+popular(r.rows)+hist(r,r.rows,!0);
+      h='<h4 style="margin:4px 0 6px;font-size:14px">Sedang aktif sekarang ('+live.length+")</h4>"+(liveTbl(r,live,!0)||mut("Tidak ada pengguna aktif."))+rnTbl(r)+evTbl(r,r.ev||[],!0)+popular(r.rows)+hist(r,r.rows,!0);
     }else{
       const mine=live.filter(x=>x.u===tab),rows=r.rows.filter(x=>x.u===tab);
       h='<h4 style="margin:4px 0 6px;font-size:14px">Status '+esc(tab)+"</h4>"+(liveTbl(r,mine,!1)||mut("Tidak sedang aktif."+(lastAt[tab]?" Terakhir membuka ticker "+esc(ago(r.now,lastAt[tab]))+".":"")))+evTbl(r,(r.ev||[]).filter(x=>x.u===tab),!1)+popular(rows)+hist(r,rows,!1);
@@ -3309,7 +3309,7 @@ function actOpen(){
   const load=()=>authReq("activity",{token:SES&&SES.token}).then(r=>{
     $("actMsg").textContent="";$("actUp").textContent="diperbarui "+new Date(r.now).toLocaleTimeString("id-ID",{hour12:!1});
     lastR=r;render();
-    const mx=(r.ev||[]).reduce((m,x)=>Math.max(m,x.at),0);if(mx)LS.set("bc_evseen",String(mx));$("actBtn").classList.remove("alert");
+    const mx=(r.ev||[]).concat(r.rn||[]).reduce((m,x)=>Math.max(m,x.at),0);if(mx)LS.set("bc_evseen",String(mx));$("actBtn").classList.remove("alert");
   }).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e));else $("actMsg").textContent=sesMsg(e)});
   $("actTabs").onclick=e=>{const b=e.target.closest("button[data-u]");if(!b)return;tab=b.dataset.u;render()};
   $("actX").onclick=close;$("actR").onclick=load;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
