@@ -3,7 +3,7 @@
    - manifest / ikon: server dulu (maks. 2,5 detik), lalu cache; ikon tidak lagi tampil usang dan tidak hilang bila jaringan gagal
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v19';
+var VER = 'v20';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -152,6 +152,7 @@ self.addEventListener('fetch', function (e) {
   if (u.origin !== self.location.origin) return;
   var path = u.pathname;
   if (/\/sw\.js$/.test(path)) return;
+  if (/\/(lightweight-charts\.js|bootstrap-icons\.(css|woff2?))$/.test(path)) { cacheFirst(e, LIB_CACHE); return; }
 
   if (r.mode === 'navigate') {                       // halaman utama: ?t=...&tf=... memakai salinan yang sama
     networkFirst(e, u.origin + path);
