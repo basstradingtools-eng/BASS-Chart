@@ -3,7 +3,7 @@
    - manifest / ikon: tampil dari cache dulu, diperbarui di latar belakang (stale-while-revalidate)
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v15';
+var VER = 'v16';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
