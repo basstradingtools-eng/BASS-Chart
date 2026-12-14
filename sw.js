@@ -3,17 +3,25 @@
    - manifest / ikon: tampil dari cache dulu, diperbarui di latar belakang (stale-while-revalidate)
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v12';
+var VER = 'v14';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
+      // perangkat yang masih memakai versi sebelum ada pembaruan otomatis (cache app-v13 ke bawah)
+      var lama = ks.some(function (k) { var m = /^app-v(\d+)$/.exec(k); return !!m && Number(m[1]) < 14; });
       return Promise.all(ks.map(function (k) {
         if ((k.indexOf('app-') === 0 && k !== APP_CACHE) || (k.indexOf('lib-') === 0 && k !== LIB_CACHE)) return caches.delete(k);
-      }));
-    }).then(function () { return self.clients.claim(); })
+      })).then(function () { return self.clients.claim(); }).then(function () {
+        if (!lama) return;
+        // Sekali saja: muat ulang jendela yang masih terbuka dengan kode lama. Sengaja tidak ditunggu (navigasi menunggu aktivasi selesai).
+        self.clients.matchAll({ type: 'window' }).then(function (cs) {
+          cs.forEach(function (c) { if (c.navigate) c.navigate(c.url).catch(function () {}); });
+        });
+      });
+    })
   );
 });
 
@@ -62,21 +70,34 @@ function swr(e, keyUrl) {
 /* Halaman utama: server dulu (no-cache = selalu dicek ulang, 304 bila tidak berubah). Lebih dari 3,5 detik / offline: pakai salinan cache. */
 function networkFirst(e, keyUrl) {
   var r = e.request;
+  var lama;
   var net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
     if (res.redirected) return fetch(r);
     if (res.ok && res.type === 'basic') {
       var copy = res.clone();
-      e.waitUntil(caches.open(APP_CACHE).then(function (c) { return c.put(keyUrl, copy); }).catch(function () {}));
+      e.waitUntil(caches.open(APP_CACHE).then(function (c) { return lama.then(function () { return c.put(keyUrl, copy); }); }).catch(function () {}));
     }
     return res;
   });
-  e.waitUntil(net.catch(function () {}));
+  var cached = caches.open(APP_CACHE).then(function (c) { return c.match(keyUrl); }).catch(function () {});
+  lama = cached.then(function (hit) { return hit ? hit.clone().text() : null; });   // isi salinan lama, dibaca sebelum ditimpa
+  var pakaiCache = false, selesai;
+  var dijawab = new Promise(function (ok) { selesai = ok; });
+  /* Bila yang tampil salinan cache lalu server ternyata punya versi lain: beri tahu halaman ("app-updated"). */
+  e.waitUntil(Promise.all([net.then(function (res) { return res.ok && res.type === 'basic' ? res.clone().text() : null; }), lama, dijawab]).then(function (a) {
+    if (!pakaiCache || a[0] === null || a[0] === a[1]) return;
+    return (e.resultingClientId ? self.clients.get(e.resultingClientId) : Promise.resolve()).then(function (cl) {
+      if (cl) cl.postMessage({ type: 'app-updated' });
+    });
+  }).catch(function () {}));
   e.respondWith(
-    caches.open(APP_CACHE).then(function (c) { return c.match(keyUrl); }).catch(function () {}).then(function (hit) {
-      if (!hit) return net;
+    cached.then(function (hit) {
+      if (!hit) { selesai(); return net; }
       return new Promise(function (done) {
-        var t = setTimeout(function () { done(hit); }, 3500);
-        net.then(function (res) { clearTimeout(t); done(res.ok ? res : hit); }, function () { clearTimeout(t); done(hit); });
+        var sudah = false;
+        function jawab(res) { if (sudah) return; sudah = true; clearTimeout(t); pakaiCache = res === hit; done(res); selesai(); }
+        var t = setTimeout(function () { jawab(hit); }, 3500);
+        net.then(function (res) { jawab(res.ok ? res : hit); }, function () { jawab(hit); });
       });
     })
   );
