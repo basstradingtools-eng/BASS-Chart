@@ -131,7 +131,8 @@ function needRt(){
  o.innerHTML='<div class="lim-box" style="max-width:380px"><h3>Mover Detector</h3><p>Nyalakan dulu mode Realtime (tombol Realtime sampai berwarna hijau).</p><button type="button" class="btn r on">Mengerti</button></div>';
  o.onclick=e=>{if(e.target===o||e.target.closest('button'))o.remove()};document.body.appendChild(o);
 }
-const admin=()=>{try{const s=B().ses&&B().ses();return !!s&&(s.role==='admin'||!!s.mv)}catch(e){return false}};   // admin, atau tamu yang saklarnya ON
+const ses=()=>{try{if(B().ses)return B().ses()}catch(e){}try{return JSON.parse(localStorage.getItem('bc_ses')||'null')}catch(e){return null}};   // cadangan: sesi tersimpan di browser
+const admin=()=>{try{const s=ses();if(s&&(s.role==='admin'||!!s.mv))return true;const a=document.getElementById('admBtn');return !!(a&&a.style.display!=='none')}catch(e){return false}};   // admin, atau tamu yang saklarnya ON (tombol Admin hanya tampil untuk admin)   // admin, atau tamu yang saklarnya ON
 function locked(){
  if(document.getElementById('mvOv'))return;
  const o=document.createElement('div');o.id='mvOv';o.className='lim-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','mvOvT');
