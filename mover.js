@@ -215,7 +215,9 @@ document.head.appendChild(css);
 const b=document.createElement('button');b.type='button';b.className='btn r';b.id='mvBtn';b.textContent='Mover Detector';b.onclick=open;
 const rt=document.getElementById('rtBtn');
 if(rt){rt.after(b);
- const sync=()=>{b.style.display=rt.style.display;b.dataset.s=rtOn()?'on':'';if(!rtOn())close()};sync();
+ /* Warna tombol: MERAH bila saklarnya OFF (Realtime OFF, atau saklar Mover akun ini OFF); HIJAU hanya bila keduanya ON */
+ const sync=()=>{b.style.display=rt.style.display;const on=rtOn()&&admin();if((b.dataset.s==='on')!==on)b.dataset.s=on?'on':'';if(!rtOn())close()};sync();
  new MutationObserver(sync).observe(rt,{attributes:true,attributeFilter:['style','data-s']});
+ setInterval(sync,1000);   // saklar Mover per akun bisa berubah dari Panel Admin (lewat ping), jadi dicek berkala
  new MutationObserver(()=>{if(box&&!popOn()&&!box.classList.contains('float')&&document.body.classList.contains('wl-on'))close()}).observe(document.body,{attributes:true,attributeFilter:['class']})}
 })();

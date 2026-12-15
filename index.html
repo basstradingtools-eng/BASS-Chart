@@ -93,6 +93,7 @@ select{border-radius:6px 0 0 6px}
 .sg .cp.m{background:var(--pn2);color:#8fb4ff;border-color:#2f4f93}
 .sg .cp.s{background:var(--ln);color:var(--tx);border-color:var(--ln)}
 .sg-note{white-space:nowrap;padding:6px 10px;color:var(--mu);font-size:12px}
+.sg-nf{color:#ff8a80;font-weight:600}
 .sg .rc-tk{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.sg .rc-b{justify-content:flex-start;flex-wrap:wrap;gap:4px}.sg .rc-px .mk{margin:0}
 .sg-h{padding:6px 10px 4px;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .sg .rc-px{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.sg .rc-pp{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
@@ -446,6 +447,12 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .lim-box .alh-x{float:none;background:transparent;border:0;color:var(--mu);width:28px;height:28px;padding:0;cursor:pointer;font-size:12px;border-radius:50%}
 .lim-box .alh-x:hover{background:var(--pn2);color:var(--tx)}
 .al-t.b{border-left-color:#089981}.al-t.s{border-left-color:#f23645}.al-t.r{border-left-color:#ff9800}
+.al-t{--ac:#7c8db5;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),transparent 55%),rgba(12,18,32,.74);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.16);border-left:4px solid var(--ac);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);color:#fff;font-size:14px;line-height:1.35;gap:3px;padding:11px 14px;letter-spacing:.1px}
+.al-t b{font-size:14.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.al-t span{color:rgba(255,255,255,.94);font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.al-t.b{--ac:#12c29f}.al-t.s{--ac:#ff4d5e}.al-t.r{--ac:#ffa726}.al-t.d{--ac:#4d9bff}
+.al-tx{color:rgba(255,255,255,.7)}.al-tx:hover{background:rgba(255,255,255,.16);color:#fff}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.al-t{background:rgba(12,18,32,.92)}}
 .dtpill{position:absolute;bottom:3px;z-index:9;display:flex;gap:6px;align-items:center;white-space:nowrap;padding:3px 12px;border-radius:999px;background:linear-gradient(135deg,#3b7bff,#1d43b8);border:1px solid #7ea6ff;color:#fff;font-size:12px;font-weight:600;box-shadow:0 3px 12px #2962ff66;pointer-events:none}
 .dtpill[hidden]{display:none}
 #wl{position:fixed;inset:0;z-index:8400;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
@@ -736,7 +743,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Tampilkan semua tombol toolbar" aria-expanded="false"><i class="bi bi-chevron-down"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-15f","no":26,"v":"15 Des 2026","n":["Note: ukuran sheet kini bisa diubah dengan menarik border mana pun (atas, bawah, kiri, kanan) atau sudutnya. Di HP tekan-tahan di border lalu geser.","Split Layout (PC): klik ikon note sekali membuka note layout 1, klik lagi membuka note layout 2, dan seterusnya. Setelah semua layout terbuka, klik berikutnya menutup semuanya. Tiap layout memakai note sesuai ticker-nya."],"log":[{"id":"2026-12-15e","no":25,"v":"15 Des 2026","n":["Note baru: ikon note di toolbar gambar / measurement membuka sheet kecil per ticker. Bisa dipindah (tarik judul), diubah ukurannya, dan dikunci / dibuka posisinya. Isi note tersimpan per akun dan ikut ke HP dan PC.","Tombol All Note di toolbar atas (HP dan PC) menampilkan semua note milik akun Anda; ketuk satu untuk membuka chart dan note-nya.","Jendela Layout kini hanya berisi jenis layout, satu baris per jumlah grafik. Tombol Layout menampilkan ikon layout yang sedang dipilih.","Pesan \"Kuota harian SERVER habis\" diganti menjadi pesan gangguan server yang mengarahkan logout-login, cek pembaruan di Akun, atau hubungi admin."]},{"id":"2026-12-15d","no":24,"v":"15 Des 2026","n":["HP: toolbar atas dirapikan, tidak ada lagi baris kosong. Tombol panah ikut baris terakhir dan semua tombol melebar mengisi baris.","Favorit: bisa diurutkan (A-Z, Z-A, % tertinggi / terendah, harga tertinggi / terendah, Chg terbesar / terkecil, urutan saya / terbaru) dan difilter per kategori (Saham ID, Saham US, Kripto, Indeks, Komoditas, Mata uang) serta naik / turun / tetap. Judul kolom juga bisa diketuk untuk mengurutkan.","Alert: tab baru \"Alert berbunyi\" di jendela Alert berisi riwayat ticker yang sudah berbunyi (ketuk untuk membuka chart, tombol X untuk menghapus, Hapus semua).","Alert yang muncul di layar: di HP geser ke kiri / kanan untuk menutup, di PC ada tombol X kecil.","Angka di tombol Alert kini = jumlah alert yang sudah berbunyi dan belum dilihat (bukan jumlah ticker yang dipasang alert), sama di HP dan PC."]},{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."]},{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-15i","no":29,"v":"15 Des 2026","n":["[admin] Harga watchlist tidak lagi dilayani server utama untuk semua akun, termasuk admin (hanya server tambahan). Bila server tambahan belum dipasang, setel Script property WL_UTAMA = 1 di server utama."],"log":[{"id":"2026-12-15h","no":28,"v":"15 Des 2026","n":["Pencarian ticker lebih cepat: saran muncul lebih singkat menunggu, dan data harga mulai dimuat sejak kode diketik.","Ticker langsung terbuka otomatis begitu kode yang diketik cocok, tanpa perlu menekan Enter atau memilih saran.","Bila ticker tidak ada, tampil \"Emiten tidak ditemukan\" seketika, tanpa menunggu pemuatan data gagal."]},{"id":"2026-12-15g","no":27,"v":"15 Des 2026","n":["Alert tidak lagi berulang: sinyal hanya dikirim sekali saat benar-benar baru muncul (kunci per candle + penyaring duplikat).","Hubungkan Telegram jauh lebih cepat: tautan disiapkan di muka, cukup satu ketukan lalu Start; status terhubung terdeteksi otomatis.","Pop up alert di HP dan PC kini transparan (kaca buram) dengan tulisan putih yang jelas."]},{"id":"2026-12-15f","no":26,"v":"15 Des 2026","n":["Note: ukuran sheet kini bisa diubah dengan menarik border mana pun (atas, bawah, kiri, kanan) atau sudutnya. Di HP tekan-tahan di border lalu geser.","Split Layout (PC): klik ikon note sekali membuka note layout 1, klik lagi membuka note layout 2, dan seterusnya. Setelah semua layout terbuka, klik berikutnya menutup semuanya. Tiap layout memakai note sesuai ticker-nya."]},{"id":"2026-12-15e","no":25,"v":"15 Des 2026","n":["Note baru: ikon note di toolbar gambar / measurement membuka sheet kecil per ticker. Bisa dipindah (tarik judul), diubah ukurannya, dan dikunci / dibuka posisinya. Isi note tersimpan per akun dan ikut ke HP dan PC.","Tombol All Note di toolbar atas (HP dan PC) menampilkan semua note milik akun Anda; ketuk satu untuk membuka chart dan note-nya.","Jendela Layout kini hanya berisi jenis layout, satu baris per jumlah grafik. Tombol Layout menampilkan ikon layout yang sedang dipilih.","Pesan \"Kuota harian SERVER habis\" diganti menjadi pesan gangguan server yang mengarahkan logout-login, cek pembaruan di Akun, atau hubungi admin."]},{"id":"2026-12-15d","no":24,"v":"15 Des 2026","n":["HP: toolbar atas dirapikan, tidak ada lagi baris kosong. Tombol panah ikut baris terakhir dan semua tombol melebar mengisi baris.","Favorit: bisa diurutkan (A-Z, Z-A, % tertinggi / terendah, harga tertinggi / terendah, Chg terbesar / terkecil, urutan saya / terbaru) dan difilter per kategori (Saham ID, Saham US, Kripto, Indeks, Komoditas, Mata uang) serta naik / turun / tetap. Judul kolom juga bisa diketuk untuk mengurutkan.","Alert: tab baru \"Alert berbunyi\" di jendela Alert berisi riwayat ticker yang sudah berbunyi (ketuk untuk membuka chart, tombol X untuk menghapus, Hapus semua).","Alert yang muncul di layar: di HP geser ke kiri / kanan untuk menutup, di PC ada tombol X kecil.","Angka di tombol Alert kini = jumlah alert yang sudah berbunyi dan belum dilihat (bukan jumlah ticker yang dipasang alert), sama di HP dan PC."]},{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."]},{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -994,7 +1001,7 @@ let chCur={t:"",mk:"IDX"};
 let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1,smcs:!1,smco:!1,sInt:!0,sSw:!0,sEq:!0,sHL:!0,sPD:!0,oInt:!0,oSw:!0,oFvg:!0,hm:!1,vp:!1,cp:!1,cpN:8,cpS:2,cpDT:!0,cpHS:!0,cpTri:!0,cpWed:!0,cpFlag:!0,cpCup:!0,cpRect:!0,cpCh:!0,cpTg:!0,cp_dtop:!0,cp_dbot:!0,cp_ttop:!0,cp_tbot:!0,cp_hs:!0,cp_ihs:!0,cp_tasc:!0,cp_tdesc:!0,cp_tsym:!0,cp_wr:!0,cp_wf:!0,cp_fb:!0,cp_fs:!0,cp_pb:!0,cp_ps:!0,cp_cup:!0,cp_icup:!0,cp_cha:!0,cp_chd:!0,cp_rect:!0}};
 let CH_CUR_TF="D",CH_KEEP=null,CH_SIG="",CH_N=0;
 let chFmtT=t=>typeof t=="number"?fmtDate(chIso(t).slice(0,10))+" "+chIso(t).slice(11,16):CH_CUR_TF==="M"||CH_CUR_TF==="3M"||CH_CUR_TF==="6M"||CH_CUR_TF==="12M"?String(t).slice(0,7):fmtDate(t);
-function chartFail(msg){$("chBox").style.background="",$("chBox").innerHTML='<div class="empty-note">'+esc(msg)+' Coba ticker/timeframe lain.</div>'}
+function chartFail(msg){$("chBox").style.background="",$("chBox").innerHTML='<div class="empty-note">'+esc(msg)+(/^Emiten tidak ditemukan/.test(msg)?"":" Coba ticker/timeframe lain.")+'</div>'}
 let DW_GROUPS=[["lines","bi-slash-lg","Lines, Channels & Pitchforks"],["fib","bi-distribute-vertical","Fibonacci & Gann"],["pat","bi-graph-up","Patterns, Elliott & Cycles"],["fc","bi-bullseye","Forecasting, Volume & Measurers"],["geo","bi-pentagon","Brush, Arrows & Shapes"],["note","bi-chat-left-text","Annotation tools"]];
 let DW_TOOLS=[["trend","lines","Trendline",2,"LINES"],["ray","lines","Ray",2],["info","lines","Info line",2],["ext","lines","Extended line",2],["angle","lines","Trend angle",2],["hline","lines","Horizontal line",1],["hray","lines","Horizontal ray",1],["vline","lines","Vertical line",1],["cross","lines","Crossline",1],["par","lines","Parallel channel",3,"CHANNELS"],["reg","lines","Regression trend",2],["flat","lines","Flat top/bottom",3],["dis","lines","Disjoint channel",4],["pf","lines","Pitchfork",3,"PITCHFORKS"],["pfs","lines","Schiff pitchfork",3],["pfm","lines","Modified Schiff pitchfork",3],["pfi","lines","Inside pitchfork",3],["fret","fib","Fib retracement",2,"FIBONACCI"],["fext","fib","Trend-based fib extension",3],["fch","fib","Fib channel",3],["ftz","fib","Fib time zone",2],["ffan","fib","Fib speed resistance fan",2],["ftt","fib","Trend-based fib time",3],["fcir","fib","Fib circles",2],["fspi","fib","Fib spiral",2],["farc","fib","Fib speed resistance arcs",2],["fwed","fib","Fib wedge",3],["pfan","fib","Pitchfan",3],["gbox","fib","Gann box",2,"GANN"],["gsqf","fib","Gann square fixed",2],["gsq","fib","Gann square",2],["gfan","fib","Gann fan",2],["xabcd","pat","XABCD pattern",5,"CHART PATTERNS"],["cyph","pat","Cypher pattern",5],["hs","pat","Head and shoulders",7],["abcd","pat","ABCD pattern",4],["tri","pat","Triangle pattern",4],["drv","pat","Three drives pattern",7],["ew5","pat","Elliott impulse wave (1·2·3·4·5)",6,"ELLIOTT WAVES"],["ewc","pat","Elliott correction wave (A·B·C)",4],["ewt","pat","Elliott triangle wave (A·B·C·D·E)",6],["ewd","pat","Elliott double combo wave (W·X·Y)",4],["ewx","pat","Elliott triple combo wave (W·X·Y·X·Z)",6],["cyc","pat","Cyclic lines",2,"CYCLES"],["tcyc","pat","Time cycles",2],["sine","pat","Sine line",2],["long","fc","Long position",3,"FORECASTING"],["short","fc","Short position",3],["pfc","fc","Position forecast",2],["bars","fc","Bars pattern",2],["sect","fc","Sector",3],["avwap","fc","Anchored VWAP",1,"VOLUME-BASED"],["vpr","fc","Fixed range volume profile",2],["avp","fc","Anchored volume profile",1],["prng","fc","Price range",2,"MEASURERS"],["drng","fc","Date range",2],["dprng","fc","Date and price range",2],["brush","geo","Brush",-1,"BRUSHES"],["hl","geo","Highlighter",-1],["amark","geo","Arrow marker",2,"ARROWS"],["arrow","geo","Arrow",2],["aup","geo","Arrow mark up",1],["adn","geo","Arrow mark down",1],["rect","geo","Rectangle",2,"SHAPES"],["rrect","geo","Rotated rectangle",3],["path","geo","Path",0],["circ","geo","Circle",2],["ell","geo","Ellipse",2],["poly","geo","Polyline",0],["tria","geo","Triangle",3],["arc","geo","Arc",3],["curve","geo","Curve",3],["text","note","Text",1,"TEXT AND NOTES"],["note","note","Note",1],["pnote","note","Price note",1],["pin","note","Pin",1],["call","note","Callout",2],["cmt","note","Comment",1],["plab","note","Price label",1],["sign","note","Signpost",1],["flag","note","Flag mark",1],["post","note","Post",1],["idea","note","Idea",1]];
 let DW_FIB=[0,.236,.382,.5,.618,.786,1];
@@ -2104,7 +2111,7 @@ function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 /* Waktu terakhir tombol Refresh ditekan: data (semua ticker) yang lebih lama dari ini diambil ulang. */
 const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
-/* ---------- server tambahan (tambahan kuota): chart, indikator, saran ticker, dan harga watchlist dibagi rata HANYA ke server tambahan (server utama dikosongkan untuk alert, Telegram, login, akun); bila satu server tambahan gagal dicoba server tambahan lain, server utama pilihan terakhir ----------
+/* ---------- server tambahan (tambahan kuota): chart, indikator, saran ticker, dan harga watchlist dibagi rata HANYA ke server tambahan (server utama dikosongkan untuk alert, Telegram, login, akun); bila satu server tambahan gagal dicoba server tambahan lain; server utama TIDAK dipakai sebagai cadangan ----------
    Placeholder __API2_URL__ ... __API9_URL__ diisi saat build (GitHub secrets). Yang tidak diisi dibuang otomatis, jadi 1 s.d. 8 server tambahan boleh dipakai.
    Dengan 1 server tambahan pembagiannya sama seperti sebelumnya (ticker "ganjil" ke server kedua). */
 const APIS=["__API2_URL__","__API3_URL__","__API4_URL__","__API5_URL__","__API6_URL__","__API7_URL__","__API8_URL__","__API9_URL__"].filter(u=>/^https:\/\//.test(u));
@@ -2119,7 +2126,7 @@ function req2(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort()
    Server yang kuotanya habis (UrlFetch), kena batas, atau tidak terjangkau ditandai dan DILEWATI sementara oleh semua permintaan
    (chart, saran ticker, harga watchlist, indikator), jadi tiap ticker langsung ke server yang sehat tanpa mencoba yang rusak berulang kali.
    Tanda disimpan di perangkat (per URL server) dan kedaluwarsa sendiri: kuota habis 20 mnt, kena batas 2 mnt, error jaringan 45 dtk.
-   Urutan percobaan: server pilihan hash -> server sehat berikutnya (anggaran waktu 25 dtk) -> server utama (pilihan terakhir). */
+   Urutan percobaan: server pilihan hash -> server sehat berikutnya (anggaran waktu 25 dtk); server utama tidak dipakai. */
 const SRV_TRY=9,SRV_BAD={};   /* SRV_TRY: batas atas percobaan = semua server tambahan (maks. 8); server yang habis langsung ditandai, jadi biaya ini hanya sekali */
 try{const o=JSON.parse(LS.get("bc_srvbad","{}")||"{}"),t0=Date.now();Object.keys(o).forEach(u=>{if(o[u]&&o[u].u>t0&&APIS.indexOf(u)>=0)SRV_BAD[u]=o[u]})}catch(e){}
 const srvSave=()=>{try{LS.set("bc_srvbad",JSON.stringify(SRV_BAD))}catch(e){}};
@@ -2140,7 +2147,7 @@ function srvOrder(si){const N=APIS.length,a=[];for(let j=0;j<N;j++){const k=(si+
 function srvTry(si,kirim){
   const urut=srvOrder(si),t0=Date.now();let def=0;
   const jalan=i=>{
-    if(i>=urut.length||(i>0&&Date.now()-t0>25e3))return Promise.reject(Object.assign(new Error("Semua server tambahan sedang tidak tersedia."),{allBad:1}));
+    if(i>=urut.length||(i>0&&Date.now()-t0>25e3))return Promise.reject(Object.assign(new Error("Layanan terlalu sering diminta: semua server tambahan sedang tidak tersedia."),{allBad:1}));
     const k=urut[i];
     return Promise.resolve().then(()=>kirim(k)).then(r=>{srvGood(k);return r},e=>{
       const kind=srvFail(k,e);
@@ -2156,7 +2163,7 @@ function chFetch(t,mk,tf,pf){
     return req2(url).then(d=>{if(!d||d.stale||d.limit){const e=new Error("data lama");e.kind=d&&d.limit==="quota"?"q":d&&d.limit?"l":"x";throw e}return d})};
   return srvTry(si-1,ambil).then(d=>{
     if(!pf)authReq("note",{token:SES&&SES.token,t,m:mk,f:tf}).catch(()=>{});   /* tetap tercatat di Aktivitas admin */
-    return d}).catch(e=>e&&e.def?Promise.reject(e):chFetch1(t,mk,tf,pf));
+    return d})/* tanpa cadangan ke server utama: server utama khusus alert, Telegram, login, akun */;
 }
 function chFetch1(t,mk,tf,pf){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).chartData(t,mk,tf,clientId(),SES&&SES.token||"",!!pf,freshAge()));
@@ -2505,7 +2512,7 @@ function renderArd(){
       return{d,mk}}).catch(e=>{
       if(chLimitKind(e&&e.message)||/SESSION/.test(e&&e.message))throw e;
       if(i+1<cands.length)return tryAt(i+1);
-      if(cands.length>1)throw new Error("Saham "+t+" tidak ditemukan di IDX maupun US. "+(e&&e.message||""));
+      if(cands.length>1)throw new Error("Emiten tidak ditemukan.");
       throw e});
   };
   /* Tampilkan salinan tersimpan di perangkat lebih dulu (bila ada), data terbaru dari server menyusul dan menggantikannya. */
@@ -2534,7 +2541,7 @@ function renderArd(){
         if(from!==null)IC.chart.timeScale().setVisibleLogicalRange({from,to:from+span})}}catch(e){}
     };
     swap(0);
-  }).catch(e=>{done=1;if(my===chSeq&&/SESSION/.test(e&&e.message)){showAuth("Sesi berakhir, silakan masuk lagi.");return}if(my===chSeq)chLimitPop(chLimitKind(e&&e.message),!1);if(my===chSeq&&!shown)chartFail(e&&e.message==="blocked"?"Pustaka grafik gagal dimuat (diblokir).":e&&e.message||"Gagal mengambil data.")});
+  }).catch(e=>{done=1;if(my===chSeq&&/SESSION/.test(e&&e.message)){showAuth("Sesi berakhir, silakan masuk lagi.");return}if(my===chSeq)chLimitPop(chLimitKind(e&&e.message),!1);if(my===chSeq&&!shown)chartFail(e&&e.message==="blocked"?"Pustaka grafik gagal dimuat (diblokir).":/tidak tersedia/.test(e&&e.message||"")?"Emiten tidak ditemukan.":e&&e.message||"Gagal mengambil data.")});
 }
 
 /* ---------- kontrol ---------- */
@@ -2569,21 +2576,36 @@ function chSetTicker(t,mk,auto){
 }
 function chSetTf(tf){chTf=tf;if(window.__spMain)setTimeout(window.__spMain,0);$("tfLbl").textContent=CH_TF[tf]||tf;$("chTf").querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b.dataset.tf===tf));LS.set("bc_last",JSON.stringify({t:chCur.t,mk:chCur.mk,tf:chTf}))}
 function chGoSearch(){
-  sgKill();
+  clearTimeout(sgAutoT);
   let v=$("chSearch").value.trim().toUpperCase(),mk="";
-  {const g=glResolve(v);if(g){chSetTicker(g.s,"GL",!1);rcAdd(g.s,"GL");renderArd();return}}
+  {const g=glResolve(v);if(g){sgKill();chSetTicker(g.s,"GL",!1);rcAdd(g.s,"GL");renderArd();return}}
   const m=/^(IDX|US|NASDAQ|NYSE|AMEX):(.+)$/.exec(v);
   if(m){mk=m[1]==="IDX"?"IDX":"US";v=m[2]}
   if(/\.JK$/.test(v)){mk="IDX";v=v.replace(/\.JK$/,"")}
-  if(!/^[A-Z0-9.\-]{1,12}$/.test(v)){$("chSum").textContent="Ticker tidak valid.";return}
-  chSetTicker(v,mk||chCandidates(v)[0],!mk);if(mk)rcAdd(v,mk);else chCur.sr=1;renderArd();   /* pasar otomatis dicatat setelah data berhasil dimuat (renderArd) */
+  if(!/^[A-Z0-9.\-]{1,12}$/.test(v)){sgKill();$("chSum").textContent="Ticker tidak valid.";return}
+  const go=()=>{sgKill();chSetTicker(v,mk||chCandidates(v)[0],!mk);if(mk)rcAdd(v,mk);else chCur.sr=1;renderArd()};   /* pasar otomatis dicatat setelah data berhasil dimuat (renderArd) */
+  const has=()=>!!(chKnownMk(v)||sgPool["IDX:"+v]||sgPool["US:"+v]);
+  /* Cek keberadaan emiten lebih dulu lewat saran (cepat) supaya ticker yang tidak ada langsung "Emiten tidak ditemukan", tanpa menunggu pengambilan data gagal. */
+  if(!mk&&SES&&!isDemo()&&/^[A-Z0-9]{1,6}$/.test(v)&&!has()){
+    const nf=()=>{sgSeq++;clearTimeout(sgTimer);sgPend=!1;sgRc=!1;sgFailQ="";sgItems=[];sgSel=-1;sgRender()};
+    if(sgDone[v]){if(sgItems.length&&!sgRc){sgBox.classList.add("show")}else nf();return}   /* ada saran mirip: biarkan terbuka agar bisa dipilih */
+    const my=++chGoSeq;sgSeq++;clearTimeout(sgTimer);sgItems=[];sgPend=!0;sgRc=!1;sgRender();
+    authReq("suggest",{q:v,token:SES.token}).then(r=>{
+      if(my!==chGoSeq)return;
+      if(!Array.isArray(r)){go();return}
+      sgDone[v]=1;if(r.length)sgPoolAdd(r);
+      if(has())go();else if(r.length){sgPend=!1;sgMerge(v)}else nf();
+    }).catch(()=>{if(my===chGoSeq)go()});   /* saran gagal: tetap coba muat grafik seperti biasa */
+    return;
+  }
+  chGoSeq++;go();
 }
 function updateDemoNote(){}
 
 $("chGo").onclick=chGoSearch;
 /* ---------- saran ticker + logo ---------- */
 const SG_LOCAL=[["BBCA","Bank Central Asia Tbk","IDX"],["BBRI","Bank Rakyat Indonesia Tbk","IDX"],["BMRI","Bank Mandiri Tbk","IDX"],["BBNI","Bank Negara Indonesia Tbk","IDX"],["TLKM","Telkom Indonesia Tbk","IDX"],["ASII","Astra International Tbk","IDX"],["UNVR","Unilever Indonesia Tbk","IDX"],["GOTO","GoTo Gojek Tokopedia Tbk","IDX"],["ADRO","Adaro Energy Indonesia Tbk","IDX"],["ANTM","Aneka Tambang Tbk","IDX"],["ICBP","Indofood CBP Sukses Makmur Tbk","IDX"],["INDF","Indofood Sukses Makmur Tbk","IDX"],["MDKA","Merdeka Copper Gold Tbk","IDX"],["PGAS","Perusahaan Gas Negara Tbk","IDX"],["PTBA","Bukit Asam Tbk","IDX"],["BRIS","Bank Syariah Indonesia Tbk","IDX"],["AMRT","Alfa Retailindo / Sumber Alfaria Trijaya Tbk","IDX"],["CPIN","Charoen Pokphand Indonesia Tbk","IDX"],["KLBF","Kalbe Farma Tbk","IDX"],["ADMR","Alamtri Minerals Indonesia Tbk","IDX"],["AAPL","Apple Inc.","US"],["MSFT","Microsoft Corporation","US"],["NVDA","NVIDIA Corporation","US"],["GOOGL","Alphabet Inc. Class A","US"],["AMZN","Amazon.com, Inc.","US"],["META","Meta Platforms, Inc.","US"],["TSLA","Tesla, Inc.","US"],["AMD","Advanced Micro Devices, Inc.","US"],["NFLX","Netflix, Inc.","US"],["INTC","Intel Corporation","US"],["BABA","Alibaba Group Holding Limited","US"],["DIS","The Walt Disney Company","US"],["JPM","JPMorgan Chase & Co.","US"],["KO","The Coca-Cola Company","US"],["PLTR","Palantir Technologies Inc.","US"],["COIN","Coinbase Global, Inc.","US"],["SPY","SPDR S&P 500 ETF Trust","US"],["QQQ","Invesco QQQ Trust","US"]].map(a=>({s:a[0],n:a[1],m:a[2]}));
-const BUILD="v10-12c";
+const BUILD="v10-12d";
 const sgBox=$("chSug"),sgHome=sgBox.parentNode,sgNext=sgBox.nextSibling;let sgPane=null;
 const sgIn=()=>sgPane?sgPane.inp:$("chSearch");
 /* Kotak saran bisa dipakai kotak cari utama (sgPane=null) atau kotak cari panel layout (sgPane={inp,cur,pick}). */
@@ -2597,7 +2619,7 @@ function sgUse(b){
   if(sgPane){document.body.appendChild(sgBox);sgBox.classList.add("sg-pane");sgPlace()}
   else{sgHome.insertBefore(sgBox,sgNext&&sgNext.parentNode===sgHome?sgNext:null);sgBox.classList.remove("sg-pane");sgBox.style.width=sgBox.style.left=sgBox.style.top=sgBox.style.maxHeight=""}
 }
-let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={},sgRc=!1;
+let sgItems=[],sgSel=-1,sgSeq=0,sgTimer=0,sgPend=!1,sgDone={},sgPool={},sgRc=!1,sgAutoT=0,sgFailQ="",chGoSeq=0;
 /* Kolam saran: semua saran server yang pernah diterima (disimpan di perangkat), jadi ketikan berikutnya langsung dijawab tanpa menunggu server. */
 try{JSON.parse(LS.get("bc_sgpool","[]")||"[]").forEach(x=>{if(x&&x.s&&x.m)sgPool[x.m+":"+x.s]=x})}catch(e){}
 const sgPoolAdd=a=>{a.forEach(x=>{if(x&&x.s&&x.m){const k=x.m+":"+x.s;delete sgPool[k];sgPool[k]={s:x.s,n:x.n||"",m:x.m}}});const ks=Object.keys(sgPool);ks.slice(0,Math.max(0,ks.length-1200)).forEach(k=>delete sgPool[k]);LS.set("bc_sgpool",JSON.stringify(Object.keys(sgPool).map(k=>sgPool[k])))};
@@ -2753,10 +2775,15 @@ function sgRender(){
     sgBox.replaceChildren(h,...sgItems.map((x,i)=>{const r=rcRow(x);r.dataset.i=i;r.classList.toggle("on",i===sgSel);return r}));
     sgShown=sgItems.slice();sgBox.classList.add("show");return;
   }
-  if(!sgItems.length){if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}else{sgBox.classList.remove("show");sgBox.innerHTML=""}return}
-  /* Tahan daftar sampai nama + harga + % semua baris tiba (maks 700 ms), supaya tampil serentak, bukan bertahap. Data yang sudah ada di perangkat -> langsung tampil. */
+  if(!sgItems.length){
+    if(sgPend){sgBox.innerHTML='<div class="sg-note">Mencari saran...</div>';sgBox.classList.add("show")}
+    else if(!sgRc&&sgIn().value.trim()){   /* sudah dicari & tidak ada hasil */
+      sgBox.innerHTML=sgFailQ?'<div class="sg-note">Saran gagal dimuat, coba lagi.</div>':'<div class="sg-note sg-nf">Emiten tidak ditemukan</div>';sgBox.classList.add("show");
+    }else{sgBox.classList.remove("show");sgBox.innerHTML=""}
+    return}
+  /* Tahan daftar sampai nama + harga + % semua baris tiba (maks 200 ms), supaya tampil serentak, bukan bertahap. Data yang sudah ada di perangkat -> langsung tampil. */
   if(SES&&!isDemo()&&sgGate!==sgSeq&&!sgItems.every(sgReady)){
-    if(sgGateT!==sgSeq){sgGateT=sgSeq;const my=sgSeq;setTimeout(()=>{if(my===sgSeq){sgGate=my;sgRender()}},700)}
+    if(sgGateT!==sgSeq){sgGateT=sgSeq;const my=sgSeq;setTimeout(()=>{if(my===sgSeq){sgGate=my;sgRender()}},200)}
     return;
   }
   sgItems.forEach(x=>sgLogoLoad(sgLogo(x)));
@@ -2778,11 +2805,27 @@ function sgMerge(q){
   if(!sgMC)sgMC=Object.keys(MCS).map(k=>({s:k,n:"",m:"IDX"}));
   sgMC.forEach(x=>{if(!have["IDX:"+x.s])base.push(x)});
   base.map((x,i)=>({x,i,r:sc(x)})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.x.s.length-b.x.s.length||pm(a.x)-pm(b.x)||a.i-b.i).forEach(o=>add(o.x));
-  sgItems=out.slice(0,8);sgSel=-1;sgFetchFor(out,q);sgRender();
+  sgItems=out.slice(0,8);sgSel=-1;sgFetchFor(out,q);sgRender();sgAuto(q,out);
+}
+/* Buka otomatis: kode yang diketik persis sama dengan satu ticker (dan tidak ada kode lain yang lebih panjang berawalan sama, mis. AAP -> AAPL),
+   jadi tidak perlu menekan Enter / memilih saran. Pemuatan data dimulai seketika; grafik dibuka setelah ketikan berhenti sebentar. */
+function sgAuto(q,out){
+  clearTimeout(sgAutoT);
+  if(sgRc)return;
+  const Q=String(q).toUpperCase().trim();
+  if(!/^[A-Z0-9.\-]{2,12}$/.test(Q))return;
+  const ex=out.filter(x=>x.m!=="GL"&&String(x.s).toUpperCase()===Q);
+  if(!ex.length)return;
+  if(out.some(x=>x.m!=="GL"&&String(x.s).length>Q.length&&String(x.s).toUpperCase().indexOf(Q)===0))return;
+  const x=ex[0],cur=String(sgPane?sgPane.cur():chCur.t||"").toUpperCase();
+  if(cur===Q&&(sgPane||x.m===chCur.mk))return;          /* sudah tampil */
+  const my=sgSeq;
+  if(!sgPane&&SES&&!isDemo())chGet(x.s,x.m,chTf,1).catch(()=>{});
+  sgAutoT=setTimeout(()=>{if(my!==sgSeq)return;sgPick(x)},x.m==="IDX"&&Q.length===4?150:400);
 }
 function sgInput(){
   const q=sgIn().value.trim().replace(/^(IDX|US|NASDAQ|NYSE|AMEX):/i,"").replace(/\.JK$/i,"");
-  clearTimeout(sgTimer);sgPend=!1;
+  clearTimeout(sgTimer);clearTimeout(sgAutoT);sgPend=!1;sgFailQ="";
   if(!sgIn().value.trim()){rcShow();return}        /* kotak kosong: tampilkan pencarian terakhir */
   sgRc=!1;
   if(!q||!/^[A-Za-z0-9.\-\/^= &]{1,20}$/.test(q)){sgSeq++;sgItems=[];sgRender();return}
@@ -2790,17 +2833,17 @@ function sgInput(){
   sgPrefetchLocal(q);chPrefetchSoon(q);
   if(isDemo()||!SES||sgDone[K]||!/^[A-Za-z0-9.\- ]{1,20}$/.test(q)){sgMerge(q);return}
   sgPend=!0;sgMerge(q);
-  sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgMerge(q)})},45);
+  sgTimer=setTimeout(()=>{authReq("suggest",{q,token:SES.token}).then(r=>{if(Array.isArray(r)){sgDone[K]=1;if(r.length)sgPoolAdd(r)}if(my!==sgSeq)return;sgPend=!1;sgMerge(q)}).catch(()=>{if(my!==sgSeq)return;sgPend=!1;sgFailQ=K;sgMerge(q)})},20);
 }
 /* Matikan semua saran: batalkan permintaan yang masih jalan supaya jawabannya tidak memunculkan daftar lagi. */
-function sgKill(){sgSeq++;clearTimeout(sgTimer);clearTimeout(pfT);sgPend=!1;sgRc=!1;sgItems=[];sgSel=-1;sgBox.classList.remove("show");sgBox.innerHTML=""}
+function sgKill(){sgSeq++;clearTimeout(sgTimer);clearTimeout(sgAutoT);clearTimeout(pfT);sgPend=!1;sgRc=!1;sgItems=[];sgSel=-1;sgBox.classList.remove("show");sgBox.innerHTML=""}
 function sgPick(x){if(sgPane){const b=sgPane;sgKill();b.pick(x);return}sgKill();$("chSearch").value=x.s;chSetTicker(x.s,x.m,!1);chRemember(x.s,x.m);rcAdd(x.s,x.m,x.n);renderArd();try{if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)$("chSearch").blur()}catch(e){}}
 /* Pra-muat grafik saat kode yang diketik sudah dikenal (mis. BBCA): tekan Enter / pilih saran langsung tampil. */
 let pfT=0;
 function chPrefetchSoon(q){
   clearTimeout(pfT);const v=String(q).toUpperCase();
   if(isDemo()||!SES||!/^[A-Z0-9.\-]{2,12}$/.test(v))return;
-  pfT=setTimeout(()=>{const mk=chKnownMk(v);if(!mk)return;chGet(v,mk,chTf,1).catch(()=>{})},350);
+  pfT=setTimeout(()=>{const mk=chKnownMk(v);if(!mk)return;chGet(v,mk,chTf,1).catch(()=>{})},120);
 }
 $("chSearch").addEventListener("input",sgInput);
 let sgWarm=0;
@@ -2832,6 +2875,8 @@ function sgKeyH(e){
   return false;
 }
 $("chSearch").addEventListener("keydown",e=>{if(!sgKeyH(e)&&e.key==="Enter")chGoSearch()});
+let hvT=0;
+sgBox.addEventListener("mouseover",e=>{const r=e.target.closest&&e.target.closest(".sg");if(!r||sgPane||!SES||isDemo())return;const x=sgShown[+r.dataset.i];if(!x||x.m==="GL")return;clearTimeout(hvT);hvT=setTimeout(()=>chGet(x.s,x.m,chTf,1).catch(()=>{}),90)});
 sgBox.addEventListener("mousedown",e=>{const r=e.target.closest(".sg");if(!r)return;e.preventDefault();const x=sgShown[+r.dataset.i];if(x)sgPick(x)});
 document.addEventListener("click",e=>{if(!e.target.closest(".grp")&&!(e.target.closest&&e.target.closest(".sp-t,#chSug")))sgBox.classList.remove("show")});
 /* Tutup kotak saran/pencarian terakhir saat klik atau sentuh di luar kotak (HP & PC; pointerdown/touchstart juga menangkap ketukan di atas chart) */
@@ -3112,15 +3157,14 @@ const setMode=r=>setView(r?"reg":"login");
 const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION:\s*)?/,"");
 /* watchlist: harga HANYA diambil dari server tambahan (server utama dikosongkan untuk alert, Telegram, login, dan akun).
    Ticker dibagi rata ke server tambahan berdasarkan hash; bila satu server gagal / tidak melengkapi, sisanya dicoba di server tambahan berikutnya,
-   dan server utama hanya dipakai sebagai pilihan TERAKHIR bila semua server tambahan gagal. */
+   dan server utama TIDAK dipakai sebagai cadangan (bila semua server tambahan gagal, tampil galat). */
 function srvIdxW(t,mk){let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%APIS.length}
 function quotes2(args){
   const kunci=x=>(x.m==="US"||x.m==="GL"?x.m:"IDX")+":"+String(x.t).toUpperCase();
   const G=APIS.map(()=>[]);args.list.forEach(x=>G[srvIdxW(x.t,x.m)].push(x));
-  const utama=list=>list.length?authReq1("quotes",Object.assign({},args,{list})):Promise.resolve({q:{}});
   const coba=(B,urut)=>{
     if(!B.length)return Promise.resolve({q:{}});
-    if(!urut.length)return utama(B);   /* semua server tambahan gagal: baru server utama */
+    if(!urut.length)return Promise.reject(new Error("Layanan terlalu sering diminta: semua server tambahan sedang tidak tersedia."));   /* server utama TIDAK dipakai */
     const k=urut[0],lanjut=urut.slice(1);
     return req2(APIS[k],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"quotes",args:Object.assign({},args,{list:B})}),tm:1e4})
       .then(r=>{srvGood(k);const q=(r&&r.q)||{},sisa=B.filter(x=>!q[kunci(x)]);return sisa.length?coba(sisa,lanjut).then(u=>({q:Object.assign({},q,u&&u.q)}),()=>({q})):{q}},e=>{srvFail(k,e);return coba(B,lanjut.filter(srvOk))});
@@ -3136,13 +3180,16 @@ function quotes2(args){
 }
 function authReq(action,args){
   if(action==="quotes"&&APIS.length&&args&&Array.isArray(args.list))return quotes2(args);
-  if(action==="suggest"&&APIS.length&&args){   /* saran ticker: server tambahan sehat berurutan -> server utama (terakhir) */
+  if(action==="suggest"&&APIS.length&&args){   /* saran ticker: server tambahan sehat berurutan (tidak pernah ke server utama) */
     const kirim=k=>req2(APIS[k],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args}),tm:6e3}).then(r=>{if(!Array.isArray(r))throw new Error("beda data");return r});
-    return srvTry(srvIdxQ(args.q)-1,kirim).catch(e=>e&&e.def?Promise.reject(e):authReq1(action,args))}
+    return srvTry(srvIdxQ(args.q)-1,kirim)}
+  if(action==="alertSig2"&&APIS.length&&args&&args.item){   /* alert (dicek dari browser): dihitung di server tambahan yang sama dengan datanya (cache chart terpakai); server utama hanya bila server tambahan belum diperbarui (Code.gs lama) */
+    const kirim=k=>req2(APIS[k],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"alertSig2",args})}).then(r=>{if(!r||!Array.isArray(r.sg))throw new Error("beda data");return r});
+    return srvTry(srvIdx(args.item.t,args.item.m)-1,kirim).catch(e=>/Aksi tidak/.test(e&&e.message)?authReq1("alertSig",args):Promise.reject(e))}
   const si=(action==="indCfg"||action==="vpvr")&&args?srvIdx(args.t,args.m):0;
-  if(si){   /* indikator dihitung di server tambahan yang sama dengan datanya; gagal -> server tambahan lain -> server utama (terakhir) */
+  if(si){   /* indikator dihitung di server tambahan yang sama dengan datanya; gagal -> server tambahan lain (tidak pernah ke server utama) */
     const kirim=k=>req2(APIS[k],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args})}).then(r=>{if(!r||!r.ok)throw new Error("beda data");return r});
-    return srvTry(si-1,kirim).catch(e=>e&&e.def?Promise.reject(e):authReq1(action,args))}
+    return srvTry(si-1,kirim)}
   return authReq1(action,args);
 }
 function authReq1(action,args){
@@ -3390,10 +3437,15 @@ function sgPatch(){
     if(b.textContent!==t1)b.textContent=t1;if(i.textContent!==t2)i.textContent=t2;if(i.className!==cl)i.className=cl;
   });
 }
-function wlQuotes(){
+/* Harga watchlist TIDAK diperbarui otomatis. Server hanya dipanggil (a) saat tombol Refresh watchlist ditekan (force=true), atau
+   (b) sekali per ticker yang belum punya harga sama sekali di perangkat (ticker baru), supaya baris tidak kosong. */
+const wlTried={};
+function wlQuotes(force){
   if(!SES||!$("wl")||document.hidden||!FAV.length)return;
-  wlT=Date.now();
-  return favReq("quotes",{list:FAV}).then(r=>{Object.assign(wlPx,r&&r.q);LS.set("bc_px",JSON.stringify(wlPx));(wlOrderStale()||!wlPatch())&&favRender();sgPatch();return true}).catch(e=>{if(/SESSION/.test(e&&e.message))favFail(e);return false});
+  let L=FAV;
+  if(force!==true){L=FAV.filter(x=>{const k=x.m+":"+x.t;return !wlPx[k]&&!wlTried[k]});if(!L.length)return}
+  wlT=Date.now();L.forEach(x=>{wlTried[x.m+":"+x.t]=1});
+  return favReq("quotes",{list:L}).then(r=>{Object.assign(wlPx,r&&r.q);LS.set("bc_px",JSON.stringify(wlPx));(wlOrderStale()||!wlPatch())&&favRender();sgPatch();return true}).catch(e=>{if(/SESSION/.test(e&&e.message))favFail(e);return false});
 }
 function wlBlink(was){
   const b=$("wlBody");if(!b||wlQ)return;
@@ -3431,7 +3483,7 @@ function wlOpen(){
     rfb.classList.add("spin");
     const was={};Object.keys(wlPx).forEach(k=>{const v=wlPx[k];if(v)was[k]={c:v.c,p:v.p}});
     const done=()=>rfb.classList.remove("spin");
-    Promise.all([wlQuotes(),new Promise(r=>setTimeout(r,800))]).then(a=>{done();if(a[0])wlBlink(was)},done);
+    Promise.all([wlQuotes(true),new Promise(r=>setTimeout(r,800))]).then(a=>{done();if(a[0])wlBlink(was)},done);
   };
   wlSize();
   const rs=el.querySelector(".wl-rs");
@@ -3460,8 +3512,8 @@ function wlOpen(){
     if(!matchMedia("(min-width:900px)").matches)wlClose();
     chSetTicker(x.t,x.m,!1);chRemember(x.t,x.m);renderArd();favRender();
   };
-  favRender();favLoad().then(wlQuotes);
-  wlTm=setInterval(wlQuotes,12e4);
+  favRender();favLoad().then(()=>wlQuotes());
+  /* tanpa setInterval: harga hanya berubah lewat tombol Refresh */
 }
 function favOpen(){wlOpen()}
 $("favBtn").onclick=()=>(indClose(!1),$("wl"))?wlClose():wlOpen();
@@ -3503,7 +3555,7 @@ $("mkBtn").onclick=mkOpen;
    Alert disimpan di server per akun (ikut ke semua perangkat). Pengecekan dilakukan di browser selama BASS Chart terbuka:
    data bar + sinyal diambil lewat chartData (memakai cache server), lalu sinyal baru pada 2 bar terakhir dibunyikan / dimunculkan. */
 const AL_NAME={b:"BUY",s:"SELL",r:"ROCKET \u{1F680}",d:"DEMAND"};
-const alKey=()=>"bc_alseen_"+(SES&&SES.u||"u");
+const alKey=()=>"bc_alseen2_"+(SES&&SES.u||"u");
 function alSeenLoad(){try{alSeen=JSON.parse(LS.get(alKey(),"{}"))||{}}catch(e){alSeen={}}}
 function alSeenSave(){if(alLoaded)Object.keys(alSeen).forEach(k=>{if(!AL.some(a=>a.id===k))delete alSeen[k]});LS.set(alKey(),JSON.stringify(alSeen))}
 const alTitle=a=>(a.m==="GL"?glLabel(a.t):(a.m==="US"?"":"IDX:")+a.t)+" \u00B7 "+(CH_TF[a.tf]||a.tf);
@@ -3549,7 +3601,7 @@ function alLoad(){
   return alReq("alertList").then(r=>{AL=r&&r.list||[];alLoaded=1;alSeenSave();alCount();alRender();setTimeout(alTick,2500)}).catch(()=>{});
 }
 async function alRun(a){
-  const r=await alReq("alertSig",{id:a.id,cid:clientId()}),sg=(r&&r.sg)||[],seen=alSeen[a.id];   /* sinyal BUY / SELL / Rocket / Demand dihitung server */
+  const r=await alReq("alertSig2",{id:a.id,cid:clientId(),item:{t:a.t,m:a.m,tf:a.tf,sig:a.sig,cc:a.cc}}),sg=(r&&r.sg)||[],seen=alSeen[a.id];   /* sinyal BUY / SELL / Rocket / Demand dihitung server */
   if(!seen){alSeen[a.id]=sg.map(x=>x.key);alSeenSave();return}      /* pengecekan pertama hanya mencatat sinyal yang sudah ada, tidak membunyikan */
   const fresh=sg.filter(x=>seen.indexOf(x.key)<0);
   if(fresh.length){alSeen[a.id]=seen.concat(fresh.map(x=>x.key)).slice(-40);alSeenSave();alFire(a,fresh)}
@@ -3712,9 +3764,26 @@ function ntInit(msg){
     note.textContent=(lk?"Telegram terhubung"+(r.bot?" (@"+r.bot+")":"")+". Alert sinyal dikirim ke chat Telegram Anda walau BASS Chart ditutup. ":"Tekan \"Hubungkan Telegram\", lalu tekan Start di bot Telegram yang terbuka. Setelah itu alert dikirim ke Telegram walau BASS Chart ditutup. ")+(r&&r.on?"Pengecekan server aktif (tiap 1 menit).":"Pengecekan server belum diaktifkan oleh admin (isi TG_TOKEN dan jalankan pasangTriggerAlert di Apps Script).");
   };
   const err=e=>{if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}msg(sesMsg(e)||(e&&e.message)||"Gagal.")};
-  favReq("tgGet").then(show).catch(e=>{note.textContent="Notifikasi Telegram belum tersedia di server ini (perbarui Code.gs).";err(e)});
-  bLink.onclick=()=>{msg("Membuat tautan...");favReq("tgLink").then(r=>{msg("Ketuk \"Buka Telegram\", lalu tekan tombol START di bagian bawah chat bot (jangan mengetik /start sendiri). Setelah itu kembali ke sini dan tekan \"Saya sudah Start\".");bChk.style.display="";let g=$("tgGo");if(!g){g=document.createElement("a");g.id="tgGo";g.className="btn r";g.target="_blank";g.rel="noopener";g.style.cssText="float:none;display:inline-flex;align-items:center;text-decoration:none;background:#2f7bff;color:#fff";g.textContent="Buka Telegram";bLink.parentNode.insertBefore(g,bChk)}g.href=r.url}).catch(err)};
-  bChk.onclick=()=>{msg("Memeriksa...");favReq("tgCheck").then(r=>{show(r);msg(r.linked?"Telegram terhubung.":"Belum terdeteksi. Pastikan sudah menekan Start di bot, lalu coba lagi.")}).catch(err)};
+  favReq("tgGet").then(r=>{show(r);if(!(r&&r.linked))setTimeout(()=>{try{prep().catch(()=>{})}catch(e){}},0)}).catch(e=>{note.textContent="Notifikasi Telegram belum tersedia di server ini (perbarui Code.gs).";err(e)});
+  /* Cepat: tautan disiapkan di muka (saat jendela dibuka), tombol langsung membuka Telegram, dan status dicek otomatis (tanpa menekan "Saya sudah Start") */
+  let pre=null,preAt=0,preBusy=0,polling=0;
+  const alive=()=>!!document.body.contains(box);
+  const prep=()=>{if(preBusy||(pre&&Date.now()-preAt<6e5))return Promise.resolve(pre);preBusy=1;return favReq("tgLink").then(r=>{pre=r&&r.url?r:null;preAt=Date.now();return pre}).catch(e=>{pre=null;throw e}).finally(()=>{preBusy=0})};
+  const watch=async()=>{
+    if(polling)return;polling=1;const t0=Date.now();
+    try{while(alive()&&Date.now()-t0<24e4){
+      let r;try{r=await favReq("tgCheck",{wait:1})}catch(e){if(/SESSION/.test(e&&e.message)){err(e);break}await new Promise(z=>setTimeout(z,1500));continue}
+      if(r&&r.linked){show(r);msg("Telegram terhubung.");return}
+      await new Promise(z=>setTimeout(z,document.hidden?3e3:400));
+    }}finally{polling=0}
+  };
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&alive()&&bChk.style.display!=="none"&&!polling)watch()});
+  const showGo=r=>{bChk.style.display="";let g=$("tgGo");if(!g){g=document.createElement("a");g.id="tgGo";g.className="btn r";g.target="_blank";g.rel="noopener";g.style.cssText="float:none;display:inline-flex;align-items:center;text-decoration:none;background:#2f7bff;color:#fff";g.textContent="Buka Telegram";bLink.parentNode.insertBefore(g,bChk)}g.href=r.url};
+  bLink.onclick=()=>{
+    if(pre&&pre.url){window.open(pre.url,"_blank","noopener");msg("Tekan tombol START di chat bot Telegram. Status terhubung terdeteksi otomatis.");showGo(pre);watch();pre=null;preAt=0;return}   /* satu ketukan: tautan sudah siap */
+    msg("Membuat tautan...");prep().then(r=>{if(!r)throw new Error("Tautan gagal dibuat.");msg("Ketuk \"Buka Telegram\", lalu tekan tombol START di bagian bawah chat bot. Status terhubung terdeteksi otomatis.");showGo(r);watch()}).catch(err)
+  };
+  bChk.onclick=()=>{msg("Memeriksa...");favReq("tgCheck").then(r=>{show(r);msg(r.linked?"Telegram terhubung.":"Belum terdeteksi. Pastikan sudah menekan Start di bot, lalu coba lagi.");if(!r.linked)watch()}).catch(err)};
   bOff.onclick=()=>{if(!confirm("Putuskan Telegram dari akun ini? Alert tidak akan dikirim ke HP lagi."))return;favReq("tgUnlink").then(r=>{show(r);msg("Telegram diputus.")}).catch(err)};
   bTest.onclick=()=>{msg("Mengirim tes...");favReq("tgTest").then(()=>msg("Tes terkirim. Cek Telegram di HP.")).catch(err)};
 }
