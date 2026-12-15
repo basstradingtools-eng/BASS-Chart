@@ -1928,14 +1928,19 @@ function apiUrl(){return(LS.get("bc_api","")||DEFAULT_API||"").trim()}
 function isDemo(){return !GAS&&(!apiUrl()||LS.get("bc_demo","0")==="1")}
 /* Waktu terakhir tombol Refresh ditekan: data (semua ticker) yang lebih lama dari ini diambil ulang. */
 const freshAge=()=>{const at=+LS.get("bc_fresh","0")||0,a=Date.now()-at;return at&&a>=0&&a<864e5?a:""};
-/* ---------- server kedua (tambahan kuota): separuh ticker diambil dari sini; bila gagal otomatis kembali ke server utama ---------- */
-const API2="__API2_URL__";
-function ke2(t,mk){if(!API2||isDemo())return false;let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%2===1}
+/* ---------- server tambahan (tambahan kuota): ticker dibagi rata ke server utama + server tambahan; bila server tambahan gagal otomatis kembali ke server utama ----------
+   Placeholder __API2_URL__ ... __API9_URL__ diisi saat build (GitHub secrets). Yang tidak diisi dibuang otomatis, jadi 1 s.d. 8 server tambahan boleh dipakai.
+   Dengan 1 server tambahan pembagiannya sama seperti sebelumnya (ticker "ganjil" ke server kedua). */
+const APIS=["__API2_URL__","__API3_URL__","__API4_URL__","__API5_URL__","__API6_URL__","__API7_URL__","__API8_URL__","__API9_URL__"].filter(u=>/^https:\/\//.test(u));
+const API2=APIS[0]||"";
+function srvIdx(t,mk){if(!APIS.length||isDemo())return 0;let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%(APIS.length+1)}   /* 0 = server utama, 1..N = server tambahan ke-1..N */
+const ke2=(t,mk)=>srvIdx(t,mk)>0;
 function req2(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),2e4);
   return fetch(url,Object.assign({cache:"no-store",signal:c.signal},opt||{})).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data}).finally(()=>clearTimeout(tm))}
 function chFetch(t,mk,tf,pf){
-  if(!ke2(t,mk))return chFetch1(t,mk,tf,pf);
-  const url=API2+"?action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+"&pf=1"+(freshAge()!==""?"&age="+freshAge():"");
+  const si=srvIdx(t,mk);
+  if(!si)return chFetch1(t,mk,tf,pf);
+  const url=APIS[si-1]+"?action=chartData&ticker="+encodeURIComponent(t)+"&market="+encodeURIComponent(mk)+"&tf="+encodeURIComponent(tf)+"&cid="+encodeURIComponent(clientId())+"&token="+encodeURIComponent(SES&&SES.token||"")+"&pf=1"+(freshAge()!==""?"&age="+freshAge():"");
   return req2(url).then(d=>{
     if(!d||d.stale||d.limit)throw new Error("data lama");
     if(!pf)authReq("note",{token:SES&&SES.token,t,m:mk,f:tf}).catch(()=>{});   /* tetap tercatat di Aktivitas admin */
@@ -2563,7 +2568,6 @@ function boot(){
 
 /* ===================== LOGIN, SESI & PANEL ADMIN ===================== */
 let SES=null,hbTimer=0,booted=!1,regMode=!1,view="login",_dev="",FAV=[];
-window.__bass={ses:()=>SES,mcs:MCS,wl:()=>wlClose()};   /* dipakai mover.js: sesi login, data cap/syariah, tutup watchlist */
 function devId(){
   if(_dev)return _dev;
   let d=LS.get("bc_dev","");
@@ -2596,26 +2600,27 @@ function setView(v){
 }
 const setMode=r=>setView(r?"reg":"login");
 const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION:\s*)?/,"");
-/* watchlist: daftar ticker dibagi dua server, hasilnya digabung; yang gagal di server kedua diambil dari server utama */
+/* watchlist: daftar ticker dibagi ke server utama + server tambahan, hasilnya digabung; yang gagal di server tambahan diambil dari server utama */
 function quotes2(args){
   const kunci=x=>(x.m==="US"||x.m==="GL"?x.m:"IDX")+":"+String(x.t).toUpperCase();
-  const A=[],B=[];args.list.forEach(x=>(ke2(x.t,x.m)?B:A).push(x));
+  const A=[],G=APIS.map(()=>[]);args.list.forEach(x=>{const i=srvIdx(x.t,x.m);(i?G[i-1]:A).push(x)});
   const utama=list=>list.length?authReq1("quotes",Object.assign({},args,{list})):Promise.resolve({q:{}});
-  const kedua=B.length?req2(API2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"quotes",args:Object.assign({},args,{list:B})})})
+  const tambahan=(url,B)=>B.length?req2(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"quotes",args:Object.assign({},args,{list:B})})})
     .then(r=>{const q=(r&&r.q)||{},sisa=B.filter(x=>!q[kunci(x)]);return sisa.length?utama(sisa).then(u=>({q:Object.assign({},q,u&&u.q)}),()=>({q})):{q}})
     .catch(()=>utama(B)):Promise.resolve({q:{}});
   const gagal=e=>({q:{},err:e});
-  return Promise.all([utama(A).catch(gagal),kedua.catch(gagal)]).then(hs=>{
-    const q=Object.assign({},hs[0]&&hs[0].q,hs[1]&&hs[1].q),er=hs.map(h=>h&&h.err).filter(Boolean);
+  return Promise.all([utama(A).catch(gagal)].concat(G.map((B,i)=>tambahan(APIS[i],B).catch(gagal)))).then(hs=>{
+    const q=Object.assign.apply(null,[{}].concat(hs.map(h=>h&&h.q))),er=hs.map(h=>h&&h.err).filter(Boolean);
     const e=er.find(x=>/SESSION/.test(x&&x.message))||(!Object.keys(q).length&&er[0]);
     if(e)throw e;
     return {q};
   });
 }
 function authReq(action,args){
-  if(action==="quotes"&&API2&&args&&Array.isArray(args.list))return quotes2(args);
-  if((action==="indCfg"||action==="vpvr")&&args&&ke2(args.t,args.m))   /* indikator dihitung di server yang sama dengan datanya */
-    return req2(API2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args})}).then(r=>{if(!r||!r.ok)throw new Error("beda data");return r}).catch(()=>authReq1(action,args));
+  if(action==="quotes"&&APIS.length&&args&&Array.isArray(args.list))return quotes2(args);
+  const si=(action==="indCfg"||action==="vpvr")&&args?srvIdx(args.t,args.m):0;
+  if(si)   /* indikator dihitung di server yang sama dengan datanya */
+    return req2(APIS[si-1],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args})}).then(r=>{if(!r||!r.ok)throw new Error("beda data");return r}).catch(()=>authReq1(action,args));
   return authReq1(action,args);
 }
 function authReq1(action,args){
@@ -3193,10 +3198,9 @@ function admOpen(){
       '<div style="margin-top:6px;color:var(--mu);font-size:12px">Hanya panggilan ke SERVER yang benar-benar terjadi (data dari cache server tidak dihitung), dicatat ke akun yang memicunya. \'Hari ini\' mengikuti tanggal WIB. Kolom \u0027Dari alert\u0027 = bagian panggilan yang dipicu pengecekan alert otomatis di server (termasuk dalam kolom Panggilan SERVER). Penghitungan dimulai sejak versi ini dipasang. Pesan Telegram dihitung hanya bila berhasil terkirim. Info kuota ini hanya tampil untuk admin.</div>';
     const setLoad=()=>authReq("getSettings",tk()).then(r=>{
       const tg=(lbl,on,id,t1,t0)=>lbl+': <b class="'+(on?"st-on":"st-lost")+'">'+(on?t1[0]:t0[0])+'</b> <button type="button" class="btn r sm" id="'+id+'">'+(on?t1[1]:t0[1])+"</button>";
-      $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+[["rt","Realtime"],["mv","Mover Detector"],["ext","Extension"]].map(([f,t])=>{const n=r.n||{},on=(n[f]||0)>0;return'<br>'+t+' semua tamu ('+(n[f]||0)+'/'+(n.guests||0)+' ON) <button type="button" class="btn r sm'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" data-all="'+f+'">'+(on?"ON":"OFF")+"</button>"}).join("")+'<br><b>Semua fitur</b> (Realtime, Mover Detector, Extension) untuk semua tamu: <button type="button" class="btn r sm" data-allf="1">All ON</button> <button type="button" class="btn r sm" data-allf="0">All OFF</button>'+"<br>"+r.users+" / "+r.max+" akun";
+      $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+[["rt","Realtime"],["mv","Mover Detector"],["ext","Extension"]].map(([f,t])=>{const n=r.n||{},on=(n[f]||0)>0;return'<br>'+t+' semua tamu ('+(n[f]||0)+'/'+(n.guests||0)+' ON) <button type="button" class="btn r sm'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" data-all="'+f+'">'+(on?"ON":"OFF")+"</button>"}).join("")+"<br>"+r.users+" / "+r.max+" akun";
       $("admReg").onclick=()=>authReq("setSettings",Object.assign(tk(),{regOpen:!r.regOpen})).then(x=>{msg("Pendaftaran "+(x.regOpen?"dibuka.":"ditutup."));setLoad()}).catch(fail);
       $("admSet").querySelectorAll("[data-all]").forEach(s=>s.onclick=()=>{const on=s.getAttribute("aria-checked")!=="true",f=s.dataset.all;if(!confirm((on?"Aktifkan":"Matikan")+" untuk SEMUA tamu?"))return;s.disabled=!0;authReq("setAll",Object.assign(tk(),{f,on})).then(()=>{msg("Selesai: "+(on?"ON":"OFF")+" untuk semua tamu.");load();setLoad()}).catch(e=>{s.disabled=!1;fail(e)})});
-      $("admSet").querySelectorAll("[data-allf]").forEach(s=>s.onclick=()=>{const on=s.dataset.allf==="1";if(!confirm((on?"Aktifkan":"Matikan")+" Realtime, Mover Detector, dan Extension untuk SEMUA tamu?"))return;const bs=$("admSet").querySelectorAll("[data-allf],[data-all]");bs.forEach(b=>b.disabled=!0);msg("Memproses...");["rt","mv","ext"].reduce((p,f)=>p.then(()=>authReq("setAll",Object.assign(tk(),{f,on}))),Promise.resolve()).then(()=>{msg("Selesai: Realtime, Mover Detector, dan Extension "+(on?"ON":"OFF")+" untuk semua tamu.");load();setLoad()}).catch(e=>{bs.forEach(b=>b.disabled=!1);fail(e);load();setLoad()})});
       $("admSingle").onclick=()=>authReq("setSettings",Object.assign(tk(),{singleDev:!r.singleDev})).then(x=>{msg("Batas 1 perangkat "+(x.singleDev?"diaktifkan.":"dimatikan."));setLoad()}).catch(fail);
     }).catch(fail);
     $("admF").onsubmit=e=>{e.preventDefault();msg("Menyimpan...");authReq("addUser",Object.assign(tk(),{u:$("admU").value,p:$("admP").value})).then(r=>{msg("Tamu "+r.u+(r.updated?" diperbarui (password diganti).":" ditambahkan."));$("admU").value="";$("admP").value="";load();setLoad()}).catch(fail)};
@@ -3208,7 +3212,7 @@ function admOpen(){
       const card=(ttl,used,limit,sub)=>{const has=limit>0,pc=has?Math.min(100,Math.round(used/limit*100)):0,col=pc>=90?"#ff5c6c":pc>=70?"#ffb84d":"#3ddc97";
         return'<div style="flex:1 1 220px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"><div style="color:var(--mu);font-size:12px">'+ttl+'</div><div style="font-size:18px;font-weight:700">'+nf(used)+(has?' <span style="color:var(--mu);font-weight:400;font-size:14px">/ '+nf(limit)+'</span>':'')+'</div>'+(has?'<div style="height:6px;border-radius:3px;background:#0f1626;margin:4px 0"><div style="height:6px;border-radius:3px;width:'+pc+'%;background:'+col+'"></div></div><div style="font-size:12px;color:var(--mu)">'+pc+'% terpakai, sisa '+nf(Math.max(0,limit-used))+'</div>':'')+(sub?'<div style="font-size:11px;color:var(--mu);margin-top:2px">'+sub+'</div>':'')+'</div>'};
       if(lim&&tot&&totN&&$("admQ")){
-        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,(x.q2?"Server utama "+nf(tot.d-x.q2.d)+" · server kedua "+nf(x.q2.d)+" (batas "+nf(lim.satu)+" masing-masing). ":"")+"Total sejak dihitung: "+nf(tot.a)+" panggilan"+(totA?" (dari alert: "+nf(totA.d)+" hari ini, "+nf(totA.a)+" total)":"")+". Batas = kuota harian UrlFetch Apps Script.")+card("Pesan Telegram hari ini (semua akun)",totN.d,0,"Telegram tidak punya batas harian (hanya \u00B11 pesan/detik per chat). Total terkirim sejak dihitung: "+nf(totN.a)+" pesan.");
+        $("admQ").innerHTML=card("Kuota SERVER hari ini (semua akun)",tot.d,lim.server,(x.q2?"Server utama "+nf(tot.d-x.q2.d)+" · "+((x.n2||1)>1?x.n2+" server tambahan ":"server kedua ")+nf(x.q2.d)+" (batas "+nf(lim.satu)+" per server). ":"")+"Total sejak dihitung: "+nf(tot.a)+" panggilan"+(totA?" (dari alert: "+nf(totA.d)+" hari ini, "+nf(totA.a)+" total)":"")+". Batas = kuota harian UrlFetch Apps Script.")+card("Pesan Telegram hari ini (semua akun)",totN.d,0,"Telegram tidak punya batas harian (hanya \u00B11 pesan/detik per chat). Total terkirim sejak dihitung: "+nf(totN.a)+" pesan.");
         if(x.det){const td=v=>'<td style="text-align:right">'+nf(v)+'</td>',tg=(x.kat&&x.kat.tg)||0,d2=x.q2?x.q2.d:0,d1=tot.d-d2;
           const L={chart:"Chart (buka / refresh ticker)",ind:"Indikator kustom & VPVR",wl:"Harga watchlist",alert:"Alert (dicek dari browser)",alertbg:"Alert otomatis (trigger server)",saran:"Saran ticker",uji:"Uji dari editor Apps Script","tc:chart":"Tanpa konteks: ambil chart","tc:wl":"Tanpa konteks: ambil harga","tc:saran":"Tanpa konteks: saran ticker"},nmL=k=>L[k]||k;
           const D1=(x.det.utama&&x.det.utama.u)||{},D2=(x.det.kedua&&x.det.kedua.u)||{},K1={},K2={},U={};
@@ -3227,7 +3231,7 @@ function admOpen(){
             const chips=Object.keys(m).sort((p,q)=>m[q]-m[p]).map(k=>esc(nmL(k))+" "+nf(m[k])).join(" · ");
             return"<tr><td>"+esc(a==="(sistem)"?"(sistem: tanpa akun / uji editor)":a)+"</td>"+td(tt)+td(tot.d?Math.round(tt/tot.d*100):0).replace("</td>","%</td>")+"<td>"+(chips||"-")+(pr?(chips?" · ":"")+"<span "+mu+">tercatat sebelum pelacak ini dipasang "+nf(pr)+"</span>":"")+"</td></tr>"}).join("");
           const gone=Math.max(0,tot.d-sumU),bx='flex:1 1 100%;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px',th=(t,r)=>'<th style="text-align:'+(r?"right":"left")+'">'+t+"</th>";
-          $("admQ").insertAdjacentHTML("beforeend",'<div style="'+bx+'"><div style="color:var(--mu)">Rincian pemakaian hari ini: untuk apa</div><table style="width:100%"><tr>'+th("Kebutuhan")+th("Utama",1)+th("Kedua",1)+th("Total",1)+"</tr>"+br
+          $("admQ").insertAdjacentHTML("beforeend",'<div style="'+bx+'"><div style="color:var(--mu)">Rincian pemakaian hari ini: untuk apa</div><table style="width:100%"><tr>'+th("Kebutuhan")+th("Utama",1)+th("Tambahan",1)+th("Total",1)+"</tr>"+br
             +(p1+p2?"<tr "+mu+"><td>Tercatat sebelum pelacak rinci dipasang (hari ini saja)</td>"+td(p1)+td(p2)+td(p1+p2)+"</tr>":"")
             +"<tr><td>Telegram (di luar angka kartu)</td>"+td(tg)+td(0)+td(tg)+'</tr><tr style="font-weight:700"><td>Total nyata</td>'+td(d1+tg)+td(d2)+td(tot.d+tg)+"</tr></table>"
             +(p1+p2?'<div style="color:var(--mu);margin-top:4px">'+nf(p1+p2)+" panggilan hari ini terjadi sebelum pelacak rinci ini dipasang, jadi labelnya tidak bisa direkonstruksi (pemakainya tetap terlihat di tabel akun di bawah). Semua panggilan setelahnya berlabel lengkap, dan besok angka ini hilang.</div>":"")
@@ -3528,5 +3532,5 @@ navigator.serviceWorker.addEventListener("message",function(e){
   else if(e.data&&e.data.type==="app-updated"){if(window.bcUpdShow)window.bcUpdShow()}
 });
 navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})}</script>
-<script src="mover.js?v=3"></script>
+<script src="mover.js"></script>
 </body></html>
