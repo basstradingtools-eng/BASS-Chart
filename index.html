@@ -679,7 +679,11 @@ async function apply(){document.getElementById("updGo").textContent="Memperbarui
   try{const r=await fetch(url,{cache:"reload"});if(r.ok&&window.caches)for(const k of await caches.keys())if(k.indexOf("app-")===0)await(await caches.open(k)).put(location.origin+location.pathname,r.clone())}catch(e){}
   location.reload()}
 /* Gabungkan catatan semua versi yang belum diterima (id lebih baru dari yang tersimpan). Riwayat ada di updNotes.log, terbaru di atas. */
-const unseen=j=>{if(!j)return[];const s=lsGet(SEEN)||"",log=Array.isArray(j.log)?j.log:[j];return[...new Set(log.filter(e=>e.id>s).flatMap(e=>e.n))].filter(x=>!/admin/i.test(x))};
+/* Catatan khusus admin (menyebut admin / Aktivitas Tamu, atau diawali "[admin] ") hanya tampil di akun admin; tamu tidak melihatnya. */
+const ADM=/admin|aktivitas tamu/i,MK=/^\s*\[admin\]\s*/i;
+const isAdm=()=>{try{return typeof SES!=="undefined"&&!!SES&&SES.role==="admin"}catch(e){return false}};
+const roleKnown=()=>{try{return typeof SES!=="undefined"&&!!SES}catch(e){return false}};
+const unseen=j=>{if(!j)return[];const s=lsGet(SEEN)||"",log=[j].concat(Array.isArray(j.log)?j.log:[]),adm=isAdm();return[...new Set(log.filter(e=>e&&e.id>s).flatMap(e=>e.n||[]))].filter(x=>adm||!(ADM.test(x)||MK.test(x))).map(x=>x.replace(MK,""))};
 function open(j,done){
   info=!!done;pend=j&&j.id||null;document.getElementById("updAuto").textContent="";
   const list=unseen(j);
@@ -695,7 +699,8 @@ function open(j,done){
 }
 /* Versi yang sedang berjalan tapi belum dikonfirmasi (tombol Perbarui belum ditekan). */
 const me=parse(document.getElementById("updNotes").outerHTML);
-function remind(){if(!me||!me.id||(lsGet(SEEN)||"")>=me.id||!bar.hidden)return;if(unseen(me).length)open(me,!0);else lsSet(SEEN,me.id)}
+let rtry=0;
+function remind(){if(!me||!me.id||(lsGet(SEEN)||"")>=me.id||!bar.hidden)return;if(unseen(me).length)open(me,!0);else if(!roleKnown()&&rtry++<5)setTimeout(remind,3000);else lsSet(SEEN,me.id)}   /* peran akun belum dikenali (sesi masih dipulihkan): tunggu sebentar agar catatan admin tidak terlewat */
 window.bcVerCheck=()=>getT("reload").then(t=>{const j=parse(t);if(!j)throw 0;return j});
 window.bcUpdShow=()=>getT("reload").then(t=>open(parse(t))).catch(()=>open(null));
 let base=null,shown=null,busy=false;
