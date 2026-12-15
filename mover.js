@@ -9,7 +9,8 @@ const DEF={theme:'neon',top:'all',n:50,sort:'pctd',q:'',sy:'',cap:'',th:50,win:6
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('mv_bass')))}catch(e){}
 const save=()=>{try{localStorage.setItem('mv_bass',JSON.stringify(S))}catch(e){}};
 if(S.bd===30&&S.wh===150){S.bd=50;S.wh=500;save()}   // batas bawaan lama
-let D=null,beat=0,timer=0,box=null;
+let D=null,beat=0,timer=0,box=null,pw=null,tw=window;   // pw = window browser terpisah (untuk monitor kedua)
+const popOn=()=>!!(pw&&!pw.closed);
 const fmt=v=>{const a=Math.abs(v),s=v<0?'-':v>0?'+':'';return s+(a>=1e12?(a/1e12).toFixed(1)+'T':a>=1e9?(a/1e9).toFixed(1)+'M':a>=1e6?(a/1e6).toFixed(1)+'jt':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0))};
 const info=c=>{try{return MCS[c]||''}catch(e){return ''}};
 function rows(){
@@ -32,6 +33,7 @@ function rows(){
 const KEY={pctd:r=>r.x.pct,pcta:r=>-r.x.pct,cum:r=>Math.abs(r.cum),min:r=>Math.abs(r.min),rbw:r=>r.pB+r.pW,val:r=>r.val,vol:r=>r.x.lot,freq:r=>r.x.n,gain:r=>r.x.pct,lose:r=>-r.x.pct,tp:r=>r.rise};
 function paint(){
  if(!box)return;
+ if(popOn())syncPop();
  const R=rows(),key=KEY[S.top]||KEY[S.sort];
  const live=Date.now()-beat<20000;
  box.querySelector('#mvst').textContent=!document.documentElement.dataset.bassExt?'Extension BASS Live belum terpasang':!D?'Menunggu data: buka Running Trade di Stockbit':live?'● Realtime':'Data berhenti: periksa tab Stockbit';
@@ -49,7 +51,7 @@ const ask=()=>!admin()||!rtOn()?close():window.postMessage({source:'bass-page',t
 addEventListener('message',e=>{if(e.source===window&&e.data?.source==='bass-ext'&&e.data.type==='mover'){D=e.data.mv;beat=e.data.beat||0;paint()}});
 const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(S[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
 const num=(k,t)=>`<label>${t}<input type="number" min="0" data-k="${k}" value="${S[k]}"></label>`;
-const theme=()=>TH[S.theme].forEach((v,i)=>box.style.setProperty('--'+['bg2','pn3','ln2','tx2','mu2','up','bl','dn','am2'][i],v));
+const theme=()=>{TH[S.theme].forEach((v,i)=>box.style.setProperty('--'+['bg2','pn3','ln2','tx2','mu2','up','bl','dn','am2'][i],v));syncPop()};
 const rtOn=()=>{const r=document.getElementById('rtBtn');return !!(r&&r.dataset.s)};
 const reflow=()=>dispatchEvent(new Event('resize'));
 let G={float:false,dw:460,x:80,y:80,w:760,h:520};try{Object.assign(G,JSON.parse(localStorage.getItem('mv_win')))}catch(e){}
@@ -57,9 +59,12 @@ const keep=()=>{try{localStorage.setItem('mv_win',JSON.stringify(G))}catch(e){}}
 const cl=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));
 function place(){
  if(!box)return;
- const small=innerWidth<900,fl=G.float&&!small,st=box.style;
- box.classList.toggle('float',fl);
- const wb=box.querySelector('#mvwin');wb.style.display=small?'none':'';wb.textContent=fl?'Tempel ke kanan':'Jadikan window';
+ const small=innerWidth<900,po=popOn(),fl=G.float&&!small&&!po,st=box.style;
+ box.classList.toggle('float',fl);box.classList.toggle('win',po);
+ const wb=box.querySelector('#mvwin');wb.style.display=small||po?'none':'';wb.textContent=fl?'Tempel ke kanan':'Jadikan window';
+ const pb=box.querySelector('#mvpop');pb.style.display=small&&!po?'none':'';pb.textContent=po?'Kembali ke halaman':'Window terpisah';
+ pb.title=po?'Pindahkan Mover Detector kembali ke halaman BASS Chart':'Buka di window browser sendiri, bisa dipindah ke monitor kedua';
+ if(po){Object.assign(st,{left:'',top:'',width:'',height:''});document.body.classList.remove('mv-on');document.body.style.setProperty('--mvw','0px');return}
  if(fl){G.w=cl(G.w,340,innerWidth);G.h=cl(G.h,260,innerHeight);G.x=cl(G.x,0,innerWidth-G.w);G.y=cl(G.y,0,innerHeight-G.h);
   Object.assign(st,{left:G.x+'px',top:G.y+'px',width:G.w+'px',height:G.h+'px'})}
  else Object.assign(st,{left:'',top:'',height:'',width:small?'100%':cl(G.dw,340,innerWidth-360)+'px'});
@@ -68,7 +73,7 @@ function place(){
 }
 function drag(e){
  const d=e.target.dataset.rs,head=!d&&e.target.closest('header')&&!e.target.closest('button,select,input,details');
- if(e.button||!(d||(head&&G.float)))return;
+ if(e.button||popOn()||!(d||(head&&G.float)))return;
  e.preventDefault();
  const sx=e.clientX,sy=e.clientY,o={...G},t=e.target;t.setPointerCapture(e.pointerId);
  t.onpointermove=m=>{const dx=m.clientX-sx,dy=m.clientY-sy;
@@ -81,7 +86,44 @@ function drag(e){
  t.onpointerup=t.onpointercancel=()=>{t.onpointermove=t.onpointerup=t.onpointercancel=null;keep();reflow()};
 }
 addEventListener('resize',()=>{if(box)place()});
-function close(){clearInterval(timer);if(!box)return;box.remove();box=null;document.body.classList.remove('mv-on');reflow()}
+function close(){stopT();if(popOn()){const w=pw;pw=null;try{w.close()}catch(e){}}pw=null;if(!box)return;box.remove();box=null;document.body.classList.remove('mv-on');reflow()}
+const stopT=()=>{try{tw.clearInterval(timer)}catch(e){}timer=0};
+const startT=()=>{stopT();tw=popOn()?pw:window;timer=tw.setInterval(tick,2000)};   // timer ikut window yang terlihat, supaya tidak diperlambat browser
+let pg='';
+function tick(){ask();if(!popOn())return;
+ const g=[pw.screenX,pw.screenY,pw.innerWidth,pw.innerHeight].join();
+ if(g!==pg&&pw.innerWidth>200){pg=g;try{localStorage.setItem('mv_pop',JSON.stringify({x:pw.screenX,y:pw.screenY,w:pw.innerWidth,h:pw.innerHeight}))}catch(e){}}}
+function syncPop(){   // warna dasar halaman BASS (dipakai tema "Ikuti BASS") diteruskan ke window terpisah
+ if(!popOn()||!box)return;
+ const cs=getComputedStyle(document.documentElement),r=pw.document.documentElement.style;
+ ['--bg','--pn','--ln','--tx','--mu'].forEach(v=>r.setProperty(v,cs.getPropertyValue(v)));
+ r.background=getComputedStyle(box).getPropertyValue('--bg2')||TH[S.theme][0];pw.document.body.style.background=r.background}
+function popBlocked(){
+ if(document.getElementById('mvOv'))return;
+ const o=document.createElement('div');o.id='mvOv';o.className='lim-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="lim-box" style="max-width:420px"><h3>Window terpisah diblokir</h3><p>Browser memblokir window baru. Klik ikon pop-up di ujung kanan kolom alamat, pilih "Selalu izinkan pop-up", lalu coba lagi.</p><button type="button" class="btn r on">Mengerti</button></div>';
+ o.onclick=e=>{if(e.target===o||e.target.closest('button'))o.remove()};document.body.appendChild(o);
+}
+function popOut(){
+ if(!box||popOn())return;
+ let f={w:1100,h:720};try{Object.assign(f,JSON.parse(localStorage.getItem('mv_pop')))}catch(e){}
+ const w=window.open('','bass_mover','popup=yes,width='+cl(f.w,420,8000)+',height='+cl(f.h,300,6000)+(f.x!=null?',left='+Math.round(f.x)+',top='+Math.round(f.y):''));
+ if(!w){popBlocked();return}
+ const d=w.document;
+ d.open();d.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mover Detector - BASS Chart</title></head><body></body></html>');d.close();
+ const bs=d.createElement('style');bs.textContent='html,body{margin:0;height:100%;overflow:hidden}';d.head.appendChild(bs);
+ d.head.appendChild(css.cloneNode(true));
+ const ic=d.createElement('link');ic.rel='icon';ic.href=new URL('favicon.ico',location.href).href;d.head.appendChild(ic);
+ pw=w;d.body.appendChild(box);
+ w.addEventListener('pagehide',()=>{if(pw===w)close()});   // window terpisah ditutup = Mover Detector ditutup
+ pg='';place();syncPop();reflow();startT();paint();w.focus();
+}
+function popIn(){
+ if(!popOn()||!box)return;
+ const w=pw;pw=null;document.body.appendChild(box);try{w.close()}catch(e){}
+ place();reflow();startT();paint();
+}
+addEventListener('pagehide',()=>{if(popOn()){const w=pw;pw=null;try{w.close()}catch(e){}}});
 function needRt(){
  if(document.getElementById('mvOv'))return;
  const o=document.createElement('div');o.id='mvOv';o.className='lim-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
@@ -97,7 +139,7 @@ function locked(){
 }
 function open(){
  if(!admin()){locked();return}
- if(box){close();return}
+ if(box){popOn()?pw.focus():close();return}
  if(!rtOn()){needRt();return}
  try{wlClose()}catch(e){}
  box=document.createElement('aside');box.id='mvd';
@@ -110,18 +152,19 @@ function open(){
  ${sel('theme',[['neon','Tema Neon'],['bass','Ikuti BASS'],['samudra','Tema Samudra'],['terang','Tema Terang']])}
  <input data-k="q" placeholder="Cari ticker" value="">
  <details><summary>Ambang</summary><div>${num('th','Net menit Bandar/Paus (jt)')}${num('win','Aksi berlaku (menit, maks. 60)')}${num('bd','Min Bandar (jt)')}${num('wh','Min Paus (jt)')}${num('rise','T2P naik min (%)')}${num('ratio','T2P beli min (%)')}${num('tpnet','T2P net beli min (jt)')}</div></details>
- <button id="mvwin" type="button"></button><button id="mvx" type="button">Tutup</button></header><main>${[['bp','Positif - Bandar/Paus','up'],['rp','Positif - Ritel','bl'],['bn','Negatif - Bandar/Paus','dn'],['rn','Negatif - Ritel','am2']].map(([i,t,c])=>`<section id="mv_${i}" style="--c:var(--${c})"><h4>Kumulatif ${t}<em></em></h4><div class="ls"></div></section>`).join('')}</main>`;
+ <button id="mvwin" type="button"></button><button id="mvpop" type="button"></button><button id="mvx" type="button">Tutup</button></header><main>${[['bp','Positif - Bandar/Paus','up'],['rp','Positif - Ritel','bl'],['bn','Negatif - Bandar/Paus','dn'],['rn','Negatif - Ritel','am2']].map(([i,t,c])=>`<section id="mv_${i}" style="--c:var(--${c})"><h4>Kumulatif ${t}<em></em></h4><div class="ls"></div></section>`).join('')}</main>`;
  ['n','s','e','w','ne','nw','se','sw'].forEach(d=>{const h=document.createElement('div');h.className='rs '+d;h.dataset.rs=d;box.appendChild(h)});
  document.body.appendChild(box);S.q='';theme();box.onpointerdown=drag;place();reflow();
- box.onclick=e=>{const t=e.target.dataset.top;if(t){S.top=t;save();box.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('on',b.dataset.top===t));paint()}if(e.target.id==='mvx')close();if(e.target.id==='mvwin'){G.float=!G.float;keep();place();reflow()}};
+ box.onclick=e=>{const t=e.target.dataset.top;if(t){S.top=t;save();box.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('on',b.dataset.top===t));paint()}if(e.target.id==='mvx')close();if(e.target.id==='mvpop'){popOn()?popIn():popOut()}if(e.target.id==='mvwin'){G.float=!G.float;keep();place();reflow()}};
  box.oninput=e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value;if(k==='q')v=v.toUpperCase();else if(typeof DEF[k]==='number')v=Math.max(0,+v||0);S[k]=v;save();theme();paint()};
- paint();ask();timer=setInterval(ask,2000);
+ paint();ask();startT();
 }
 const css=document.createElement('style');css.textContent=`
 #mvOv .lim-box{width:min(920px,94vw);max-width:none}#mvOv img{display:block;width:100%;height:auto;border-radius:8px;margin:10px 0 6px}#mvOv small{display:block;margin-bottom:10px;opacity:.7}
 #mvd{position:fixed;top:0;right:0;bottom:0;z-index:8390;display:flex;flex-direction:column;box-sizing:border-box;container-type:inline-size;background:var(--bg2);color:var(--tx2);border-left:1px solid var(--ln2);font:12px system-ui,sans-serif;padding:env(safe-area-inset-top) 8px 8px}
 #mvd.float{right:auto;bottom:auto;z-index:8500;border:1px solid var(--ln2);border-radius:12px;box-shadow:0 16px 48px #000a}
-#mvd.float header{cursor:move;touch-action:none}body.mv-on{right:var(--mvw)}body.mv-on #hdTg{right:calc(var(--mvw) + 6px)}
+#mvd.float header{cursor:move;touch-action:none}
+#mvd.win{inset:0;width:auto;border:0;border-radius:0;box-shadow:none;padding:8px}#mvd.win .rs{display:none!important}body.mv-on{right:var(--mvw)}body.mv-on #hdTg{right:calc(var(--mvw) + 6px)}
 #mvd .rs{position:absolute;display:none;touch-action:none;z-index:4}#mvd .rs.w{display:block;left:0;top:0;bottom:0;width:7px;cursor:ew-resize}
 #mvd.float .rs{display:block}#mvd .rs.e{right:0;top:0;bottom:0;width:7px;cursor:ew-resize}#mvd .rs.n{top:0;left:0;right:0;height:6px;cursor:ns-resize}#mvd .rs.s{bottom:0;left:0;right:0;height:7px;cursor:ns-resize}
 #mvd .rs.ne,#mvd .rs.nw,#mvd .rs.se,#mvd .rs.sw{width:14px;height:14px;top:auto;bottom:auto;left:auto;right:auto}#mvd .rs.ne{top:0;right:0;cursor:nesw-resize}#mvd .rs.nw{top:0;left:0;cursor:nwse-resize}#mvd .rs.se{bottom:0;right:0;cursor:nwse-resize}#mvd .rs.sw{bottom:0;left:0;cursor:nesw-resize}
@@ -148,5 +191,5 @@ const rt=document.getElementById('rtBtn');
 if(rt){rt.after(b);
  const sync=()=>{b.style.display=rt.style.display;b.dataset.s=rtOn()?'on':'';if(!rtOn())close()};sync();
  new MutationObserver(sync).observe(rt,{attributes:true,attributeFilter:['style','data-s']});
- new MutationObserver(()=>{if(box&&!box.classList.contains('float')&&document.body.classList.contains('wl-on'))close()}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+ new MutationObserver(()=>{if(box&&!popOn()&&!box.classList.contains('float')&&document.body.classList.contains('wl-on'))close()}).observe(document.body,{attributes:true,attributeFilter:['class']})}
 })();
