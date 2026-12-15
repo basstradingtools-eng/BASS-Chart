@@ -2,22 +2,46 @@ name: Deploy ke GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Ganti placeholder dengan URL asli
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          API2_URL: ${{ secrets.API2_URL }}
+          API3_URL: ${{ secrets.API3_URL }}
+          API4_URL: ${{ secrets.API4_URL }}
+          API5_URL: ${{ secrets.API5_URL }}
+          API6_URL: ${{ secrets.API6_URL }}
+          API7_URL: ${{ secrets.API7_URL }}
+          API8_URL: ${{ secrets.API8_URL }}
+          API9_URL: ${{ secrets.API9_URL }}
         run: |
           mkdir -p dist
-          cp -r ./* dist/ 2>/dev/null || true
-          sed -i "s|__API_URL__|${{ secrets.API_URL }}|g" dist/index.html
-          sed -i "s|__API2_URL__|${{ secrets.API2_URL }}|g" dist/index.html
+          # salin semua isi repo kecuali dist, .git, dan .github
+          tar --exclude=./dist --exclude=./.git --exclude=./.github -cf - . | tar -xf - -C dist
+          # secret yang kosong menjadi string kosong -> otomatis dibuang oleh index.html (filter https://)
+          for n in "" 2 3 4 5 6 7 8 9; do
+            name="API${n}_URL"
+            val="${!name}"
+            val="${val//\\/\\\\}"; val="${val//&/\\&}"; val="${val//|/\\|}"
+            sed -i "s|__${name}__|${val}|g" dist/index.html
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v4
