@@ -43,9 +43,9 @@ function paint(){
   const show=S.n?l.slice(0,S.n):l,mx=Math.max(1,...show.map(r=>r.val));
   const p=box.querySelector('#mv_'+id);p.querySelector('em').textContent=l.length+' emiten';
   p.querySelector('.ls').innerHTML=show.map((r,i)=>{
-   const cl=v=>v>0?'up':v<0?'dn':'',w=r.val/mx*100,tot=r.pB+r.pW||1,pr=Math.max(0,Math.round(100-r.pB-r.pW));
+   const cl=v=>v>0?'up':v<0?'dn':'',w=r.val/mx*100,tot=r.pB+r.pW||1,pr=Math.max(0,Math.round(100-r.pB-r.pW)),pb=Math.round(r.pB),pwh=Math.round(r.pW),m3=Math.max(pr,pb,pwh),pl=v=>v&&v===m3?'pl':'';
    const bar=big?`<u style="width:${w*r.pB/tot}%;background:#4c8dff"></u><u style="width:${w*r.pW/tot}%;background:#a96bff"></u>`:`<u style="width:${w}%;background:var(--am2)"></u>`;
-   return `<div class="rw"><span>${i+1}</span><b>${r.c}</b><span>${r.open.toLocaleString('en-US')} → <i class="${cl(r.x.p-r.open)}">${r.x.p.toLocaleString('en-US')}</i></span><span class="${cl(r.x.pct)}">${r.x.pct>0?'+':''}${r.x.pct.toFixed(2)}%</span><span class="tg"><i style="color:var(--am2)">R ${pr}</i> <i style="color:#4c8dff">B ${Math.round(r.pB)}</i> <i style="color:#a96bff">P ${Math.round(r.pW)}</i></span><span class="br">${bar}</span><span class="${cl(r.min)}">${fmt(r.min)}</span><span class="${cl(r.cum)}">${fmt(r.cum)}</span></div>`}).join('')||'<p>Belum ada emiten yang cocok.</p>';
+   return `<div class="rw"><span>${i+1}</span><b><img class="mvlg" loading="lazy" referrerpolicy="no-referrer" alt="" src="https://financialmodelingprep.com/image-stock/${r.c}.JK.png" onerror="this.style.visibility='hidden'">${r.c}${info(r.c)[1]==='Y'?'<span class="msy" title="Saham syariah">S</span>':''}</b><span>${r.open.toLocaleString('en-US')} → <i class="${cl(r.x.p-r.open)}">${r.x.p.toLocaleString('en-US')}</i></span><span class="${cl(r.x.pct)}">${r.x.pct>0?'+':''}${r.x.pct.toFixed(2)}%</span><span class="tg"><i class="${pl(pr)}" style="color:var(--am2)">R ${pr}</i> <i class="${pl(pb)}" style="color:#4c8dff">B ${pb}</i> <i class="${pl(pwh)}" style="color:#a96bff">P ${pwh}</i></span><span class="br">${bar}</span><span class="${cl(r.min)}">${fmt(r.min)}</span><span class="${cl(r.cum)}">${fmt(r.cum)}</span></div>`}).join('')||'<p>Belum ada emiten yang cocok.</p>';
  });
 }
 const ask=()=>!admin()||!rtOn()?close():window.postMessage({source:'bass-page',type:'mover',cfg:{bd:S.bd*1e6,wh:Math.max(S.wh,S.bd)*1e6}},location.origin);
@@ -88,6 +88,7 @@ function drag(e){
 }
 addEventListener('resize',()=>{if(box)place()});
 function close(){stopT();if(popOn()){const w=pw;pw=null;try{w.close()}catch(e){}}pw=null;if(!box)return;box.remove();box=null;document.body.classList.remove('mv-on');reflow()}
+const fitRows=()=>{const m=box&&box.querySelector('main');if(!m)return;const c=id=>box.querySelector('#mv_'+id).classList.contains('cl');m.style.gridTemplateRows=[['bp','rp'],['bn','rn']].map(([a,b])=>c(a)&&c(b)?'auto':'minmax(0,1fr)').join(' ')};
 const stopT=()=>{try{tw.clearInterval(timer)}catch(e){}timer=0};
 const startT=()=>{stopT();tw=popOn()?pw:window;timer=tw.setInterval(tick,2000)};   // timer ikut window yang terlihat, supaya tidak diperlambat browser
 let pg='';
@@ -107,7 +108,7 @@ function popBlocked(){
 }
 function popOut(){
  if(!box||popOn())return;
- let f={w:1100,h:720};try{Object.assign(f,JSON.parse(localStorage.getItem('mv_pop')))}catch(e){}
+ let f={w:1500,h:880};try{Object.assign(f,JSON.parse(localStorage.getItem('mv_pop')))}catch(e){}
  const w=window.open('','bass_mover','popup=yes,width='+cl(f.w,420,8000)+',height='+cl(f.h,300,6000)+(f.x!=null?',left='+Math.round(f.x)+',top='+Math.round(f.y):''));
  if(!w){popBlocked();return}
  const d=w.document;
@@ -146,7 +147,7 @@ function open(){
  try{B().wl&&B().wl()}catch(e){}
  box=document.createElement('aside');box.id='mvd';
  box.innerHTML=`<header><strong>Mover Detector</strong><span id="mvst"></span>
- ${sel('sort',[['pctd','%Today terbesar'],['pcta','%Today terkecil'],['cum','Net kumulatif'],['min','Net menit terakhir'],['rbw','RBW terbesar'],['val','Value']])}
+ <span class="ur">Urutan</span>${sel('sort',[['pctd','%Today terbesar'],['pcta','%Today terkecil'],['cum','Net kumulatif'],['min','Net menit terakhir'],['rbw','RBW terbesar'],['val','Value']])}
  <nav>${TOP.map(([v,t])=>`<button data-top="${v}" class="${S.top===v?'on':''}">${t}</button>`).join('')}</nav>
  ${sel('n',[[10,'Top 10'],[20,'Top 20'],[50,'Top 50'],[100,'Top 100'],[0,'Semua']])}
  ${sel('sy',[['','Semua saham'],['Y','Syariah'],['N','Non-syariah']])}
@@ -154,10 +155,10 @@ function open(){
  ${sel('theme',[['neon','Tema Neon'],['bass','Ikuti BASS'],['samudra','Tema Samudra'],['terang','Tema Terang']])}
  <input data-k="q" placeholder="Cari ticker" value="">
  <details><summary>Ambang</summary><div>${num('th','Net menit Bandar/Paus (jt)')}${num('win','Aksi berlaku (menit, maks. 60)')}${num('bd','Min Bandar (jt)')}${num('wh','Min Paus (jt)')}${num('rise','T2P naik min (%)')}${num('ratio','T2P beli min (%)')}${num('tpnet','T2P net beli min (jt)')}</div></details>
- <button id="mvwin" type="button"></button><button id="mvpop" type="button"></button><button id="mvx" type="button">Tutup</button></header><main>${[['bp','Positif - Bandar/Paus','up'],['rp','Positif - Ritel','bl'],['bn','Negatif - Bandar/Paus','dn'],['rn','Negatif - Ritel','am2']].map(([i,t,c])=>`<section id="mv_${i}" style="--c:var(--${c})"><h4>Kumulatif ${t}<em></em></h4><div class="ls"></div></section>`).join('')}</main>`;
+ <button id="mvwin" type="button"></button><button id="mvpop" type="button"></button><button id="mvx" type="button">Tutup</button></header><main>${[['bp','Positif - Bandar/Paus','up'],['rp','Positif - Ritel','bl'],['bn','Negatif - Bandar/Paus','dn'],['rn','Negatif - Ritel','am2']].map(([i,t,c])=>`<section id="mv_${i}" style="--c:var(--${c})"><h4><span class="tt">Kumulatif ${t}</span><span class="rt"><em></em><button type="button" class="cv" title="Ciutkan / buka">▾</button></span></h4><div class="ls"></div></section>`).join('')}</main>`;
  ['n','s','e','w','ne','nw','se','sw'].forEach(d=>{const h=document.createElement('div');h.className='rs '+d;h.dataset.rs=d;box.appendChild(h)});
  document.body.appendChild(box);S.q='';theme();box.onpointerdown=drag;place();reflow();
- box.onclick=e=>{const t=e.target.dataset.top;if(t){S.top=t;save();box.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('on',b.dataset.top===t));paint()}if(e.target.id==='mvx')close();if(e.target.id==='mvpop'){popOn()?popIn():popOut()}if(e.target.id==='mvwin'){G.float=!G.float;keep();place();reflow()}};
+ box.onclick=e=>{const cv=e.target.closest('.cv');if(cv){cv.closest('section').classList.toggle('cl');fitRows();return}const t=e.target.dataset.top;if(t){S.top=t;save();box.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('on',b.dataset.top===t));paint()}if(e.target.id==='mvx')close();if(e.target.id==='mvpop'){popOn()?popIn():popOut()}if(e.target.id==='mvwin'){G.float=!G.float;keep();place();reflow()}};
  box.oninput=e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value;if(k==='q')v=v.toUpperCase();else if(typeof DEF[k]==='number')v=Math.max(0,+v||0);S[k]=v;save();theme();paint()};
  paint();ask();startT();
 }
@@ -186,7 +187,30 @@ const css=document.createElement('style');css.textContent=`
 #mvd .up{color:var(--up)}#mvd .dn{color:var(--dn)}
 @container(max-width:1100px){#mvd main{display:block;overflow:auto}#mvd section{max-height:48%;min-height:130px;margin-bottom:10px}}
 @container(max-width:600px){#mvd .rw{grid-template-columns:20px 44px minmax(80px,1fr) 54px 92px 56px 58px;gap:4px;min-width:0;padding:5px 8px}#mvd .br{display:none}}
-@container(max-width:470px){#mvd .rw{grid-template-columns:18px 42px minmax(70px,1fr) 52px 56px 58px;font-size:11px}#mvd .tg{display:none}}`;
+@container(max-width:470px){#mvd .rw{grid-template-columns:18px 42px minmax(70px,1fr) 52px 56px 58px;font-size:11px}#mvd .tg{display:none}}
+#mvd .mvlg,#mvd .msy,#mvd .ur,#mvd .cv{display:none}#mvd .rt{display:flex;align-items:center;gap:8px}#mvd section.cl .ls{display:none}
+@container(min-width:1100px){#mvd.win main{display:grid;overflow:visible}#mvd.win section{max-height:none;margin:0}}
+#mvd.win{padding:12px 16px 16px}#mvd.win header{gap:8px;padding:0 0 12px}#mvd.win header strong{display:none}
+#mvd.win .ur{display:inline;color:var(--mu2);font-size:13px;margin-left:2px}
+#mvd.win #mvst{order:98;margin-left:auto;font-size:11px;padding:4px 11px;border:1px solid var(--ln2);border-radius:999px;color:var(--mu2)}#mvd.win #mvpop{order:99}#mvd.win #mvx{order:100}
+#mvd.win select,#mvd.win input,#mvd.win summary,#mvd.win header>button{border-radius:999px;padding:6px 13px;font-size:13px}
+#mvd.win nav{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--ln2);border-radius:999px;background:color-mix(in srgb,var(--pn3) 70%,transparent)}
+#mvd.win nav button{border:0;background:transparent;color:var(--mu2);border-radius:999px;padding:6px 14px;font-size:13px}#mvd.win nav button:hover{color:var(--tx2)}#mvd.win nav button.on{background:var(--bl);color:#fff}
+#mvd.win main{gap:16px}
+#mvd.win section{border:1.5px solid var(--c);border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,var(--pn3)),var(--pn3) 60%);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 28%,transparent),0 0 26px color-mix(in srgb,var(--c) 26%,transparent),inset 0 0 40px color-mix(in srgb,var(--c) 7%,transparent)}
+#mvd.win section.cl{align-self:start;min-height:0}#mvd.win section.cl h4{border-bottom:0}
+#mvd.win h4{padding:14px 20px;font-size:15px;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--c) 35%,var(--ln2))}
+#mvd.win h4 .tt::before{content:'';display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c)}
+#mvd.win h4 em{font-size:13px}#mvd.win .cv{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;padding:0;border-radius:9px}
+#mvd.win .ls{padding:6px 0 8px}
+#mvd.win .rw{grid-template-columns:22px 96px 118px 66px 128px minmax(30px,1fr) 68px 76px;gap:6px;min-width:0;padding:6px 16px;font-size:13px}
+#mvd.win .rw b{display:flex;align-items:center;gap:7px;min-width:0}
+#mvd.win .mvlg{display:block;flex:none;width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--ln2)}
+#mvd.win .msy{display:inline-flex;flex:none;font-size:9px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid var(--up);border-radius:4px;color:var(--up)}
+#mvd.win .tg{display:flex;gap:5px;white-space:nowrap;font-size:11px}#mvd.win .tg i{opacity:.55;padding:1px 6px;border:1px solid transparent;border-radius:999px}
+#mvd.win .tg i.pl{opacity:1;border-color:currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}
+#mvd.win .br{height:16px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--tx2) 8%,transparent)}
+@container(max-width:700px){#mvd.win .br{display:none}#mvd.win .rw{grid-template-columns:22px 96px 112px 64px 122px 66px 72px}}`;
 document.head.appendChild(css);
 const b=document.createElement('button');b.type='button';b.className='btn r';b.id='mvBtn';b.textContent='Mover Detector';b.onclick=open;
 const rt=document.getElementById('rtBtn');
