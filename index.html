@@ -2576,7 +2576,7 @@ function devName(){
 }
 /* Denyut ke server: bila akun dibuka di perangkat lain, jawabannya SESSION dan perangkat ini otomatis keluar. Untuk admin juga memeriksa peringatan baru. */
 function pingNow(){
-  return authReq("ping",{token:SES&&SES.token}).then(r=>{if(r&&SES&&r.rt!==void 0&&!!r.rt!==!!SES.rt){SES.rt=r.rt;LS.set("bc_ses",JSON.stringify(SES))}if(r&&SES&&r.oa!==void 0){const k=optsKey(SES.u);if(LS.get(k+"_m","")||(r.oa&&String(r.oa)!==LS.get(k+"_a","")))optsPull()}if(r&&SES&&SES.role==="admin"&&Number(r.ev||0)>Number(LS.get("bc_evseen","0")||0))$("actBtn").classList.add("alert")}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
+  return authReq("ping",{token:SES&&SES.token}).then(r=>{if(r&&SES&&r.rt!==void 0&&!!r.rt!==!!SES.rt){SES.rt=r.rt;LS.set("bc_ses",JSON.stringify(SES))}if(r&&SES&&r.mv!==void 0&&!!r.mv!==!!SES.mv){SES.mv=r.mv;LS.set("bc_ses",JSON.stringify(SES))}if(r&&SES&&r.oa!==void 0){const k=optsKey(SES.u);if(LS.get(k+"_m","")||(r.oa&&String(r.oa)!==LS.get(k+"_a","")))optsPull()}if(r&&SES&&SES.role==="admin"&&Number(r.ev||0)>Number(LS.get("bc_evseen","0")||0))$("actBtn").classList.add("alert")}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
 }
 /* Tampilan layar masuk: login | reg (daftar + email) | fg1 (lupa password: isi email) | fg2 (isi kode dari email + password baru) */
 function setView(v){
@@ -2655,7 +2655,7 @@ function showAuth(msg,keep){
   if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))setTimeout(()=>{try{($("auU").value?$("auP"):$("auU")).focus()}catch(e){}},30);
 }
 function enter(s){
-  SES={token:s.token,u:s.u,role:s.role,rt:s.rt};LS.set("bc_ses",JSON.stringify(SES));optsLoad(s.u);
+  SES={token:s.token,u:s.u,role:s.role,rt:s.rt,mv:s.mv};LS.set("bc_ses",JSON.stringify(SES));optsLoad(s.u);
   $("auth").classList.remove("show");setHdr(!0);optsPull();if(booted){favLoad();alLoad()}else setTimeout(()=>{if(SES){favLoad();alLoad()}},900);
   clearInterval(hbTimer);
   hbTimer=setInterval(pingNow,6e4);if(s.role==="admin")pingNow();
@@ -2668,7 +2668,7 @@ document.addEventListener("visibilitychange",()=>{
   if(!SES)return;
   if(!hidAt||Date.now()-hidAt<18e5){pingNow();return}
   hidAt=0;
-  authReq("open",{token:SES.token}).then(r=>{SES={token:r.token,u:r.u,role:r.role,rt:r.rt};LS.set("bc_ses",JSON.stringify(SES))}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
+  authReq("open",{token:SES.token}).then(r=>{SES={token:r.token,u:r.u,role:r.role,rt:r.rt,mv:r.mv};LS.set("bc_ses",JSON.stringify(SES))}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
 });
 $("auForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -3112,7 +3112,7 @@ function accOpen(){
     const args={token:SES.token,nu,np,p0:$("accO").value};if(em!==em0)args.em=em;
     msg("Menyimpan...");$("accGo").disabled=!0;
     authReq("changeProfile",args).then(r=>{
-      SES={token:r.token,u:r.u,role:r.role,rt:r.rt};LS.set("bc_ses",JSON.stringify(SES));optsSave();setHdr(!0);
+      SES={token:r.token,u:r.u,role:r.role,rt:r.rt,mv:r.mv};LS.set("bc_ses",JSON.stringify(SES));optsSave();setHdr(!0);
       msg("Tersimpan"+(r.renamed||r.pw?". Perangkat lain perlu login ulang.":"."));setTimeout(close,1200);
     }).catch(err=>{$("accGo").disabled=!1;$("accO").value="";if(/SESSION/.test(err&&err.message)){showAuth(sesMsg(err));return}msg(sesMsg(err))});
   };
@@ -3192,9 +3192,9 @@ function admOpen(){
       '<div style="margin-top:6px;color:var(--mu);font-size:12px">Hanya panggilan ke SERVER yang benar-benar terjadi (data dari cache server tidak dihitung), dicatat ke akun yang memicunya. \'Hari ini\' mengikuti tanggal WIB. Kolom \u0027Dari alert\u0027 = bagian panggilan yang dipicu pengecekan alert otomatis di server (termasuk dalam kolom Panggilan SERVER). Penghitungan dimulai sejak versi ini dipasang. Pesan Telegram dihitung hanya bila berhasil terkirim. Info kuota ini hanya tampil untuk admin.</div>';
     const setLoad=()=>authReq("getSettings",tk()).then(r=>{
       const tg=(lbl,on,id,t1,t0)=>lbl+': <b class="'+(on?"st-on":"st-lost")+'">'+(on?t1[0]:t0[0])+'</b> <button type="button" class="btn r sm" id="'+id+'">'+(on?t1[1]:t0[1])+"</button>";
-      $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+"<br>"+tg("Extension di SEMUA akun",r.extAll,"admExt",["Aktif","Matikan semua"],["Dimatikan","Aktifkan"])+"<br>"+r.users+" / "+r.max+" akun";
+      $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+[["rt","Realtime"],["mv","Mover Detector"],["ext","Extension"]].map(([f,t])=>{const n=r.n||{},on=(n[f]||0)>0;return'<br>'+t+' semua tamu ('+(n[f]||0)+'/'+(n.guests||0)+' ON) <button type="button" class="btn r sm'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" data-all="'+f+'">'+(on?"ON":"OFF")+"</button>"}).join("")+"<br>"+r.users+" / "+r.max+" akun";
       $("admReg").onclick=()=>authReq("setSettings",Object.assign(tk(),{regOpen:!r.regOpen})).then(x=>{msg("Pendaftaran "+(x.regOpen?"dibuka.":"ditutup."));setLoad()}).catch(fail);
-      $("admExt").onclick=()=>{if(r.extAll&&!confirm("Matikan extension di semua akun, termasuk admin?"))return;authReq("setSettings",Object.assign(tk(),{extAll:!r.extAll})).then(x=>{msg("Extension "+(x.extAll?"diaktifkan.":"dimatikan untuk semua akun.")+" Berlaku dalam sekitar 5 menit.");setLoad()}).catch(fail)};
+      $("admSet").querySelectorAll("[data-all]").forEach(s=>s.onclick=()=>{const on=s.getAttribute("aria-checked")!=="true",f=s.dataset.all;if(!confirm((on?"Aktifkan":"Matikan")+" untuk SEMUA tamu?"))return;s.disabled=!0;authReq("setAll",Object.assign(tk(),{f,on})).then(()=>{msg("Selesai: "+(on?"ON":"OFF")+" untuk semua tamu.");load();setLoad()}).catch(e=>{s.disabled=!1;fail(e)})});
       $("admSingle").onclick=()=>authReq("setSettings",Object.assign(tk(),{singleDev:!r.singleDev})).then(x=>{msg("Batas 1 perangkat "+(x.singleDev?"diaktifkan.":"dimatikan."));setLoad()}).catch(fail);
     }).catch(fail);
     $("admF").onsubmit=e=>{e.preventDefault();msg("Menyimpan...");authReq("addUser",Object.assign(tk(),{u:$("admU").value,p:$("admP").value})).then(r=>{msg("Tamu "+r.u+(r.updated?" diperbarui (password diganti).":" ditambahkan."));$("admU").value="";$("admP").value="";load();setLoad()}).catch(fail)};
@@ -3234,7 +3234,7 @@ function admOpen(){
             +(gone?"<tr "+mu+"><td>Akun yang sudah dihapus / tidak terdaftar</td>"+td(gone)+td(tot.d?Math.round(gone/tot.d*100):0).replace("</td>","%</td>")+"<td>-</td></tr>":"")+"</table></div>")}}
       $("admT").innerHTML=rows.map(r=>{
         const g=r.r!=="admin",st=r.d?'<span class="st-lost">Nonaktif</span>':r.live?'<span class="st-on">Sedang aktif</span>':'<span class="st-off">Offline</span>',u=esc(r.u);
-        const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn r sm'+(r.rt?" on":"")+'" data-a="rt" data-on="'+(r.rt?0:1)+'" data-u="'+u+'" title="Akses Chart Realtime untuk akun ini">Realtime: '+(r.rt?"ON":"OFF")+'</button> <button type="button" class="btn r sm'+(r.x?" on":"")+'" data-a="ext" data-on="'+(r.x?0:1)+'" data-u="'+u+'" title="Saklar extension BASS Chart Realtime di perangkat akun ini">Extension: '+(r.x?"ON":"OFF")+'</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
+        const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn r sm'+(r.rt?" on":"")+'" data-a="rt" data-on="'+(r.rt?0:1)+'" data-u="'+u+'" title="Akses Chart Realtime untuk akun ini">Realtime: '+(r.rt?"ON":"OFF")+'</button> <button type="button" class="btn r sm'+(r.mv?" on":"")+'" data-a="mv" data-on="'+(r.mv?0:1)+'" data-u="'+u+'" title="Akses Mover Detector untuk akun ini">Mover: '+(r.mv?"ON":"OFF")+'</button> <button type="button" class="btn r sm'+(r.x?" on":"")+'" data-a="ext" data-on="'+(r.x?0:1)+'" data-u="'+u+'" title="Saklar extension BASS Chart Realtime di perangkat akun ini">Extension: '+(r.x?"ON":"OFF")+'</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
         return"<tr><td>"+u+"</td><td>"+(g?"Tamu":"Admin")+"</td><td>"+st+"</td><td>"+esc(fdt(r.c))+"</td><td>"+(r.last?esc(fdt(r.last)):"-")+"</td><td>"+yc(r.yh)+"</td><td>"+yc(r.ya)+"</td><td>"+yc(r.nf)+' <button type="button" class="btn r sm" data-a="nfr" data-u="'+u+'" title="Reset hitungan Telegram akun ini">Reset</button>'+"</td><td>"+act+"</td></tr>"}).join("")||'<tr><td colspan="9">Belum ada pengguna.</td></tr>';
       if(tot&&rows.length)$("admT").insertAdjacentHTML("beforeend",'<tr style="font-weight:700;border-top:2px solid var(--ln)"><td colspan="5">Total seluruh akun</td><td>'+yc(tot)+(lim&&lim.server?'<br><small style="font-weight:400;color:var(--mu)">batas '+nf(lim.server)+'/hari</small>':"")+"</td><td>"+yc(totA)+"</td><td>"+yc(totN)+' <button type="button" class="btn r sm" data-a="nfa" title="Reset hitungan Telegram semua akun">Reset semua</button>'+"</td><td></td></tr>");
     }).catch(fail)}
@@ -3245,8 +3245,9 @@ function admOpen(){
       if(k==="edit"){editU=u;$("admEt").textContent="Edit tamu: "+u;$("admEn").value=u;$("admEp").value="";$("admE").style.display="";$("admEn").focus();return}
       if(k==="del"){if(!confirm("Hapus tamu "+u+"? Akun tidak bisa dipakai lagi."))return;authReq("delUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dihapus.");load();setLoad()}).catch(fail);return}
       if(k==="tog"){const off=b.dataset.off==="1";authReq("setUserState",Object.assign(tk(),{u,off})).then(()=>{msg("Tamu "+u+(off?" dinonaktifkan.":" diaktifkan kembali."));load()}).catch(fail);return}
-      if(k==="ext"){const on=b.dataset.on==="1";b.disabled=!0;authReq("setExt",Object.assign(tk(),{u,on})).then(()=>{msg("Extension untuk "+u+(on?" diaktifkan.":" dimatikan.")+" Berlaku dalam sekitar 5 menit.");load()}).catch(e=>{b.disabled=!1;fail(e)});return}
-      if(k==="rt"){const on=b.dataset.on==="1";b.disabled=!0;authReq("setRealtime",Object.assign(tk(),{u,on})).then(()=>{msg("Chart Realtime untuk "+u+(on?" diaktifkan. Berlaku dalam 1 menit.":" dimatikan."));load()}).catch(e=>{b.disabled=!1;fail(e)});return}
+      if(k==="ext"){const on=b.dataset.on==="1";b.disabled=!0;authReq("setExt",Object.assign(tk(),{u,on})).then(()=>{msg("Extension untuk "+u+(on?" diaktifkan.":" dimatikan.")+" Berlaku dalam sekitar 5 menit.");load();setLoad()}).catch(e=>{b.disabled=!1;fail(e)});return}
+      if(k==="rt"){const on=b.dataset.on==="1";b.disabled=!0;authReq("setRealtime",Object.assign(tk(),{u,on})).then(()=>{msg("Chart Realtime untuk "+u+(on?" diaktifkan. Berlaku dalam 1 menit.":" dimatikan."));load();setLoad()}).catch(e=>{b.disabled=!1;fail(e)});return}
+      if(k==="mv"){const on=b.dataset.on==="1";b.disabled=!0;authReq("setMover",Object.assign(tk(),{u,on})).then(()=>{msg("Mover Detector untuk "+u+(on?" diaktifkan. Berlaku dalam 1 menit.":" dimatikan."));load();setLoad()}).catch(e=>{b.disabled=!1;fail(e)});return}
       if(k==="kick"){if(!confirm("Keluarkan "+u+" dari semua perangkat? Tamu harus login ulang."))return;authReq("kickUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dikeluarkan dari semua perangkat.");load()}).catch(fail)}
     };
   }
@@ -3328,10 +3329,10 @@ function actOpen(){
   if(!s||!s.token){showAuth();return}
   /* Sesi tersimpan: langsung masuk & ambil grafik (tanpa menunggu server); pengecekan sesi ("open") jalan paralel. Bila ternyata tidak sah, layar login muncul. */
   const fast=!!(s.u&&s.role&&!SES);
-  if(fast)enter({token:s.token,u:s.u,role:s.role,rt:s.rt});
+  if(fast)enter({token:s.token,u:s.u,role:s.role,rt:s.rt,mv:s.mv});
   authReq("open",{token:s.token}).then(r=>{
-    if(fast){if(SES&&SES.token===s.token&&r&&r.token){SES={token:r.token,u:r.u||s.u,role:r.role||s.role,rt:r.rt};LS.set("bc_ses",JSON.stringify(SES))}}
-    else if(!SES)enter({token:r.token,u:r.u||s.u,role:r.role||s.role,rt:r.rt})
+    if(fast){if(SES&&SES.token===s.token&&r&&r.token){SES={token:r.token,u:r.u||s.u,role:r.role||s.role,rt:r.rt,mv:r.mv};LS.set("bc_ses",JSON.stringify(SES))}}
+    else if(!SES)enter({token:r.token,u:r.u||s.u,role:r.role||s.role,rt:r.rt,mv:r.mv})
   }).catch(e=>{
     if(/SESSION/.test(e&&e.message)){if(!fast||(SES&&SES.token===s.token))showAuth(sesMsg(e));return}
     if(fast)return;   // jaringan lambat: aplikasi tetap jalan memakai sesi tersimpan
@@ -3525,4 +3526,5 @@ navigator.serviceWorker.addEventListener("message",function(e){
   else if(e.data&&e.data.type==="app-updated"){if(window.bcUpdShow)window.bcUpdShow()}
 });
 navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})}</script>
+<script src="mover.js"></script>
 </body></html>
