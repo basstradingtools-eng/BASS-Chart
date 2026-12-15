@@ -12,7 +12,8 @@ if(S.bd===30&&S.wh===150){S.bd=50;S.wh=500;save()}   // batas bawaan lama
 let D=null,beat=0,timer=0,box=null,pw=null,tw=window;   // pw = window browser terpisah (untuk monitor kedua)
 const popOn=()=>!!(pw&&!pw.closed);
 const fmt=v=>{const a=Math.abs(v),s=v<0?'-':v>0?'+':'';return s+(a>=1e12?(a/1e12).toFixed(1)+'T':a>=1e9?(a/1e9).toFixed(1)+'M':a>=1e6?(a/1e6).toFixed(1)+'jt':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0))};
-const info=c=>{try{return MCS[c]||''}catch(e){return ''}};
+const B=()=>window.__bass||{};   // disediakan index.html (SES, MCS, wlClose ada di dalam fungsi tertutup, tidak terlihat dari file ini)
+const info=c=>{try{return(B().mcs||{})[c]||''}catch(e){return ''}};
 function rows(){
  const all=Object.entries(D||{}),now=Math.max(0,...all.map(([,x])=>x.t));
  return all.map(([c,x])=>{
@@ -130,7 +131,7 @@ function needRt(){
  o.innerHTML='<div class="lim-box" style="max-width:380px"><h3>Mover Detector</h3><p>Nyalakan dulu mode Realtime (tombol Realtime sampai berwarna hijau).</p><button type="button" class="btn r on">Mengerti</button></div>';
  o.onclick=e=>{if(e.target===o||e.target.closest('button'))o.remove()};document.body.appendChild(o);
 }
-const admin=()=>{try{return !!SES&&(SES.role==='admin'||!!SES.mv)}catch(e){return false}};   // admin, atau tamu yang saklarnya ON
+const admin=()=>{try{const s=B().ses&&B().ses();return !!s&&(s.role==='admin'||!!s.mv)}catch(e){return false}};   // admin, atau tamu yang saklarnya ON
 function locked(){
  if(document.getElementById('mvOv'))return;
  const o=document.createElement('div');o.id='mvOv';o.className='lim-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','mvOvT');
@@ -141,7 +142,7 @@ function open(){
  if(!admin()){locked();return}
  if(box){popOn()?pw.focus():close();return}
  if(!rtOn()){needRt();return}
- try{wlClose()}catch(e){}
+ try{B().wl&&B().wl()}catch(e){}
  box=document.createElement('aside');box.id='mvd';
  box.innerHTML=`<header><strong>Mover Detector</strong><span id="mvst"></span>
  ${sel('sort',[['pctd','%Today terbesar'],['pcta','%Today terkecil'],['cum','Net kumulatif'],['min','Net menit terakhir'],['rbw','RBW terbesar'],['val','Value']])}
