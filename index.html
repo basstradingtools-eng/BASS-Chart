@@ -386,7 +386,15 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 .nt-ta::placeholder{color:#3b320088}
 .nt-f{flex:none;display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 4px 0 10px;font-size:11px;color:#3b3200b0}
 .nt-rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#3b320088 52% 60%,transparent 60% 72%,#3b320088 72% 80%,transparent 80%)}
-.nt-win.lk .nt-rs{display:none}
+.nt-win.lk .nt-e{display:none}
+.nt-e{position:absolute;z-index:3;touch-action:none}
+.nt-e[data-d=n]{top:0;left:14px;right:64px;height:4px;cursor:ns-resize}
+.nt-e[data-d=s]{bottom:0;left:14px;right:24px;height:5px;cursor:ns-resize}
+.nt-e[data-d=e]{right:0;top:30px;bottom:24px;width:5px;cursor:ew-resize}
+.nt-e[data-d=w]{left:0;top:6px;bottom:24px;width:5px;cursor:ew-resize}
+.nt-e[data-d=nw]{top:0;left:0;width:14px;height:6px;cursor:nwse-resize}
+.nt-e[data-d=sw]{bottom:0;left:0;width:14px;height:14px;cursor:nesw-resize}
+@media(pointer:coarse){.nt-e[data-d=n]{height:10px;right:76px}.nt-e[data-d=s]{height:12px;right:34px}.nt-e[data-d=e]{width:14px;top:36px;bottom:34px}.nt-e[data-d=w]{width:14px;top:12px;bottom:34px}.nt-e[data-d=nw]{width:22px;height:12px}.nt-e[data-d=sw]{width:24px;height:24px}}
 @media(pointer:coarse){.nt-h{height:36px}.nt-h button,.nt-f button{width:34px;height:30px;font-size:15px}.nt-f{height:34px}.nt-ta{font-size:16px}.nt-rs{width:30px;height:30px}}
 #ntOv .nt-q{width:100%;height:36px;margin:0 0 8px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;padding:0 10px}
 .nta-r{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--ln);border-left:4px solid #f5c518;border-radius:8px;background:var(--pn);margin-bottom:6px;cursor:pointer}
@@ -727,7 +735,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Tampilkan semua tombol toolbar" aria-expanded="false"><i class="bi bi-chevron-down"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-15e","no":25,"v":"15 Des 2026","n":["Note baru: ikon note di toolbar gambar / measurement membuka sheet kecil per ticker. Bisa dipindah (tarik judul), diubah ukurannya, dan dikunci / dibuka posisinya. Isi note tersimpan per akun dan ikut ke HP dan PC.","Tombol All Note di toolbar atas (HP dan PC) menampilkan semua note milik akun Anda; ketuk satu untuk membuka chart dan note-nya.","Jendela Layout kini hanya berisi jenis layout, satu baris per jumlah grafik. Tombol Layout menampilkan ikon layout yang sedang dipilih.","Pesan \"Kuota harian SERVER habis\" diganti menjadi pesan gangguan server yang mengarahkan logout-login, cek pembaruan di Akun, atau hubungi admin."],"log":[{"id":"2026-12-15d","no":24,"v":"15 Des 2026","n":["HP: toolbar atas dirapikan, tidak ada lagi baris kosong. Tombol panah ikut baris terakhir dan semua tombol melebar mengisi baris.","Favorit: bisa diurutkan (A-Z, Z-A, % tertinggi / terendah, harga tertinggi / terendah, Chg terbesar / terkecil, urutan saya / terbaru) dan difilter per kategori (Saham ID, Saham US, Kripto, Indeks, Komoditas, Mata uang) serta naik / turun / tetap. Judul kolom juga bisa diketuk untuk mengurutkan.","Alert: tab baru \"Alert berbunyi\" di jendela Alert berisi riwayat ticker yang sudah berbunyi (ketuk untuk membuka chart, tombol X untuk menghapus, Hapus semua).","Alert yang muncul di layar: di HP geser ke kiri / kanan untuk menutup, di PC ada tombol X kecil.","Angka di tombol Alert kini = jumlah alert yang sudah berbunyi dan belum dilihat (bukan jumlah ticker yang dipasang alert), sama di HP dan PC."]},{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."]},{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-15f","no":26,"v":"15 Des 2026","n":["Note: ukuran sheet kini bisa diubah dengan menarik border mana pun (atas, bawah, kiri, kanan) atau sudutnya. Di HP tekan-tahan di border lalu geser.","Split Layout (PC): klik ikon note sekali membuka note layout 1, klik lagi membuka note layout 2, dan seterusnya. Setelah semua layout terbuka, klik berikutnya menutup semuanya. Tiap layout memakai note sesuai ticker-nya."],"log":[{"id":"2026-12-15e","no":25,"v":"15 Des 2026","n":["Note baru: ikon note di toolbar gambar / measurement membuka sheet kecil per ticker. Bisa dipindah (tarik judul), diubah ukurannya, dan dikunci / dibuka posisinya. Isi note tersimpan per akun dan ikut ke HP dan PC.","Tombol All Note di toolbar atas (HP dan PC) menampilkan semua note milik akun Anda; ketuk satu untuk membuka chart dan note-nya.","Jendela Layout kini hanya berisi jenis layout, satu baris per jumlah grafik. Tombol Layout menampilkan ikon layout yang sedang dipilih.","Pesan \"Kuota harian SERVER habis\" diganti menjadi pesan gangguan server yang mengarahkan logout-login, cek pembaruan di Akun, atau hubungi admin."]},{"id":"2026-12-15d","no":24,"v":"15 Des 2026","n":["HP: toolbar atas dirapikan, tidak ada lagi baris kosong. Tombol panah ikut baris terakhir dan semua tombol melebar mengisi baris.","Favorit: bisa diurutkan (A-Z, Z-A, % tertinggi / terendah, harga tertinggi / terendah, Chg terbesar / terkecil, urutan saya / terbaru) dan difilter per kategori (Saham ID, Saham US, Kripto, Indeks, Komoditas, Mata uang) serta naik / turun / tetap. Judul kolom juga bisa diketuk untuk mengurutkan.","Alert: tab baru \"Alert berbunyi\" di jendela Alert berisi riwayat ticker yang sudah berbunyi (ketuk untuk membuka chart, tombol X untuk menghapus, Hapus semua).","Alert yang muncul di layar: di HP geser ke kiri / kanan untuk menutup, di PC ada tombol X kecil.","Angka di tombol Alert kini = jumlah alert yang sudah berbunyi dan belum dilihat (bukan jumlah ticker yang dipasang alert), sama di HP dan PC."]},{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."]},{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -2423,6 +2431,7 @@ function syncCfg(){
 }
 let mt=0;
 window.__spMain=()=>{if(!panes.length)return;clearTimeout(mt);mt=setTimeout(()=>{if(syncCfg())loadAll(false)},350)};
+window.__spSlots=()=>panes.map(p=>({t:p.c.t,mk:p.c.mk,el:p.el}));
 window.__spApplyAll=()=>{panes.forEach(p=>{try{p.IC.apply&&p.IC.apply()}catch(e){}})};   /* indikator di grafik utama berubah: terapkan juga ke semua panel */
 window.__spRefresh=()=>{if(!panes.length)return;panes.forEach(p=>{p.key="";p.lk=""});setTimeout(()=>loadAll(true),600)};
 
@@ -3742,49 +3751,68 @@ function ntAgo(ts){
   const m=Math.floor(Math.max(0,Date.now()-ts)/6e4),w=new Date(ts),p=n=>String(n).padStart(2,"0");
   return (m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu")+" · "+w.getDate()+"/"+(w.getMonth()+1)+" "+p(w.getHours())+":"+p(w.getMinutes());
 }
-function ntHide(){const w=$("ntWin");if(w)w.remove();document.querySelectorAll(".dw-note").forEach(b=>b.classList.remove("nt-on"))}
-function ntClamp(p,w,h){
-  const W=innerWidth,H=innerHeight,top=Math.max(0,Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nt-top"))||0));
+function ntHide(){document.querySelectorAll(".nt-win").forEach(w=>w.remove());document.querySelectorAll(".dw-note").forEach(b=>b.classList.remove("nt-on"))}
+function ntClamp(p){
+  const W=innerWidth,H=innerHeight;
   p.w=Math.max(170,Math.min(p.w||250,W-8));p.h=Math.max(110,Math.min(p.h||200,H-8));
   p.x=Math.max(4,Math.min(p.x,W-p.w-4));p.y=Math.max(4,Math.min(p.y,H-p.h-4));
 }
+/* Slot layout: [0] = grafik utama (layout 1), [1..] = panel Split Layout (layout 2, 3, 4). Tiap slot punya ticker sendiri. */
+function ntSlots(){
+  const a=[];if(chCur&&chCur.t)a.push({t:chCur.t,m:chCur.mk,el:$("chBox")});
+  try{(window.__spSlots?window.__spSlots():[]).forEach(x=>{if(x.t)a.push({t:x.t,m:x.mk,el:x.el})})}catch(e){}
+  return a;
+}
+const ntWinOf=id=>[].slice.call(document.querySelectorAll(".nt-win")).filter(w=>w.dataset.id===id)[0]||null;
+const NT_DIRS=["n","s","e","w","nw","sw"];
 function ntShow(force){
   if(!SES){ntHide();return}
   if(ntFor!==ntUk())ntLoad();
-  const t=chCur&&chCur.t,id=t?ntId(chCur.t,chCur.mk):"",p=id&&NTP[id];
-  document.querySelectorAll(".dw-note").forEach(b=>b.classList.toggle("nt-on",!!(p&&p.o)));
-  if(!p||!p.o){ntHide();return}
-  let w=$("ntWin");
-  if(w&&w.dataset.id===id&&!force)return;
-  if(w&&w.dataset.id===id&&document.activeElement===w.querySelector(".nt-ta")){return}   /* jangan timpa ketikan yang sedang berjalan */
+  const S=ntSlots(),want={};let cnt=0;
+  S.forEach((x,i)=>{const id=ntId(x.t,x.m),p=NTP[id];if(p&&p.o&&!want[id]){want[id]=x;x.i=i;cnt++}});
+  document.querySelectorAll(".dw-note").forEach(b=>b.classList.toggle("nt-on",cnt>0));
+  document.querySelectorAll(".nt-win").forEach(w=>{if(!want[w.dataset.id])w.remove()});
+  Object.keys(want).forEach(id=>ntWinDraw(id,want[id],force));
+}
+function ntWinDraw(id,sl,force){
+  const p=NTP[id],T=sl.t,M=sl.m;
+  let w=ntWinOf(id);
+  if(w&&!force)return;
+  if(w&&document.activeElement===w.querySelector(".nt-ta"))return;   /* jangan timpa ketikan yang sedang berjalan */
   if(w)w.remove();
-  const n=NT[id]&&!NT[id].d?NT[id]:{t:chCur.t,m:chCur.mk,x:""};
+  const n=NT[id]&&!NT[id].d?NT[id]:{t:T,m:M,x:""},lab=ntLabel({t:T,m:M});
   const wd=Math.min(260,innerWidth-24);
-  if(p.x==null){p.w=wd;p.h=190;p.x=innerWidth-wd-16-(document.body.classList.contains("wl-on")&&innerWidth>=900?(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--wlw"))||340):0);p.y=innerWidth<700?150:120}
+  if(p.x==null){
+    p.w=wd;p.h=190;
+    let rc=null;try{if(sl.i>0||(window.__spSlots&&window.__spSlots().length)){rc=sl.el&&sl.el.getBoundingClientRect()}}catch(e){}
+    if(rc&&rc.width>wd+30){p.x=rc.right-wd-12;p.y=rc.top+44}   /* Split Layout: muncul di dalam layout-nya */
+    else{p.x=innerWidth-wd-16-(document.body.classList.contains("wl-on")&&innerWidth>=900?(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--wlw"))||340):0);p.y=innerWidth<700?150:120}
+  }
   ntClamp(p);
-  w=document.createElement("div");w.id="ntWin";w.className="nt-win"+(p.lk?" lk":"");w.dataset.id=id;
+  w=document.createElement("div");w.className="nt-win"+(p.lk?" lk":"");w.dataset.id=id;
   w.style.cssText="left:"+p.x+"px;top:"+p.y+"px;width:"+p.w+"px;height:"+p.h+"px";
-  w.innerHTML='<div class="nt-h"><i class="bi bi-sticky-fill"></i><b>'+esc(ntLabel({t:chCur.t,m:chCur.mk}))+'</b><button type="button" class="nt-lk" title="'+(p.lk?"Buka kunci posisi":"Kunci posisi")+'" aria-label="Kunci posisi"><i class="bi bi-'+(p.lk?"lock-fill":"unlock")+'"></i></button><button type="button" class="nt-x" title="Tutup (note tetap tersimpan)" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div>'
-    +'<textarea class="nt-ta" placeholder="Tulis catatan untuk '+esc(ntLabel({t:chCur.t,m:chCur.mk}))+'..." maxlength="2000" spellcheck="false"></textarea>'
-    +'<div class="nt-f"><span class="nt-tm"></span><button type="button" class="nt-del" title="Hapus note ini" aria-label="Hapus note"><i class="bi bi-trash"></i></button></div><div class="nt-rs"></div>';
+  w.innerHTML='<div class="nt-h"><i class="bi bi-sticky-fill"></i><b>'+esc(lab)+'</b><button type="button" class="nt-lk" title="'+(p.lk?"Buka kunci posisi":"Kunci posisi")+'" aria-label="Kunci posisi"><i class="bi bi-'+(p.lk?"lock-fill":"unlock")+'"></i></button><button type="button" class="nt-x" title="Tutup (note tetap tersimpan)" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div>'
+    +'<textarea class="nt-ta" placeholder="Tulis catatan untuk '+esc(lab)+'..." maxlength="2000" spellcheck="false"></textarea>'
+    +'<div class="nt-f"><span class="nt-tm"></span><button type="button" class="nt-del" title="Hapus note ini" aria-label="Hapus note"><i class="bi bi-trash"></i></button></div>'
+    +'<div class="nt-rs nt-e" data-d="se"></div>'+NT_DIRS.map(d=>'<div class="nt-e" data-d="'+d+'"></div>').join("");
   document.body.appendChild(w);
   const ta=w.querySelector(".nt-ta"),tm=w.querySelector(".nt-tm");
   ta.value=n.x||"";tm.textContent=n.u?ntAgo(n.u):"";
   ta.addEventListener("input",()=>{
     const v=ta.value,cur=NT[id];
-    NT[id]={id,t:chCur.t,m:chCur.mk,x:v,u:Date.now(),d:0};
+    NT[id]={id,t:T,m:M,x:v,u:Date.now(),d:0};
     if(!v.trim()&&!cur){delete NT[id]}
     ntSaveL();tm.textContent="tersimpan";ntLater();
   });
   w.querySelector(".nt-x").onclick=()=>{p.o=0;ntSaveP();ntShow()};
   w.querySelector(".nt-lk").onclick=()=>{p.lk=!p.lk;ntSaveP();ntShow(!0)};
   w.querySelector(".nt-del").onclick=()=>{
-    if(NT[id]&&String(NT[id].x||"").trim()&&!confirm("Hapus note "+ntLabel({t:chCur.t,m:chCur.mk})+"?"))return;
+    if(NT[id]&&String(NT[id].x||"").trim()&&!confirm("Hapus note "+lab+"?"))return;
     if(NT[id]){NT[id]={id,t:NT[id].t,m:NT[id].m,x:"",u:Date.now(),d:1};ntSaveL();ntLater()}
     p.o=0;ntSaveP();ntShow();ntListDraw();
   };
-  /* geser (header) dan ubah ukuran (pojok kanan bawah); terkunci = posisi & ukuran tidak berubah */
-  const hd=w.querySelector(".nt-h"),rs=w.querySelector(".nt-rs");
+  /* geser lewat header (PC: klik-geser; HP: tekan-tahan lalu geser). Terkunci = posisi & ukuran tidak berubah. */
+  const hd=w.querySelector(".nt-h");
   hd.addEventListener("pointerdown",e=>{
     if(p.lk||e.target.closest("button"))return;
     e.preventDefault();hd.setPointerCapture(e.pointerId);
@@ -3792,25 +3820,45 @@ function ntShow(force){
     hd.onpointermove=m=>{p.x=m.clientX-sx;p.y=m.clientY-sy;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px"};
     hd.onpointerup=hd.onpointercancel=()=>{hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;ntSaveP()};
   });
-  rs.addEventListener("pointerdown",e=>{
-    if(p.lk)return;e.preventDefault();e.stopPropagation();rs.setPointerCapture(e.pointerId);
-    const sx=e.clientX,sy=e.clientY,w0=p.w,h0=p.h;
-    rs.onpointermove=m=>{p.w=w0+m.clientX-sx;p.h=h0+m.clientY-sy;ntClamp(p);w.style.width=p.w+"px";w.style.height=p.h+"px"};
-    rs.onpointerup=rs.onpointercancel=()=>{rs.onpointermove=rs.onpointerup=rs.onpointercancel=null;ntSaveP()};
+  /* ubah ukuran: tarik border mana pun (n/s/e/w) atau sudutnya; di HP tahan lalu geser */
+  w.querySelectorAll(".nt-e").forEach(hn=>{
+    const d=hn.dataset.d;
+    hn.addEventListener("pointerdown",e=>{
+      if(p.lk)return;e.preventDefault();e.stopPropagation();hn.setPointerCapture(e.pointerId);
+      const sx=e.clientX,sy=e.clientY,x0=p.x,y0=p.y,w0=p.w,h0=p.h,R=x0+w0,B=y0+h0;
+      hn.onpointermove=m=>{
+        const dx=m.clientX-sx,dy=m.clientY-sy;
+        let nw=w0,nh=h0;
+        if(d.indexOf("e")>=0)nw=w0+dx;else if(d.indexOf("w")>=0)nw=w0-dx;
+        if(d.indexOf("s")>=0)nh=h0+dy;else if(d.indexOf("n")>=0)nh=h0-dy;
+        nw=Math.max(170,Math.min(nw,innerWidth-8));nh=Math.max(110,Math.min(nh,innerHeight-8));
+        p.w=nw;p.h=nh;
+        p.x=d.indexOf("w")>=0?R-nw:x0;p.y=d.indexOf("n")>=0?B-nh:y0;
+        ntClamp(p);
+        w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px";
+      };
+      hn.onpointerup=hn.onpointercancel=()=>{hn.onpointermove=hn.onpointerup=hn.onpointercancel=null;ntSaveP()};
+    });
   });
-  w.addEventListener("pointerdown",e=>e.stopPropagation());
+  w.addEventListener("pointerdown",e=>{e.stopPropagation();document.body.appendChild(w)});   /* ketuk note = tampil paling depan */
   if(force!==!0&&!n.x)setTimeout(()=>{try{ta.focus()}catch(e){}},50);
 }
+/* Ikon note: klik 1x = note layout 1, klik lagi = note layout 2, dst. Setelah semua layout terbuka, klik berikutnya menutup semuanya.
+   Tanpa Split Layout (1 grafik) tombol ini tetap buka / tutup biasa. */
 window.bcNoteBtn=function(){
-  if(!SES||!chCur||!chCur.t)return;
+  if(!SES)return;
   if(ntFor!==ntUk())ntLoad();
-  const id=ntId(chCur.t,chCur.mk),p=NTP[id]=NTP[id]||{};
-  p.o=p.o?0:1;ntSaveP();ntShow();
+  const S=ntSlots();if(!S.length)return;
+  let nx=null;
+  for(let i=0;i<S.length&&!nx;i++){const pp=NTP[ntId(S[i].t,S[i].m)];if(!(pp&&pp.o))nx=S[i]}
+  if(nx){const id=ntId(nx.t,nx.m);(NTP[id]=NTP[id]||{}).o=1}
+  else S.forEach(x=>{const pp=NTP[ntId(x.t,x.m)];if(pp)pp.o=0});
+  ntSaveP();ntShow();
 };
-setInterval(()=>{if(!SES)return;const k=(chCur&&chCur.t?chCur.mk+":"+chCur.t:"")+"|"+(SES.u||"");if(k!==ntKey){ntKey=k;ntShow()}},400);
+setInterval(()=>{if(!SES)return;const k=ntSlots().map(x=>x.m+":"+x.t).join(",")+"|"+(SES.u||"");if(k!==ntKey){ntKey=k;ntShow()}},400);
 setInterval(()=>{if(SES&&!document.hidden)ntSync()},9e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SES)ntSync()});
-addEventListener("resize",()=>{const w=$("ntWin");if(!w)return;const p=NTP[w.dataset.id];if(!p)return;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"});
+addEventListener("resize",()=>{document.querySelectorAll(".nt-win").forEach(w=>{const p=NTP[w.dataset.id];if(!p)return;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"})});
 /* All Note: seluruh note milik akun ini */
 function ntListDraw(){
   const box=$("ntList");if(!box)return;
