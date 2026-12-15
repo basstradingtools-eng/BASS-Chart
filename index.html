@@ -372,6 +372,32 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 @supports(height:100dvh){#mkOv .mkp-box{max-height:calc(100dvh - 44px - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
 }
 .alb .alc{min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* ===== Note per ticker ===== */
+.dw-bar button.dw-note.nt-on{background:#f5c518;color:#1a1400}
+.nt-win{position:fixed;z-index:7000;display:flex;flex-direction:column;min-width:170px;min-height:110px;background:#fff6b8;color:#3b3200;border:1px solid #d9c34a;border-radius:8px;box-shadow:0 8px 24px #000a;overflow:hidden;touch-action:none}
+.nt-h{display:flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 8px;background:#f3df72;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;flex:none}
+.nt-win.lk .nt-h{cursor:default}
+.nt-h b{flex:1 1 auto;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-h button,.nt-f button{width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:5px;background:transparent;color:#3b3200;font-size:13px;cursor:pointer;float:none}
+.nt-h button:hover,.nt-f button:hover{background:#0002}
+.nt-win.lk .nt-lk{background:#3b3200;color:#fff6b8}
+.nt-ta{flex:1 1 auto;min-height:0;width:100%;resize:none;border:0;outline:0;background:transparent;color:#3b3200;padding:8px 10px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:auto;user-select:text;-webkit-user-select:text}
+.nt-ta::placeholder{color:#3b320088}
+.nt-f{flex:none;display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 4px 0 10px;font-size:11px;color:#3b3200b0}
+.nt-rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#3b320088 52% 60%,transparent 60% 72%,#3b320088 72% 80%,transparent 80%)}
+.nt-win.lk .nt-rs{display:none}
+@media(pointer:coarse){.nt-h{height:36px}.nt-h button,.nt-f button{width:34px;height:30px;font-size:15px}.nt-f{height:34px}.nt-ta{font-size:16px}.nt-rs{width:30px;height:30px}}
+#ntOv .nt-q{width:100%;height:36px;margin:0 0 8px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;padding:0 10px}
+.nta-r{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--ln);border-left:4px solid #f5c518;border-radius:8px;background:var(--pn);margin-bottom:6px;cursor:pointer}
+.nta-r:hover{background:var(--pn2)}
+.nta-r .tx{flex:1 1 auto;min-width:0}.nta-r b{display:block;font-size:13.5px;color:var(--tx)}
+.nta-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--tx);white-space:pre-wrap;word-break:break-word}
+.nta-t{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}
+.lim-box .nta-x{float:none;background:transparent;border:0;color:#e5484d;width:30px;height:30px;padding:0;cursor:pointer;font-size:14px;border-radius:50%;flex:none}
+.lim-box .nta-x:hover{background:var(--pn2)}
+@media(pointer:coarse),(max-width:700px){#ntOv{align-items:flex-start;padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#ntOv .lim-box{max-height:100%;overflow:auto}}
+.alb .alc[hidden]{display:none}
 .al-f{margin:0 0 10px}.al-f>label{display:block;font-size:12px;color:var(--mu);margin:0 0 4px}
 .al-tk{font-weight:700;font-size:15px;color:var(--tx)}
 .al-q{width:100%;height:34px;margin-top:6px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;padding:0 8px}
@@ -390,6 +416,26 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 #alToast{position:fixed;top:10px;right:10px;z-index:10050;display:flex;flex-direction:column;gap:8px;max-width:min(340px,92vw)}
 .al-t{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--pn);border:1px solid var(--ln);border-left:4px solid #7c8db5;box-shadow:0 10px 30px #000a;color:var(--tx);font-size:13.5px;cursor:pointer}
 .al-t b{font-size:14px}.al-t span{color:var(--tx)}
+.al-t{position:relative;padding-right:34px;touch-action:pan-y;will-change:transform}
+.al-tx{position:absolute;top:6px;right:6px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:11px;cursor:pointer}
+.al-tx:hover{background:var(--pn2);color:var(--tx)}
+@media(pointer:coarse){.al-tx{display:none}.al-t{padding-right:12px}}
+#alToast{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
+@media(pointer:coarse),(max-width:700px){#alToast{left:10px;right:10px;max-width:none}}
+.al-tabs{display:flex;gap:6px;margin:0 0 10px}
+.al-tabs button{flex:1 1 0;float:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 8px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--mu);font:600 13px inherit;cursor:pointer}
+.al-tabs button.on{border-color:var(--ac);color:var(--tx);background:var(--pn2)}
+.al-tabs .alc{min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.al-tabs .alc[hidden]{display:none}
+.alh-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.alh-top .al-note{margin:0}
+.alh-r{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:8px;border-left:4px solid #7c8db5;background:var(--pn);margin-bottom:6px;cursor:pointer}
+.alh-r:hover{background:var(--pn2)}
+.alh-r.b{border-left-color:#089981}.alh-r.s{border-left-color:#f23645}.alh-r.r{border-left-color:#ff9800}.alh-r.d{border-left-color:#3b7bff}
+.alh-r.new{box-shadow:0 0 0 1px var(--ac) inset}
+.alh-r .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.alh-r b{font-size:13.5px;color:var(--tx)}.alh-m{font-size:12.5px;color:var(--tx)}.alh-t{font-size:11.5px;color:var(--mu)}
+.lim-box .alh-x{float:none;background:transparent;border:0;color:var(--mu);width:28px;height:28px;padding:0;cursor:pointer;font-size:12px;border-radius:50%}
+.lim-box .alh-x:hover{background:var(--pn2);color:var(--tx)}
 .al-t.b{border-left-color:#089981}.al-t.s{border-left-color:#f23645}.al-t.r{border-left-color:#ff9800}
 .dtpill{position:absolute;bottom:3px;z-index:9;display:flex;gap:6px;align-items:center;white-space:nowrap;padding:3px 12px;border-radius:999px;background:linear-gradient(135deg,#3b7bff,#1d43b8);border:1px solid #7ea6ff;color:#fff;font-size:12px;font-weight:600;box-shadow:0 3px 12px #2962ff66;pointer-events:none}
 .dtpill[hidden]{display:none}
@@ -418,6 +464,20 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 @container(max-width:340px){.wl-r,.wl-th{font-size:12px;column-gap:5px;padding-inline:8px}}
 @container(max-width:300px){.wl-r,.wl-th{font-size:11px;column-gap:4px;padding-inline:6px;grid-template-columns:16px minmax(0,1.2fr) repeat(3,minmax(0,1fr))}#wl .wl-r .lg{width:16px;height:16px}}
 .wl-e{padding:28px 20px;text-align:center;color:var(--mu)}
+#wlTb{flex:none;padding:0 12px 6px;display:flex;flex-direction:column;gap:6px}
+.wl-cats{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.wl-cats::-webkit-scrollbar{display:none}
+.wl-chip{flex:none;height:28px;padding:0 11px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--mu);font:600 12.5px inherit;cursor:pointer;white-space:nowrap}
+.wl-chip small{font-size:11px;opacity:.75;margin-left:2px}
+.wl-chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.wl-sr{display:flex;gap:6px}
+.wl-sr label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--mu);font-size:11.5px}
+.wl-sr label span{flex:none}
+.wl-sr select{flex:1 1 auto;min-width:0;width:100%;height:30px;border:0;background:transparent;color:var(--tx);font:600 13px inherit;outline:0;cursor:pointer;text-overflow:ellipsis}
+.wl-sr select option{background:var(--pn);color:var(--tx)}
+.wl-th span[data-s]{cursor:pointer;user-select:none;-webkit-user-select:none}.wl-th span[data-s]:hover{color:var(--tx)}
+.wl-n{margin-left:2px;padding:0 6px;border-radius:9px;background:var(--pn2);font-size:10.5px;font-weight:700;color:var(--mu)}
+@media(pointer:coarse){.wl-sr label span{display:none}.wl-sr select{font-size:14px}}
 #wlBody{padding-bottom:70px}
 .wl-rf{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:38px;padding:0 20px;border-radius:999px;justify-content:center;align-items:center;font-size:14px;font-weight:600;z-index:5;box-shadow:0 2px 10px #0009;background:#f5c518;border-color:#f5c518;color:#1a1400}
 .wl-rf:hover{background:#ffd84a;border-color:#ffd84a;color:#1a1400}
@@ -509,6 +569,7 @@ body #hd>.tfwrap{order:2}
 body #hd #spBtn{display:none!important}
 body #hd #mkBtn{order:3}
 body #hd #alBtn{order:4}
+body #hd #ntAllBtn{order:4}
 body #hd #rtBtn{order:5}
 body #hd #favBtn{order:6}
 body #hd #chBarToggle{order:7}
@@ -524,7 +585,19 @@ body #hd #thBtn{order:35}
 body:not(.hd-x) #hd #mvBtn,body:not(.hd-x) #hd #accBtn,body:not(.hd-x) #hd #actBtn,body:not(.hd-x) #hd #admBtn,body:not(.hd-x) #hd #outBtn,body:not(.hd-x) #hd #thBtn{display:none!important}
 body.hd-x #hd #accBtn .lbl,body.hd-x #hd #actBtn .lbl,body.hd-x #hd #admBtn .lbl,body.hd-x #hd #outBtn .lbl,body.hd-x #hd #thBtn .lbl{display:inline}
 body.sr-on #hd>#rtBtn,body.sr-on #hd>#mvBtn,body.sr-on #hd>#hdTg,body.sr-on #hd>#hdBr,body.sr-on #hd>#spBtn{display:none!important}
+/* Rapikan toolbar HP: tidak ada baris kosong / ruang sisa. Tombol panah ikut baris terakhir (bukan sendirian di baris sendiri), pemisah baris dibuang, dan tombol melebar rata mengisi tiap baris. */
+body.hd-x #hd #hdBr{display:none!important}
+body #hd #hdTg{order:60;flex:0 0 30px;margin-left:0}
+body #hd>.btn:not(#hdTg),body #hd>.tfwrap{flex:1 1 auto;justify-content:center}
+body #hd>.tfwrap>.btn{width:100%;justify-content:center}
+body #hd>.grp{flex:1 1 auto}
+body #hd #chSearch{flex:1 1 40px}
+body.hd-x #hd{row-gap:5px;padding-bottom:5px}
+body #hd #chSearch{min-width:46px}
+@media(max-width:430px){body #hd>.btn:not(#hdTg),body #hd>.tfwrap>.btn{padding:0 4px}body #hd .grp .btn.sq{width:24px}body #hd{column-gap:3px}}
+body.wl-on #hd #hdTg{display:none!important}   /* panah toolbar tidak menimpa tombol tutup window favorit */
 }
+#wl .adm-msg:empty,#alMsg:empty{display:none}
 @media(max-width:380px){
 body #hd .btn{padding:0 5px}
 body #hd .btn.sq{width:26px}
@@ -534,7 +607,8 @@ body #hd{column-gap:3px}
 /* ===== Split layout (khusus PC) ===== */
 #spBtn{display:none}
 @media(hover:hover) and (pointer:fine) and (min-width:900px){#spBtn{display:inline-flex}}
-#spBtn.on{border-color:var(--ac);color:var(--ac)}
+#spBtn.on,#spBtn.on:hover{background:var(--pn);border-color:var(--ac);color:var(--tx)}
+#spBtn .sp-ci{color:var(--ac)}
 .sp-ci{display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .sp-ci svg{display:block}
 #spGrid{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--ln);position:relative}
@@ -556,13 +630,13 @@ body #hd{column-gap:3px}
 .sp-lg .u{color:#089981}.sp-lg .d{color:#f23645}
 .sp-ms{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;text-align:center;padding:12px;color:var(--mu);font-size:12px;pointer-events:none}
 .sp-ms.on{display:flex}
-#spMenu{position:fixed;z-index:8600;width:270px;max-height:calc(100vh - 70px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 32px #000b;padding:8px 0}
+#spMenu{position:fixed;z-index:8600;width:max-content;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 32px #000b;padding:8px 0}
 #spMenu[hidden]{display:none}
 #spMenu .sp-mh{padding:4px 14px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
 #spMenu .sp-mh2{margin-top:6px;padding-top:10px;border-top:1px solid var(--ln)}
-#spMenu .sp-mr{display:flex;align-items:center;gap:8px;padding:3px 14px}
+#spMenu .sp-mr{display:flex;align-items:center;gap:8px;padding:3px 14px;white-space:nowrap}
 #spMenu .sp-mn{width:14px;text-align:right;color:var(--mu);font-size:12px}
-#spMenu .sp-mi{display:flex;flex-wrap:wrap;gap:4px}
+#spMenu .sp-mi{display:flex;flex-wrap:nowrap;gap:4px}
 #spMenu .sp-mi button{width:36px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--mu);cursor:pointer}
 #spMenu .sp-mi button:hover{background:var(--pn2);color:var(--tx)}
 #spMenu .sp-mi button.on{border-color:var(--ac);color:var(--ac);background:var(--pn2)}
@@ -636,6 +710,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   <button type="button" class="btn r" id="spBtn" title="Split layout (2-4 grafik dalam satu layar, khusus PC)"><span class="sp-ci" id="spCur"><i class="bi bi-layout-split"></i></span><span class="lbl">Layout</span></button>
   <button type="button" class="btn r" id="mkBtn" title="Indeks dunia, komoditas, kripto &amp; mata uang"><i class="bi bi-globe2"></i><span class="lbl">Pasar</span></button>
   <button type="button" class="btn r alb" id="alBtn" style="display:none" title="Pasang alert sinyal BUY / SELL / Rocket"><i class="bi bi-bell"></i><span class="lbl">Alert</span><span class="alc" id="alCnt" hidden></span></button>
+  <button type="button" class="btn r" id="ntAllBtn" style="display:none" title="All Note: semua note saham Anda"><i class="bi bi-journal-text"></i><span class="lbl">All Note</span></button>
   <button type="button" class="btn r" id="rtBtn" title="Chart Realtime (extension BASS Live)"><i class="rti" style="display:inline-flex"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707m2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708m5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708m2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></i><span class="lbl">Realtime OFF</span></button>
   <button type="button" class="btn r" id="rfBtn" style="display:none" title="Refresh chart (ambil data terbaru)"><i class="bi bi-arrow-clockwise"></i><span class="lbl">Refresh</span></button>
   <button type="button" class="btn r" id="thBtn" title="Tema tampilan"><i class="bi bi-palette"></i><span class="lbl">Tema</span></button>
@@ -652,7 +727,7 @@ document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#thBtn
   </div>
 </div>
 <button type="button" class="btn r" id="hdTg" title="Tampilkan semua tombol toolbar" aria-expanded="false"><i class="bi bi-chevron-down"></i></button>
-<script type="application/json" id="updNotes">{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."],"log":[{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
+<script type="application/json" id="updNotes">{"id":"2026-12-15e","no":25,"v":"15 Des 2026","n":["Note baru: ikon note di toolbar gambar / measurement membuka sheet kecil per ticker. Bisa dipindah (tarik judul), diubah ukurannya, dan dikunci / dibuka posisinya. Isi note tersimpan per akun dan ikut ke HP dan PC.","Tombol All Note di toolbar atas (HP dan PC) menampilkan semua note milik akun Anda; ketuk satu untuk membuka chart dan note-nya.","Jendela Layout kini hanya berisi jenis layout, satu baris per jumlah grafik. Tombol Layout menampilkan ikon layout yang sedang dipilih.","Pesan \"Kuota harian SERVER habis\" diganti menjadi pesan gangguan server yang mengarahkan logout-login, cek pembaruan di Akun, atau hubungi admin."],"log":[{"id":"2026-12-15d","no":24,"v":"15 Des 2026","n":["HP: toolbar atas dirapikan, tidak ada lagi baris kosong. Tombol panah ikut baris terakhir dan semua tombol melebar mengisi baris.","Favorit: bisa diurutkan (A-Z, Z-A, % tertinggi / terendah, harga tertinggi / terendah, Chg terbesar / terkecil, urutan saya / terbaru) dan difilter per kategori (Saham ID, Saham US, Kripto, Indeks, Komoditas, Mata uang) serta naik / turun / tetap. Judul kolom juga bisa diketuk untuk mengurutkan.","Alert: tab baru \"Alert berbunyi\" di jendela Alert berisi riwayat ticker yang sudah berbunyi (ketuk untuk membuka chart, tombol X untuk menghapus, Hapus semua).","Alert yang muncul di layar: di HP geser ke kiri / kanan untuk menutup, di PC ada tombol X kecil.","Angka di tombol Alert kini = jumlah alert yang sudah berbunyi dan belum dilihat (bukan jumlah ticker yang dipasang alert), sama di HP dan PC."]},{"id":"2026-12-15c","no":23,"v":"15 Des 2026","n":["Split Layout: setiap layout kini punya kotak cari sendiri lengkap dengan daftar saran (kode, nama, logo, harga) seperti kotak cari utama, sehingga tiap layout bisa menampilkan ticker yang berbeda.","Split Layout kini maksimal 4 grafik (tata letak 5 sampai 8 grafik dihapus).","Tombol Layout di toolbar kini menampilkan ikon tata letak yang sedang dipilih.","Server cadangan otomatis: bila satu server kehabisan kuota harian atau tidak menjawab, aplikasi langsung memakai server tambahan lain yang sehat (chart, saran ticker, harga watchlist, indikator). Server yang bermasalah dilewati sementara, jadi tidak dicoba berulang kali, dan server utama hanya dipakai sebagai pilihan terakhir."]},{"id":"2026-12-15b","no":22,"v":"15 Des 2026","n":["Split Layout: crosshair, zoom (roll mouse di area chart maupun di skala harga), klik-tahan-geser, dan tombol di panel kini hanya berlaku di layout yang sedang dituju kursor. Sinkron Crosshair dan Waktu sekarang mati secara bawaan (tetap bisa dinyalakan di menu Layout).","Toolbar gambar dan measurement di grafik utama kini berfungsi di semua layout: pilih alat sekali, lalu gambar di layout mana pun yang dituju kursor. Gambar pada ticker dan timeframe yang sama dipakai bersama antar layout.","Semua layout kini memakai indikator yang sedang aktif di grafik utama (Buy/Sell, Moving Average, Bollinger, Stoch RSI, MACD, SMC, dan lainnya, lengkap dengan pengaturan gear). Menyalakan atau mematikan indikator langsung berlaku di semua layout."]},{"id":"2026-12-15a","no":21,"v":"15 Des 2026","n":["Mode Split Layout (khusus PC): tombol Layout di toolbar membagi layar menjadi 2 sampai 8 grafik (kini maksimal 4), lengkap dengan sinkron Simbol, Interval, Crosshair, dan Waktu. Panel tambahan sengaja ringan (candle + volume, tanpa pembaruan otomatis) dan memakai cache yang sama dengan grafik utama, jadi tidak menambah beban server.","HP: toolbar atas kini ringkas (ticker, timeframe, pasar, alert, realtime, favorit, indikator) dan tidak terpotong lagi. Tekan panah atau tarik toolbar ke bawah untuk menampilkan semua tombol, tarik ke atas untuk meringkas lagi."]},{"id":"2026-12-14f","no":20,"v":"14 Des 2026","n":["PC: scroll mouse di atas skala angka meregangkan candle secara vertikal, dan scroll di area chart meregangkan candle secara horizontal dengan layout chart tetap (skala harga dikunci).","Window Panel Admin dan Aktivitas Tamu kini bisa dipindah dengan menarik judulnya dan diperbesar atau diperkecil dengan menarik tepi atau sudutnya."]},{"id":"2026-12-14e","no":19,"v":"14 Des 2026","n":["Akses Chart Realtime per akun kini bisa dinyalakan dan dimatikan oleh admin.","Akun yang diberi akses dapat memakai Chart Realtime di HP maupun PC."]},{"id":"2026-12-14d","no":18,"v":"14 Des 2026","n":["Chart Realtime kini bisa dibuka admin di HP, selama laptop menyala dengan extension BASS Live aktif."]},{"id":"2026-12-14c","no":17,"v":"14 Des 2026","n":["Aplikasi kini memperbarui dirinya sendiri saat ada versi baru, tanpa harus menekan tombol Perbarui."]},{"id":"2026-12-14b","no":16,"v":"14 Des 2026","n":["Posisi indikator (nyala/mati dan pengaturannya) kini tersimpan per akun di server, sehingga sama di HP dan PC."]},{"id":"2026-12-14a","no":15,"v":"14 Des 2026","n":["Tombol baru \"Chart Realtime\" di header (untuk admin yang memasang extension BASS Live): candle, volume, indikator, dan legenda bergerak langsung mengikuti transaksi tanpa chart dibangun ulang.","Harga dan persentase hari ini tampil di atas legenda OHLC pada chart.","Daftar favorit dan hasil pencarian kini diperbarui di tempat: daftar tidak melompat, scroll tidak kembali ke atas.","Alert IDX dicek dari data live dan dikirim ke Telegram seketika; sinyal yang sama tidak terkirim dua kali."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-13a","no":14,"v":"13 Des 2026","n":["Daftar kripto di menu Pasar bertambah 30 koin, dari 31 menjadi 61 pasangan USD.","Grup baru Meme coin: DOGE, SHIB, PEPE (dipindah dari Pair USD), ditambah WIF, BONK, TRUMP, dan PUMP.","Grup baru Baru & sedang tren: HYPE (Hyperliquid), ASTER, PI, TAO, NIGHT, MYX, ENA, ONDO, WLD, RENDER, SKY, dan POL.","Grup baru Altcoin lainnya: AAVE, ALGO, VET, KAS, DASH, QNT, CRO, LEO, OKB, BGB, GT, KCS, XDC, dan FLR."]},{"id":"2026-12-11y","no":13,"v":"11 Des 2026","n":["Alert baru \"Candle di area Demand\": berbunyi saat candle masuk zona Demand dari indikator Supply & Demand pada ticker dan timeframe yang Anda pilih, juga dikirim ke Telegram."]},{"id":"2026-12-11x","no":12,"v":"11 Des 2026","n":["Indikator baru VPVR + POC: histogram volume per harga dari candle yang terlihat, garis POC (harga dengan volume terbesar), VAH dan VAL, dengan ukuran baris mengikuti fraksi harga tiap emiten. Atur lewat ikon gear."]},{"id":"2026-12-11w","no":11,"v":"11 Des 2026","n":["Indikator baru Harmonic Pattern: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Shark dan Cypher, dengan rasio, PRZ, target, stop, dan pola potensial."]},{"id":"2026-12-11v","no":10,"v":"11 Des 2026","n":["Ikon gear baru: Buy/Sell (Key Value dan ATR), Moving Average (jenis, panjang, warna, aktif/tidak), Heikin Ashi (tipe candle, warna, opacity) dan Stoch RSI (input dan style)."]},{"id":"2026-12-11u","no":9,"v":"11 Des 2026","n":["Perbaikan Chart patterns: garis acak yang memanjang ke kiri sudah hilang, kurva cup kini tepat melewati bibir dan dasar pola.","Label pola menampilkan status tembus, harga tembus, dan target tercapai. Channel dan rectangle diseleksi lebih ketat."]},{"id":"2026-12-11t","no":8,"v":"11 Des 2026","n":["Perbaikan: SMC structure, SMC order blocks & FVG, dan Chart patterns kini tampil juga di HP (data lama di perangkat otomatis diganti). Perhitungan Auto Fib dan jumlah test zona Supply & Demand kini juga dikerjakan di server.","Tulisan \"created by Ardhia\" kembali: di PC di pojok kanan bawah (bawah skala harga, sebaris dengan sumbu tanggal), di HP tepat di bawah tombol Refresh tanpa menimpa elemen lain."]},{"id":"2026-12-11s","no":7,"v":"11 Des 2026","n":["Indikator baru Chart patterns: mendeteksi otomatis double/triple top & bottom, head & shoulders (dan inverse), triangle, wedge, flag & pennant, cup & handle (dan inverse), rectangle dan channel, lengkap dengan garis neckline dan target.","Ikon gear di Chart patterns: atur jumlah pola, sensitivitas, dan hidupkan atau matikan tiap jenis pola lewat dropdown."]},{"id":"2026-12-11r","no":6,"v":"11 Des 2026","n":["Watermark BASS CHART kini selalu tepat di tengah area candle, di luar skala harga dan sumbu tanggal.","Indikator baru SMC structure (BOS, CHoCH, liquidity, premium, equilibrium, discount) dan SMC order blocks & FVG, lengkap dengan ikon gear untuk memilih bagian yang ditampilkan."]},{"id":"2026-12-11q","no":5,"v":"11 Des 2026","n":["Menambahkan keterangan developer di pojok kanan bawah chart."]},{"id":"2026-12-11p","no":4,"v":"11 Des 2026","n":["HP: menu Tema tampilan kini ada di bagian paling atas panel Indikator."]},{"id":"2026-12-11o","no":3,"v":"11 Des 2026","n":["Kotak Supply & Demand (opacity 30%) kini tampil benar di mode gelap dan terang.","Penomoran versi: 1.0 sampai 1.10, lalu 2.0, dan seterusnya."]},{"id":"2026-12-11n","ver":"1.2","v":"11 Des 2026","n":["Aplikasi kini memakai nomor versi beserta tanggal pembaruan."]},{"id":"2026-12-11m","n":["Pilihan tema dengan mode gelap dan terang untuk aplikasi dan chart (HP: di menu indikator; laptop: di samping Refresh)."]},{"id":"2026-12-11l","n":["Versi aplikasi dapat dilihat dan diperiksa lewat ikon Akun."]},{"id":"2026-12-11k","n":["Alat gambar Arc kini digambar dengan titik awal, titik akhir, lalu kedalaman lengkung, dengan isian transparan.","Info pembaruan muncul lagi sampai Anda menekan Perbarui, berisi rangkuman semua yang belum Anda terima."]},{"id":"2026-12-11j","n":["Tombol Refresh kini memperbarui harga seluruh ticker, bukan hanya grafik yang sedang dibuka."]},{"id":"2026-12-11i","n":["Semua nama sumber data di tampilan diganti menjadi SERVER."]},{"id":"2026-12-11f","n":["Geser di baris tanggal (HP): ke kiri untuk zoom in, ke kanan untuk zoom out (arah dibalik)."]},{"id":"2026-12-11e","n":["Tombol Refresh chart: di HP kini berupa tombol bulat kuning bertuliskan \"Refresh\" di pojok kanan bawah chart; di laptop tetap di kanan ikon Alert."]},{"id":"2026-12-11d","n":["Info pembaruan tampil di tengah layar beserta daftar yang baru.","Tulisan Supply / Demand (tested / untested) kini terkunci di bar asal zona, tepat di atas sudut kiri kotaknya, dan tidak meluncur sendiri saat chart digeser."]}]}</script>
 <div id="updBar" role="dialog" aria-modal="true" aria-labelledby="updT" hidden>
   <div id="updBox">
     <h3 id="updT">Versi baru tersedia</h3>
@@ -905,7 +980,7 @@ function glResolve(v){
   if(/^\^[A-Z0-9.\-]{1,15}$/.test(v)||/^[A-Z0-9.\-]{2,13}=[XF]$/.test(v)||/^[A-Z0-9]{2,12}-(USD|IDR|EUR|GBP|JPY|BTC|ETH|USDT)$/.test(v))return glInfo(v);
   return null;
 }
-let AL=[],alSeen={},alLast={},alBusy=0,alLoaded=0,alAudio=null;
+let AL=[],alSeen={},alLast={},alBusy=0,alLoaded=0,alAudio=null,ALH=[],alhFresh={};
 let chCur={t:"",mk:"IDX"};
 let IC={chart:null,ro:null,raf:0,opts:{bb:!0,bol:!0,ut:!0,ma:!0,ha:!0,rk:!0,sd:!0,vol:!0,srsi:!0,macd:!0,fr:!1,fe:!1,smcs:!1,smco:!1,sInt:!0,sSw:!0,sEq:!0,sHL:!0,sPD:!0,oInt:!0,oSw:!0,oFvg:!0,hm:!1,vp:!1,cp:!1,cpN:8,cpS:2,cpDT:!0,cpHS:!0,cpTri:!0,cpWed:!0,cpFlag:!0,cpCup:!0,cpRect:!0,cpCh:!0,cpTg:!0,cp_dtop:!0,cp_dbot:!0,cp_ttop:!0,cp_tbot:!0,cp_hs:!0,cp_ihs:!0,cp_tasc:!0,cp_tdesc:!0,cp_tsym:!0,cp_wr:!0,cp_wf:!0,cp_fb:!0,cp_fs:!0,cp_pb:!0,cp_ps:!0,cp_cup:!0,cp_icup:!0,cp_cha:!0,cp_chd:!0,cp_rect:!0}};
 let CH_CUR_TF="D",CH_KEEP=null,CH_SIG="",CH_N=0;
@@ -922,7 +997,7 @@ let DW_ICO={trend:"M4 16L16 4|"+DW_DOT(4,16)+DW_DOT(16,4),ray:"M4 16L18 3|"+DW_D
 function dwIco(id){let v=DW_ICO[id]||"M4 10H16",extra="";const k=v.charAt(0)==="<"?-1:v.indexOf("|");return v.charAt(0)==="<"?'<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+v+"</svg>":(k>-1&&(extra=v.slice(k+1),v=v.slice(0,k)),'<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+v+'"/>'+extra+"</svg>")}
 /* Keadaan toolbar gambar/measurement dipakai bersama oleh semua layout: alat yang dipilih di toolbar grafik utama berlaku di panel mana pun yang sedang dituju kursor. */
 const DWG={tool:"",color:"#f5b301",hide:!1,magnet:!1,all:[],act:null};
-function dwInit(o){let box=o.box,chart=o.chart,cs=o.cs,T=o.T,R=o.R,n=o.n,ts=chart.timeScale(),key="bt_dw_"+(USER&&USER.username||"u")+"_"+o.key,ICx=o.IC||IC,SL=!!o.slave,S=ICx.dwS={list:[],cur:null,sel:-1,drag:null,hover:null,mx:0,my:0},idx={};if(!SL){DWG.tool="";DWG.act=null}["tool","color","hide","magnet"].forEach(k=>Object.defineProperty(S,k,{get:()=>DWG[k],set:v=>{DWG[k]=v},enumerable:!0}));T.forEach((t,i)=>idx[t]=i);const toStore=p=>{const f=Math.floor(p.i),c=Math.max(0,Math.min(n-1,f));return{b:T[c],f:p.i-c,p:p.p}},fromStore=s=>idx[s.b]===void 0?null:{i:idx[s.b]+s.f,p:s.p};const FLD=["t","c","x","v","fc","fa","w","ls","tc","lk"],strip=(d,pts)=>{const o={};FLD.forEach(f=>{d[f]!==void 0&&(o[f]=d[f])});o.pts=pts;return o};function save(){try{localStorage.setItem(key,JSON.stringify(S.list.map(d=>strip(d,d.pts.map(toStore)))))}catch(e){}try{DWG.all.forEach(x=>{x.S!==S&&x.key===key&&x.rl()})}catch(e){}}function loadList(){S.list=[];try{(JSON.parse(localStorage.getItem(key)||"[]")||[]).forEach(d=>{const pts=d.pts.map(fromStore);pts.every(Boolean)&&S.list.push(strip(d,pts))})}catch(e){}}loadList();const bar=document.createElement("div");bar.id="dwBar",bar.className="dw-bar";const fly=document.createElement("div");fly.className="dw-fly",fly.style.display="none";const btn=(ic,tip,fn,id)=>{const b=document.createElement("button");return b.type="button",b.title=tip,id&&(b.dataset.dg=id),b.innerHTML='<i class="bi '+ic+'"></i>',b.onclick=e=>{e.stopPropagation(),fn(b)},bar.appendChild(b),b},sync1=()=>{bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.dg&&S.tool&&DW_TOOLS.some(t=>t[0]===S.tool&&t[1]===b.dataset.dg)||b.dataset.dg==="cur"&&!S.tool||b.dataset.dg==="mag"&&S.magnet||b.dataset.dg==="hid"&&S.hide)),box.style.cursor=S.tool?"crosshair":"",box.style.touchAction=S.tool?"none":"";try{ICx.rq&&ICx.rq()}catch(e){}},sync=()=>{sync1();DWG.all.forEach(x=>{x.S!==S&&x.s1()})},pick0=id=>{S.tool=id,S.cur=null,S.sel=-1,S.mv=!1,S.tp=null,fly.style.display="none",xhInit(),sync1()},pick=id=>{pick0(id);DWG.all.forEach(x=>{x.S!==S&&x.pk(id)});sync()};let dwMin=!1;try{dwMin=localStorage.getItem("bt_dw_min")==="1"}catch(e){}const dwTg=btn("bi-chevron-bar-left","Sembunyikan / tampilkan toolbar gambar & measurement",()=>{dwMin=!dwMin;try{localStorage.setItem("bt_dw_min",dwMin?"1":"0")}catch(e){}dwMin&&(S.tool="",S.cur=null,S.sel=-1,fly.style.display="none",sync()),dwApply()});dwTg.classList.add("dw-tg");function dwApply(){bar.classList.toggle("dw-min",dwMin),dwTg.innerHTML='<i class="bi '+(dwMin?"bi-pencil-square":"bi-chevron-bar-left")+'"></i>',dwTg.title=dwMin?"Tampilkan toolbar gambar & measurement":"Sembunyikan toolbar gambar & measurement"}btn("bi-cursor","Kursor (pilih / geser gambar)",()=>pick(""),"cur"),DW_GROUPS.forEach(g=>btn(g[1],g[2],b=>{if(fly.style.display!=="none"&&fly.dataset.g===g[0]){fly.style.display="none";return}fly.dataset.g=g[0];let h="";DW_TOOLS.filter(t=>t[1]===g[0]).forEach(t=>{t[4]&&(h+='<div class="dw-h">'+t[4]+"</div>"),h+='<button type="button" data-tool="'+t[0]+'"'+(S.tool===t[0]?' class="on"':"")+">"+dwIco(t[0])+"<span>"+t[2]+"</span></button>"}),fly.innerHTML=h,fly.style.display="",fly.style.left=bar.offsetLeft+bar.offsetWidth+4+"px";const bh=box.clientHeight,fh=fly.offsetHeight,want=bar.offsetTop+b.offsetTop-bar.scrollTop-4;fly.style.top=Math.max(4,Math.min(want,bh-fh-4))+"px",fly.scrollTop=0},g[0])),btn("bi-rulers","Measure (tarik untuk mengukur harga & jumlah bar)",()=>pick("dprng")),btn("bi-magnet","Magnet: tempel ke High/Low/Close candle",()=>{S.magnet=!S.magnet,sync()},"mag");const col=document.createElement("input");col.type="color",col.value=S.color,col.title="Warna garis",col.oninput=()=>{S.color=col.value,S.sel>=0&&S.list[S.sel]&&(S.list[S.sel].c=S.color,save())},bar.appendChild(col),btn("bi-eye","Sembunyikan / tampilkan semua gambar",()=>{S.hide=!S.hide,sync()},"hid"),btn("bi-trash","Hapus gambar terpilih (Delete)",()=>{del();DWG.all.forEach(x=>{x.S!==S&&x.dl()})}),btn("bi-x-octagon","Hapus SEMUA gambar di ticker & timeframe ini",()=>{S.list.length&&confirm("Hapus semua gambar di grafik ini?")&&(S.list=[],S.sel=-1,S.cur=null,save())}),fly.onclick=e=>{const t=e.target.closest("[data-tool]");t&&pick(t.dataset.tool)},SL||(box.appendChild(bar),box.appendChild(fly)),dwApply(),sync1();function del(){S.sel>=0&&(S.list.splice(S.sel,1),S.sel=-1,save())}
+function dwInit(o){let box=o.box,chart=o.chart,cs=o.cs,T=o.T,R=o.R,n=o.n,ts=chart.timeScale(),key="bt_dw_"+(USER&&USER.username||"u")+"_"+o.key,ICx=o.IC||IC,SL=!!o.slave,S=ICx.dwS={list:[],cur:null,sel:-1,drag:null,hover:null,mx:0,my:0},idx={};if(!SL){DWG.tool="";DWG.act=null}["tool","color","hide","magnet"].forEach(k=>Object.defineProperty(S,k,{get:()=>DWG[k],set:v=>{DWG[k]=v},enumerable:!0}));T.forEach((t,i)=>idx[t]=i);const toStore=p=>{const f=Math.floor(p.i),c=Math.max(0,Math.min(n-1,f));return{b:T[c],f:p.i-c,p:p.p}},fromStore=s=>idx[s.b]===void 0?null:{i:idx[s.b]+s.f,p:s.p};const FLD=["t","c","x","v","fc","fa","w","ls","tc","lk"],strip=(d,pts)=>{const o={};FLD.forEach(f=>{d[f]!==void 0&&(o[f]=d[f])});o.pts=pts;return o};function save(){try{localStorage.setItem(key,JSON.stringify(S.list.map(d=>strip(d,d.pts.map(toStore)))))}catch(e){}try{DWG.all.forEach(x=>{x.S!==S&&x.key===key&&x.rl()})}catch(e){}}function loadList(){S.list=[];try{(JSON.parse(localStorage.getItem(key)||"[]")||[]).forEach(d=>{const pts=d.pts.map(fromStore);pts.every(Boolean)&&S.list.push(strip(d,pts))})}catch(e){}}loadList();const bar=document.createElement("div");bar.id="dwBar",bar.className="dw-bar";const fly=document.createElement("div");fly.className="dw-fly",fly.style.display="none";const btn=(ic,tip,fn,id)=>{const b=document.createElement("button");return b.type="button",b.title=tip,id&&(b.dataset.dg=id),b.innerHTML='<i class="bi '+ic+'"></i>',b.onclick=e=>{e.stopPropagation(),fn(b)},bar.appendChild(b),b},sync1=()=>{bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.dg&&S.tool&&DW_TOOLS.some(t=>t[0]===S.tool&&t[1]===b.dataset.dg)||b.dataset.dg==="cur"&&!S.tool||b.dataset.dg==="mag"&&S.magnet||b.dataset.dg==="hid"&&S.hide)),box.style.cursor=S.tool?"crosshair":"",box.style.touchAction=S.tool?"none":"";try{ICx.rq&&ICx.rq()}catch(e){}},sync=()=>{sync1();DWG.all.forEach(x=>{x.S!==S&&x.s1()})},pick0=id=>{S.tool=id,S.cur=null,S.sel=-1,S.mv=!1,S.tp=null,fly.style.display="none",xhInit(),sync1()},pick=id=>{pick0(id);DWG.all.forEach(x=>{x.S!==S&&x.pk(id)});sync()};let dwMin=!1;try{dwMin=localStorage.getItem("bt_dw_min")==="1"}catch(e){}const dwTg=btn("bi-chevron-bar-left","Sembunyikan / tampilkan toolbar gambar & measurement",()=>{dwMin=!dwMin;try{localStorage.setItem("bt_dw_min",dwMin?"1":"0")}catch(e){}dwMin&&(S.tool="",S.cur=null,S.sel=-1,fly.style.display="none",sync()),dwApply()});dwTg.classList.add("dw-tg");function dwApply(){bar.classList.toggle("dw-min",dwMin),dwTg.innerHTML='<i class="bi '+(dwMin?"bi-pencil-square":"bi-chevron-bar-left")+'"></i>',dwTg.title=dwMin?"Tampilkan toolbar gambar & measurement":"Sembunyikan toolbar gambar & measurement"}btn("bi-cursor","Kursor (pilih / geser gambar)",()=>pick(""),"cur"),DW_GROUPS.forEach(g=>btn(g[1],g[2],b=>{if(fly.style.display!=="none"&&fly.dataset.g===g[0]){fly.style.display="none";return}fly.dataset.g=g[0];let h="";DW_TOOLS.filter(t=>t[1]===g[0]).forEach(t=>{t[4]&&(h+='<div class="dw-h">'+t[4]+"</div>"),h+='<button type="button" data-tool="'+t[0]+'"'+(S.tool===t[0]?' class="on"':"")+">"+dwIco(t[0])+"<span>"+t[2]+"</span></button>"}),fly.innerHTML=h,fly.style.display="",fly.style.left=bar.offsetLeft+bar.offsetWidth+4+"px";const bh=box.clientHeight,fh=fly.offsetHeight,want=bar.offsetTop+b.offsetTop-bar.scrollTop-4;fly.style.top=Math.max(4,Math.min(want,bh-fh-4))+"px",fly.scrollTop=0},g[0])),btn("bi-rulers","Measure (tarik untuk mengukur harga & jumlah bar)",()=>pick("dprng")),btn("bi-magnet","Magnet: tempel ke High/Low/Close candle",()=>{S.magnet=!S.magnet,sync()},"mag");SL||btn("bi-sticky","Note ticker ini (sheet kecil, bisa dipindah & dikunci)",()=>{window.bcNoteBtn&&window.bcNoteBtn()}).classList.add("dw-note");const col=document.createElement("input");col.type="color",col.value=S.color,col.title="Warna garis",col.oninput=()=>{S.color=col.value,S.sel>=0&&S.list[S.sel]&&(S.list[S.sel].c=S.color,save())},bar.appendChild(col),btn("bi-eye","Sembunyikan / tampilkan semua gambar",()=>{S.hide=!S.hide,sync()},"hid"),btn("bi-trash","Hapus gambar terpilih (Delete)",()=>{del();DWG.all.forEach(x=>{x.S!==S&&x.dl()})}),btn("bi-x-octagon","Hapus SEMUA gambar di ticker & timeframe ini",()=>{S.list.length&&confirm("Hapus semua gambar di grafik ini?")&&(S.list=[],S.sel=-1,S.cur=null,save())}),fly.onclick=e=>{const t=e.target.closest("[data-tool]");t&&pick(t.dataset.tool)},SL||(box.appendChild(bar),box.appendChild(fly)),dwApply(),sync1();function del(){S.sel>=0&&(S.list.splice(S.sel,1),S.sel=-1,save())}
 const FILLT=/^(par|flat|dis|reg|tri|gbox|gsq|gsqf|xabcd|abcd|cyph|rect|rrect|poly|circ|ell|tria|sect|fret|pfc)$/,TXTT=/^(text|pin|idea)$/;
 function plotWH(){return{r:box.clientWidth-chart.priceScale("right").width(),b:box.clientHeight-(box.__tsh===void 0?26:box.__tsh)}}
 function xhInit(){S.xp=null;if(!S.tool||need(S.tool)===-1){S.xh=null;return}if(matchMedia("(pointer:coarse)").matches){const w=plotWH();S.xh={x:w.r/2,y:w.b/2};xpUpd()}else S.xh=null}
@@ -2086,7 +2161,7 @@ function chFetch1(t,mk,tf,pf){
 const chLimitKind=m=>{m=String(m||"");return/HTTP 429|too many requests|rate limit/i.test(m)?"server":/Service invoked too many times|terlalu sering diminta|urlfetch|Bandwidth quota/i.test(m)?"quota":""};   /* pesan Google mengikuti bahasa akun pemilik server, jadi pola Indonesia ikut dikenali */
 const LIM_TXT={
   server:{t:"SERVER membatasi permintaan",p:"SERVER menolak permintaan data karena terlalu banyak data diminta dalam waktu singkat (HTTP 429).",s:["Tunggu sekitar 5-15 menit tanpa membuka grafik baru, lalu coba lagi.","Kurangi pindah ticker atau timeframe berulang-ulang, dan tutup tab BASS Chart yang tidak dipakai.","Pakai timeframe harian atau lebih besar dulu; data intraday (menit/jam) paling sering dibatasi.","Jika sering terjadi, jangan bagikan URL Web App ke banyak orang dan isi API_KEY di Script Properties."]},
-  quota:{t:"Kuota harian SERVER habis",p:"SERVER menolak pengambilan data karena jatah panggilan harian (UrlFetch) untuk akun ini sudah terpakai.",s:["Aplikasi sudah mencoba semua server cadangan. Jatah harian akan pulih sendiri (biasanya dalam sekitar 24 jam).","Kurangi jumlah ticker dan timeframe yang dibuka, serta tutup tab yang tidak dipakai.","Jika perlu lebih banyak, deploy dengan akun SERVER yang biasanya punya jatah lebih besar."]}
+  quota:{t:"Server sedang ada gangguan",p:"Server sedang ada gangguan, coba lakukan logout dan login kembali. Cek bagian Akun apakah sudah versi aplikasi terbaru dengan klik \"cek pembaruan\". Jika masih error, hubungi admin. Terima kasih",s:[]}
 };
 let LIM_LAST={};
 function chLimitPop(kind,stale){
@@ -2094,7 +2169,7 @@ function chLimitPop(kind,stale){
   const now=Date.now();if(LIM_LAST[kind]&&now-LIM_LAST[kind]<12e4)return;LIM_LAST[kind]=now;
   const old=document.getElementById("limOv");if(old)old.remove();
   const x=LIM_TXT[kind],ov=document.createElement("div");ov.id="limOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  ov.innerHTML='<div class="lim-box"><h3>'+esc(x.t)+'</h3><p>'+esc(x.p)+'</p>'+(stale?'<p class="lim-note">Grafik yang tampil memakai salinan tersimpan (maksimal 6 jam), jadi mungkin bukan data terbaru.</p>':'')+'<p><b>Yang bisa dilakukan:</b></p><ol>'+x.s.map(s=>"<li>"+esc(s)+"</li>").join("")+'</ol><button type="button" id="limOk">Mengerti</button><div style="clear:both"></div></div>';
+  ov.innerHTML='<div class="lim-box"><h3>'+esc(x.t)+'</h3><p>'+esc(x.p)+'</p>'+(stale?'<p class="lim-note">Grafik yang tampil memakai salinan tersimpan (maksimal 6 jam), jadi mungkin bukan data terbaru.</p>':'')+(x.s.length?'<p><b>Yang bisa dilakukan:</b></p><ol>'+x.s.map(s=>"<li>"+esc(s)+"</li>").join("")+'</ol>':"")+'<button type="button" id="limOk">Mengerti</button><div style="clear:both"></div></div>';
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()};
   ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
   document.body.appendChild(ov);const b=document.getElementById("limOk");b.onclick=close;b.focus();
@@ -2155,7 +2230,6 @@ const st={l:0,sy:{sym:0,tf:0,xh:0,tm:0},p:[]};
 try{let raw=LS.get(KEY,""),old=0;if(!raw){raw=LS.get(KEY0,"");old=!!raw}const j=JSON.parse(raw||"null");
   if(j&&typeof j==="object"){
     st.l=LI[j.l|0]?(j.l|0):0;
-    if(j.sy)["sym","tf","xh","tm"].forEach(k=>{if(k in j.sy)st.sy[k]=j.sy[k]?1:0});
     if(old){st.sy.xh=0;st.sy.tm=0}   /* versi lama menyalakan sinkron crosshair secara bawaan: sekarang tiap layout berdiri sendiri */
     if(Array.isArray(j.p))st.p=j.p.slice(0,3).filter(x=>x&&typeof x==="object").map(x=>({
       t:String(x.t||"").toUpperCase().replace(/[^A-Z0-9.\-]/g,"").slice(0,12),
@@ -2375,8 +2449,6 @@ function drawMenu(){
   const by={};LI.forEach((f,i)=>{(by[f.n]=by[f.n]||[]).push(i)});
   let h='<div class="sp-mh">Layout</div>';
   Object.keys(by).forEach(n=>{h+='<div class="sp-mr"><span class="sp-mn">'+n+'</span><div class="sp-mi">'+by[n].map(i=>'<button type="button" data-l="'+i+'"'+(i===st.l?' class="on"':"")+' title="'+n+' grafik">'+icon(LI[i])+"</button>").join("")+"</div></div>"});
-  h+='<div class="sp-mh sp-mh2">Sinkron antar layout</div>'+[["sym","Simbol"],["tf","Interval"],["xh","Crosshair"],["tm","Waktu (geser &amp; zoom)"]].map(x=>'<label class="sp-sw"><span>'+x[1]+'</span><input type="checkbox" data-s="'+x[0]+'"'+(st.sy[x[0]]?" checked":"")+"><i></i></label>").join("");
-  h+='<div class="sp-note">Panel 2-4 memakai indikator yang aktif di grafik utama dan toolbar gambar / measurement yang sama. Crosshair, zoom, dan geser hanya berlaku di panel yang dituju kursor. Data dimuat satu per satu dan hanya diperbarui lewat tombol muat ulang atau Refresh.</div>';
   menu.innerHTML=h;
 }
 function openMenu(){
@@ -3085,13 +3157,13 @@ function setHdr(on){
   $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";$("favBtn").style.display=on?"":"none";
   $("admBtn").style.display=$("actBtn").style.display=on&&SES&&SES.role==="admin"?"":"none";
   $("accBtn").style.display=on&&SES?"":"none";
-  $("alBtn").style.display=on?"":"none";$("rfBtn").style.display=on?"":"none";
+  $("alBtn").style.display=on?"":"none";$("ntAllBtn").style.display=on?"":"none";$("rfBtn").style.display=on?"":"none";
   if(on&&SES)$("who").textContent=SES.u+(SES.role==="admin"?" (admin)":"");
 }
 function showAuth(msg,keep){
   destroyArd();clearInterval(hbTimer);hbTimer=0;
   if(!keep){let st=null;try{st=JSON.parse(LS.get("bc_ses","")||"null")}catch(e){}if(!st||!SES||!SES.token||st.token===SES.token)LS.set("bc_ses","")}
-  SES=null;FAV=[];AL=[];alLoaded=0;alCount();favStar();$("actBtn").classList.remove("alert");
+  ntReset();SES=null;FAV=[];AL=[];ALH=[];alLoaded=0;alCount();favStar();$("actBtn").classList.remove("alert");
   Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);
   ["admOv","actOv","accOv","favOv"].forEach(id=>{const ov=$(id);if(ov)ov.remove()});if(window.__actT){clearInterval(window.__actT);window.__actT=0}
   $("chBox").innerHTML="";$("chSum").textContent="";setHdr(!1);
@@ -3198,6 +3270,54 @@ function favName(x){
 }
 let wlCol={};try{wlCol=JSON.parse(LS.get("bc_wlc","{}"))||{}}catch(e){}
 let wlQ="",wlTm=0,wlT=0,wlRfT=0,wlRows=[],wlPx={};
+/* Urut / filter favorit: kategori (pasar), urutan, dan status naik / turun. Diingat di perangkat. */
+const WL_CATS=[["IDX","Saham Indonesia","Saham ID"],["US","Saham US","Saham US"],["KRIPTO","Kripto","Kripto"],["INDEKS","Indeks dunia","Indeks"],["KOMODITI","Komoditas","Komoditas"],["FX","Mata uang","Mata uang"],["GL","Lainnya","Lainnya"]];
+const WL_SORTS=[["def","Urutan saya"],["new","Terbaru ditambahkan"],["az","Nama A \u2192 Z"],["za","Nama Z \u2192 A"],["pd","% tertinggi"],["pa","% terendah"],["cd","Harga tertinggi"],["ca","Harga terendah"],["gd","Chg terbesar"],["ga","Chg terkecil"]];
+const WL_STS=[["all","Semua"],["up","Naik"],["dn","Turun"],["flat","Tetap"]];
+let wlSort=LS.get("bc_wlsort","def"),wlCatSel=LS.get("bc_wlcat","ALL"),wlSt=LS.get("bc_wlst","all");
+if(!WL_SORTS.some(o=>o[0]===wlSort))wlSort="def";if(!WL_STS.some(o=>o[0]===wlSt))wlSt="all";
+function wlCat(x){
+  if(x.m==="IDX"||x.m==="US")return x.m;
+  const k=glInfo(x.t).k;if(k&&k!=="GL")return k;
+  const t=String(x.t);return /-(USD|IDR|USDT)$/.test(t)?"KRIPTO":/=X$/.test(t)?"FX":/=F$/.test(t)?"KOMODITI":/^\^/.test(t)?"INDEKS":"GL";
+}
+function wlSortList(l){
+  const m=wlSort;if(m==="def")return l.slice();if(m==="new")return l.slice().reverse();
+  if(m==="az"||m==="za"){const nm=x=>(x.m==="GL"?glLabel(x.t):x.t).toUpperCase(),o=l.slice().sort((a,b)=>nm(a).localeCompare(nm(b),"en",{numeric:true}));return m==="za"?o.reverse():o}
+  const f={p:q=>q.p,c:q=>q.c,g:q=>q.d}[m[0]],asc=m[1]==="a",has=[],no=[];
+  l.forEach(x=>{const q=wlPx[x.m+":"+x.t],v=q?f(q):NaN;(isNum(v)?has:no).push({x,v})});
+  has.sort((a,b)=>asc?a.v-b.v:b.v-a.v);return has.map(o=>o.x).concat(no.map(o=>o.x));
+}
+function wlStFilter(l){
+  if(wlSt==="all")return l;
+  return l.filter(x=>{const q=wlPx[x.m+":"+x.t];if(!q)return!1;return wlSt==="up"?q.d>0:wlSt==="dn"?q.d<0:q.d===0});
+}
+/* rencana tampilan: daftar [kategori, label, daftar-ticker-terurut] sesuai filter, urutan, dan lipatan */
+function wlPlan(){
+  const out=[];
+  WL_CATS.forEach(g=>{
+    if(wlCatSel!=="ALL"&&wlCatSel!==g[0])return;
+    const l=wlSortList(wlStFilter(FAV.filter(x=>wlCat(x)===g[0])));
+    if(l.length)out.push([g[0],g[1],l]);
+  });
+  return out;
+}
+const wlValSort=()=>wlSort!=="def"&&wlSort!=="new"&&wlSort!=="az"&&wlSort!=="za";
+function wlOrderStale(){   /* urutan baris di layar sudah tidak sesuai (harga baru mengubah peringkat / status) */
+  if(!(wlValSort()||wlSt!=="all"))return!1;
+  const want=[];wlPlan().forEach(g=>{if(!wlCol[g[0]])g[2].forEach(x=>want.push(x.m+":"+x.t))});
+  return want.join("|")!==wlRows.map(x=>x.m+":"+x.t).join("|");
+}
+function wlTbSync(){
+  const tb=$("wlTb");if(!tb)return;
+  tb.style.display=wlQ||!FAV.length?"none":"";
+  const cn={};FAV.forEach(x=>{const c=wlCat(x);cn[c]=(cn[c]||0)+1});
+  if(wlCatSel!=="ALL"&&!cn[wlCatSel]){wlCatSel="ALL";LS.set("bc_wlcat",wlCatSel)}
+  const chips=[["ALL","Semua",FAV.length]].concat(WL_CATS.filter(g=>cn[g[0]]).map(g=>[g[0],g[2],cn[g[0]]]));
+  const box=$("wlCats");if(!box)return;
+  box.innerHTML=chips.map(c=>'<button type="button" class="wl-chip'+(c[0]===wlCatSel?" on":"")+'" data-c="'+c[0]+'">'+c[1]+' <small>'+c[2]+'</small></button>').join("");
+  const a=$("wlSort"),b=$("wlSt");if(a&&a.value!==wlSort)a.value=wlSort;if(b&&b.value!==wlSt)b.value=wlSt;
+}
 try{wlPx=JSON.parse(LS.get("bc_px","{}"))||{}}catch(e){}
 function favRender(){
   const body=$("wlBody");if(!body)return;
@@ -3221,13 +3341,17 @@ function favRender(){
   }else if(!FAV.length){
     html='<div class="wl-e">Watchlist masih kosong.<br>Ketik ticker di kotak pencarian, lalu tekan ikon bintang untuk menambahkannya.</div>';
   }else{
-    [["GL","Indeks, komoditas &amp; mata uang"],["IDX","Saham Indonesia"],["US","Saham US"]].forEach(g=>{
-      const l=FAV.filter(x=>x.m===g[0]);
-      if(l.length)html+='<div class="wl-h" data-g="'+g[0]+'"><i class="bi bi-chevron-'+(wlCol[g[0]]?"right":"down")+'"></i>'+g[1]+"</div>"+(wlCol[g[0]]?"":l.map(add).join(""));
+    wlPlan().forEach(g=>{
+      html+='<div class="wl-h" data-g="'+g[0]+'"><i class="bi bi-chevron-'+(wlCol[g[0]]?"right":"down")+'"></i>'+g[1]+' <span class="wl-n">'+g[2].length+"</span></div>"+(wlCol[g[0]]?"":g[2].map(add).join(""));
     });
+    if(!html)html='<div class="wl-e">Tidak ada ticker yang cocok dengan filter.<br>Ubah kategori atau filter di atas.</div>';
   }
-  if(!Q&&FAV.length)html='<div class="wl-th"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>'+html;
-  body.innerHTML=html;
+  if(!Q&&FAV.length){
+    const ar=(a,b)=>wlSort===a?" \u25B2":wlSort===b?" \u25BC":"";   /* penanda urutan di judul kolom */
+    html='<div class="wl-th"><span data-s="az,za">Symbol'+ar("az","za")+'</span><span data-s="cd,ca">Last'+ar("ca","cd")+'</span><span data-s="gd,ga">Chg'+ar("ga","gd")+'</span><span data-s="pd,pa">Chg%'+ar("pa","pd")+'</span></div>'+html;
+  }
+  const sc=body.scrollTop;wlTbSync();
+  body.innerHTML=html;body.scrollTop=sc;
   wlRows.forEach(x=>sgLogoLoad(sgLogo({s:x.t,m:x.m})));
   if(!Q&&FAV.some(x=>!wlPx[x.m+":"+x.t])&&Date.now()-wlT>1e4)wlQuotes();
 }
@@ -3259,7 +3383,7 @@ function sgPatch(){
 function wlQuotes(){
   if(!SES||!$("wl")||document.hidden||!FAV.length)return;
   wlT=Date.now();
-  return favReq("quotes",{list:FAV}).then(r=>{Object.assign(wlPx,r&&r.q);LS.set("bc_px",JSON.stringify(wlPx));wlPatch()||favRender();sgPatch();return true}).catch(e=>{if(/SESSION/.test(e&&e.message))favFail(e);return false});
+  return favReq("quotes",{list:FAV}).then(r=>{Object.assign(wlPx,r&&r.q);LS.set("bc_px",JSON.stringify(wlPx));(wlOrderStale()||!wlPatch())&&favRender();sgPatch();return true}).catch(e=>{if(/SESSION/.test(e&&e.message))favFail(e);return false});
 }
 function wlBlink(was){
   const b=$("wlBody");if(!b||wlQ)return;
@@ -3287,7 +3411,7 @@ function wlOpen(){
   if(!SES||$("wl"))return;
   wlQ="";
   const el=document.createElement("aside");el.id="wl";el.setAttribute("aria-label","Watchlist");
-  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div><button type="button" class="btn r wl-rf" id="wlRf">Refresh</button>';
+  el.innerHTML='<div class="wl-rs" title="Geser untuk mengubah lebar"></div><div class="wl-top"><input id="wlS" type="search" placeholder="Cari ticker" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="wl-x" title="Tutup">&times;</button></div><div id="wlTb"><div id="wlCats" class="wl-cats" role="tablist" aria-label="Kategori"></div><div class="wl-sr"><label><span>Urut</span><select id="wlSort" aria-label="Urutkan favorit">'+WL_SORTS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label><label><span>Lihat</span><select id="wlSt" aria-label="Filter naik / turun">'+WL_STS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label></div></div><div id="favMsg" class="adm-msg"></div><div id="wlBody"></div><button type="button" class="btn r wl-rf" id="wlRf">Refresh</button>';
   document.body.appendChild(el);document.body.classList.add("wl-on");
   el.querySelector(".wl-x").onclick=wlClose;
   const rfb=$("wlRf");
@@ -3312,7 +3436,12 @@ function wlOpen(){
     const q=wlQ=e.target.value.trim();favRender();clearTimeout(st);
     if(q&&!isDemo())st=setTimeout(()=>favReq("suggest",{q}).then(r=>{if(Array.isArray(r)&&r.length){sgPoolAdd(r);if(wlQ===q)favRender()}}).catch(()=>{}),250);
   };
+  $("wlCats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;wlCatSel=b.dataset.c;LS.set("bc_wlcat",wlCatSel);favRender();const bd=$("wlBody");if(bd)bd.scrollTop=0};
+  $("wlSort").onchange=e=>{wlSort=e.target.value;LS.set("bc_wlsort",wlSort);favRender()};
+  $("wlSt").onchange=e=>{wlSt=e.target.value;LS.set("bc_wlst",wlSt);favRender()};
   $("wlBody").onclick=e=>{
+    const th=e.target.closest(".wl-th [data-s]");
+    if(th){const p=th.dataset.s.split(",");wlSort=wlSort===p[0]?p[1]:p[0];LS.set("bc_wlsort",wlSort);favRender();return}
     const h=e.target.closest(".wl-h");
     if(h){wlCol[h.dataset.g]=!wlCol[h.dataset.g];LS.set("bc_wlc",JSON.stringify(wlCol));favRender();return}
     const r=e.target.closest(".wl-r");if(!r)return;
@@ -3378,10 +3507,35 @@ function alReq(action,args){
   }
   return favReq(action,args);
 }
-function alCount(){const c=$("alCnt");if(!c)return;c.textContent=AL.length;c.hidden=!AL.length}
+/* ===== Riwayat alert yang sudah berbunyi (per akun, disimpan di perangkat ini). Angka di tombol Alert = jumlah alert berbunyi yang belum dilihat, BUKAN jumlah ticker yang dipasang alert. ===== */
+const alhKey=()=>"bc_alhist_"+(SES&&SES.u||"u");
+function alhLoad(){try{ALH=JSON.parse(LS.get(alhKey(),"[]"))||[]}catch(e){ALH=[]}if(!Array.isArray(ALH))ALH=[]}
+function alhSave(){try{LS.set(alhKey(),JSON.stringify(ALH.slice(0,100)))}catch(e){}}
+const alhUnread=()=>ALH.reduce((n,x)=>n+(x.r?0:1),0);
+function alCount(){const c=$("alCnt");if(!c)return;const n=alhUnread();c.textContent=n>99?"99+":String(n);c.hidden=!n;const b=$("alBtn");if(b)b.title=n?n+" alert berbunyi yang belum dilihat":"Pasang alert sinyal BUY / SELL / Rocket";const t=$("alTabC");if(t){t.textContent=n>99?"99+":String(n);t.hidden=!n}}
+function alhAdd(a,x,txt){
+  const id=a.id+":"+x.key;if(ALH.some(h=>h.id===id))return;
+  ALH.unshift({id,aid:a.id,t:a.t,m:a.m,tf:a.tf,k:x.k,txt,at:Date.now(),r:0});
+  if(ALH.length>100)ALH.length=100;alhSave();
+}
+function alhAgo(ts){
+  const d=Math.max(0,Date.now()-ts),m=Math.floor(d/6e4);
+  const w=new Date(ts),pad=n=>String(n).padStart(2,"0"),clk=pad(w.getHours())+":"+pad(w.getMinutes());
+  const day=new Date().toDateString()===w.toDateString()?"":w.getDate()+"/"+(w.getMonth()+1)+" ";
+  return (m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu")+" \u00B7 "+day+clk;
+}
+function alhRender(markRead){
+  const box=$("alHist");if(!box)return;
+  if(markRead){alhFresh={};ALH.forEach(x=>{if(!x.r)alhFresh[x.id]=1})}
+  const sm=$("alHSum");if(sm)sm.textContent=ALH.length?ALH.length+" alert berbunyi (terbaru di atas)":"";
+  const clr=$("alHClr");if(clr)clr.style.display=ALH.length?"":"none";
+  if(!ALH.length){box.innerHTML='<div class="fv-empty">Belum ada alert yang berbunyi.<br>Alert yang berbunyi akan tercatat di sini.</div>'}
+  else box.innerHTML=ALH.map((h,i)=>'<div class="alh-r'+(alhFresh[h.id]?" new":"")+" "+esc(h.k||"")+'" data-i="'+i+'"><span class="tx"><b>'+esc(alTitle(h))+'</b><span class="alh-m">'+esc(h.txt||"")+'</span><span class="alh-t">'+esc(alhAgo(h.at))+'</span></span><button type="button" class="alh-x" data-d="'+i+'" title="Hapus dari riwayat" aria-label="Hapus dari riwayat"><i class="bi bi-x-lg"></i></button></div>').join("");
+  if(markRead&&ALH.some(x=>!x.r)){ALH.forEach(x=>{x.r=1});alhSave();alCount()}
+}
 function alLoad(){
   if(!SES)return Promise.resolve();
-  alSeenLoad();
+  alSeenLoad();alhLoad();alCount();
   return alReq("alertList").then(r=>{AL=r&&r.list||[];alLoaded=1;alSeenSave();alCount();alRender();setTimeout(alTick,2500)}).catch(()=>{});
 }
 async function alRun(a){
@@ -3411,8 +3565,22 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)alTick()})
 function alOpenChart(a){chSetTicker(a.t,a.m,!1);chSetTf(a.tf);renderArd()}
 function alToast(a,txt,k){
   let box=$("alToast");if(!box){box=document.createElement("div");box.id="alToast";document.body.appendChild(box)}
-  const t=document.createElement("div");t.className="al-t "+k;t.innerHTML="<b>"+esc(alTitle(a))+"</b><span>"+esc(txt)+"</span>";
-  t.onclick=()=>{t.remove();alOpenChart(a)};setTimeout(()=>t.remove(),25e3);box.appendChild(t);
+  const t=document.createElement("div");t.className="al-t "+k;t.innerHTML='<b>'+esc(alTitle(a))+'</b><span>'+esc(txt)+'</span><button type="button" class="al-tx" title="Tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>';
+  let moved=0,tm=setTimeout(()=>dismiss(0),25e3);
+  const dismiss=dir=>{clearTimeout(tm);if(!t.parentNode)return;if(!dir){t.remove();return}t.style.transition="transform .18s ease,opacity .18s ease";t.style.transform="translateX("+dir*(t.offsetWidth+40)+"px)";t.style.opacity="0";setTimeout(()=>t.remove(),190)};
+  t.querySelector(".al-tx").onclick=e=>{e.stopPropagation();dismiss(0)};
+  t.onclick=()=>{if(moved)return;dismiss(0);alOpenChart(a)};
+  /* HP: geser ke kiri / kanan untuk menutup */
+  let sx=0,sy=0,dx=0,on=0,lock=0;
+  t.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;on=1;lock=0;moved=0;t.style.transition="none"},{passive:true});
+  t.addEventListener("touchmove",e=>{
+    if(!on)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+    if(!lock){if(Math.abs(x)>8&&Math.abs(x)>Math.abs(y))lock=1;else if(Math.abs(y)>8){on=0;return}}
+    if(lock){dx=x;moved=1;t.style.transform="translateX("+dx+"px)";t.style.opacity=String(Math.max(.15,1-Math.abs(dx)/(t.offsetWidth||300)));if(e.cancelable)e.preventDefault()}
+  },{passive:false});
+  const end=()=>{if(!on)return;on=0;if(Math.abs(dx)>Math.min(80,(t.offsetWidth||300)*.3)){dismiss(dx<0?-1:1)}else{t.style.transition="transform .15s ease,opacity .15s ease";t.style.transform="";t.style.opacity="";setTimeout(()=>{moved=0},50)}};
+  t.addEventListener("touchend",end);t.addEventListener("touchcancel",end);
+  box.appendChild(t);
 }
 function alBeep(){
   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;alAudio=alAudio||new C();const c=alAudio,t=c.currentTime;
@@ -3428,8 +3596,9 @@ function alNotify(title,body,tag,a){
 function alFire(a,fresh){
   fresh.forEach(x=>{
     const txt=x.msg||("Sinyal "+AL_NAME[x.k]+" muncul \u00B7 harga "+fmtNumA(x.price,a.m));
-    alToast(a,txt,x.k);alNotify(alTitle(a),txt,"bcal:"+a.id+":"+x.key,a);
+    alhAdd(a,x,txt);alToast(a,txt,x.k);alNotify(alTitle(a),txt,"bcal:"+a.id+":"+x.key,a);
   });
+  alCount();if($("alHist")&&!$("alPaneH").hidden)alhRender(1);
   alBeep();
 }
 const fmtNumA=(v,m)=>typeof v==="number"&&isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:m==="GL"?(Math.abs(v)>=100?2:Math.abs(v)>=1?4:8):2}):"-";
@@ -3443,11 +3612,14 @@ function alRender(){
   if(!AL.length){box.innerHTML='<div class="fv-empty">Belum ada alert.</div>';return}
   box.innerHTML=AL.map((a,i)=>'<div class="al-r" data-i="'+i+'"><span class="tx"><b>'+esc(alTitle(a))+'</b><span class="al-c">'+["b","s","r","d"].filter(k=>a.sig&&a.sig[k]).map(k=>"<i>"+AL_NAME[k]+"</i>").join("")+(a.cc?"candle close":"")+'</span></span><button type="button" class="fv-rm" data-d="'+i+'" title="Hapus alert"><i class="bi bi-trash"></i></button></div>').join("");
 }
-function alDlg(){
+function alDlg(tab){
   if(!SES||$("alOv"))return;
+  if(typeof tab!=="string")tab=alhUnread()?"h":"n";
   const ov=document.createElement("div");ov.id="alOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
   const tfo=TF_DEFS.map(s=>[s[0],s[1].filter(x=>AL_TFS.has(x[0]))]).filter(s=>s[1].length).map(s=>'<optgroup label="'+s[0]+'">'+s[1].map(x=>'<option value="'+x[0]+'"'+(x[0]===chTf?" selected":"")+">"+x[1]+"</option>").join("")+"</optgroup>").join("");
-  ov.innerHTML='<div class="lim-box adm-box" style="max-width:440px"><div class="adm-top"><h3><i class="bi bi-bell-fill"></i> Pasang Alert</h3><button type="button" class="adm-x" id="alX" title="Tutup">&times;</button></div><div id="alMsg" class="adm-msg"></div>'
+  ov.innerHTML='<div class="lim-box adm-box" style="max-width:440px"><div class="adm-top"><h3><i class="bi bi-bell-fill"></i> Alert</h3><button type="button" class="adm-x" id="alX" title="Tutup">&times;</button></div>'
+   +'<div class="al-tabs" role="tablist"><button type="button" role="tab" id="alTabN">Pasang alert</button><button type="button" role="tab" id="alTabH"><i class="bi bi-bell-fill"></i> Alert berbunyi <span class="alc" id="alTabC" hidden></span></button></div>'
+   +'<div id="alMsg" class="adm-msg"></div><div id="alPaneN">'
    +'<div class="al-f"><label>Ticker</label><div class="al-tk" id="alTk">'+esc(chCur.t?chSym():"-")+'</div><input type="text" class="al-q" id="alQ" placeholder="Cari ticker lain (kode / nama)" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="alSg"></div></div>'
    +'<div class="al-f"><label for="alTf">Timeframe</label><select id="alTf">'+tfo+'</select></div>'
    +'<div class="al-f"><label>Beri tahu bila muncul sinyal</label><div class="al-sg"><label><input type="checkbox" id="alB" checked> BUY</label><label><input type="checkbox" id="alS" checked> SELL</label><label><input type="checkbox" id="alR" checked> \u{1F680} Rocket</label><label><input type="checkbox" id="alD"> Candle di area Demand</label></div></div>'
@@ -3455,7 +3627,8 @@ function alDlg(){
    +'<button type="button" id="alAdd" style="float:none;width:100%">Pasang alert</button><div class="al-note">'+esc(alNoteTxt())+'</div>'
    +'<div id="ntBox"><div class="al-h">Notifikasi ke HP (Telegram)</div><div class="al-note" id="ntNote">Memuat...</div>'
    +'<div class="al-f" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn r" id="tgLink" style="float:none">Hubungkan Telegram</button><button type="button" class="btn r" id="tgChk" style="float:none;display:none">Saya sudah Start</button><button type="button" class="btn r" id="ntTest" style="float:none;display:none">Kirim tes</button><button type="button" class="btn r" id="tgOff" style="float:none;display:none">Putuskan</button></div></div>'
-   +'<div class="al-h">Alert aktif</div><div id="alList"></div></div>';
+   +'<div class="al-h">Alert aktif</div><div id="alList"></div></div>'
+   +'<div id="alPaneH" hidden><div class="alh-top"><span id="alHSum" class="al-note"></span><button type="button" class="btn r" id="alHClr" style="float:none;height:28px">Hapus semua</button></div><div id="alHist"></div></div></div>';
   document.body.appendChild(ov);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()},msg=t=>{$("alMsg").textContent=t||""};
   $("alX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
@@ -3504,7 +3677,20 @@ function alDlg(){
     if(rm){e.stopPropagation();const a=AL[+rm.dataset.d];if(!a)return;alReq("alertDel",{id:a.id}).then(r=>{AL=r&&r.list||[];delete alSeen[a.id];alSeenSave();alCount();alRender();msg("Alert dihapus.")}).catch(err=>msg(sesMsg(err)||"Gagal menghapus alert."));return}
     if(row){const a=AL[+row.dataset.i];if(a){close();alOpenChart(a)}}
   });
-  ntInit(msg);alRender();alLoad();
+  const showTab=t=>{
+    const h=t==="h";$("alPaneN").hidden=h;$("alPaneH").hidden=!h;
+    $("alTabN").classList.toggle("on",!h);$("alTabH").classList.toggle("on",h);
+    $("alTabN").setAttribute("aria-selected",String(!h));$("alTabH").setAttribute("aria-selected",String(h));
+    msg("");if(h)alhRender(1);
+  };
+  $("alTabN").onclick=()=>showTab("n");$("alTabH").onclick=()=>showTab("h");
+  $("alHClr").onclick=()=>{if(!ALH.length)return;ALH=[];alhFresh={};alhSave();alCount();alhRender()};
+  $("alHist").addEventListener("click",e=>{
+    const rm=e.target.closest("[data-d]");
+    if(rm){e.stopPropagation();ALH.splice(+rm.dataset.d,1);alhSave();alCount();alhRender();return}
+    const row=e.target.closest(".alh-r");if(row){const h=ALH[+row.dataset.i];if(h){close();alOpenChart(h)}}
+  });
+  ntInit(msg);alRender();alhLoad();alCount();showTab(tab);alLoad();
 }
 function ntInit(msg){
   const box=$("ntBox");if(!box)return;
@@ -3523,6 +3709,139 @@ function ntInit(msg){
   bTest.onclick=()=>{msg("Mengirim tes...");favReq("tgTest").then(()=>msg("Tes terkirim. Cek Telegram di HP.")).catch(err)};
 }
 $("alBtn").onclick=alDlg;
+/* ===================== NOTE PER TICKER =====================
+   Satu note per ticker (per akun). Isi note ikut ke semua perangkat lewat server (notesGet / notesSet di Code.gs, digabung per ticker, yang terbaru menang); tanpa server baru tetap tersimpan di perangkat ini.
+   Posisi, ukuran, kunci, dan buka / tutup sheet disimpan per perangkat (layar HP dan PC berbeda). */
+let NT={},NTP={},ntFor="",ntSyT=0,ntBusy=0,ntKey="";
+const ntUk=()=>String(SES&&SES.u||"u").toLowerCase(),ntSK=()=>"bc_notes_"+ntUk(),ntPK=()=>"bc_notepos_"+ntUk();
+const ntId=(t,m)=>m+":"+t;
+const ntLabel=n=>n.m==="GL"?glLabel(n.t):(n.m==="US"?"":"IDX:")+n.t;
+function ntLoad(){
+  ntFor=ntUk();
+  try{NT=JSON.parse(LS.get(ntSK(),"{}"))||{}}catch(e){NT={}}
+  try{NTP=JSON.parse(LS.get(ntPK(),"{}"))||{}}catch(e){NTP={}}
+}
+const ntSaveL=()=>LS.set(ntSK(),JSON.stringify(NT)),ntSaveP=()=>LS.set(ntPK(),JSON.stringify(NTP));
+const ntList=()=>Object.keys(NT).map(k=>NT[k]).filter(n=>n&&!n.d&&String(n.x||"").trim());
+function ntReset(){ntHide();NT={};NTP={};ntFor="";ntKey="";const o=$("ntOv");if(o)o.remove()}
+function ntPrune(){const cut=Date.now()-30*864e5;Object.keys(NT).forEach(k=>{if(NT[k].d&&(NT[k].u||0)<cut)delete NT[k]});return NT}
+function ntSync(){
+  if(!SES||isDemo()||ntBusy)return;ntBusy=1;const u=ntUk();
+  authReq("notesGet",{token:SES.token}).then(r=>{
+    if(!SES||ntUk()!==u)return;
+    let rem={};try{rem=r&&r.s?(JSON.parse(r.s)||{}):{}}catch(e){}
+    let chg=0;
+    Object.keys(rem).forEach(k=>{const a=rem[k],b=NT[k];if(a&&(!b||(a.u||0)>(b.u||0))){NT[k]=a;chg=1}});
+    if(chg){ntSaveL();ntShow(!0);ntListDraw()}
+    const out=Object.keys(NT).some(k=>!rem[k]||(NT[k].u||0)>(rem[k].u||0));
+    if(out)return authReq("notesSet",{token:SES.token,s:JSON.stringify(ntPrune())});
+  }).catch(()=>{}).then(()=>{ntBusy=0});
+}
+const ntLater=()=>{clearTimeout(ntSyT);ntSyT=setTimeout(ntSync,1500)};
+function ntAgo(ts){
+  const m=Math.floor(Math.max(0,Date.now()-ts)/6e4),w=new Date(ts),p=n=>String(n).padStart(2,"0");
+  return (m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu")+" · "+w.getDate()+"/"+(w.getMonth()+1)+" "+p(w.getHours())+":"+p(w.getMinutes());
+}
+function ntHide(){const w=$("ntWin");if(w)w.remove();document.querySelectorAll(".dw-note").forEach(b=>b.classList.remove("nt-on"))}
+function ntClamp(p,w,h){
+  const W=innerWidth,H=innerHeight,top=Math.max(0,Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nt-top"))||0));
+  p.w=Math.max(170,Math.min(p.w||250,W-8));p.h=Math.max(110,Math.min(p.h||200,H-8));
+  p.x=Math.max(4,Math.min(p.x,W-p.w-4));p.y=Math.max(4,Math.min(p.y,H-p.h-4));
+}
+function ntShow(force){
+  if(!SES){ntHide();return}
+  if(ntFor!==ntUk())ntLoad();
+  const t=chCur&&chCur.t,id=t?ntId(chCur.t,chCur.mk):"",p=id&&NTP[id];
+  document.querySelectorAll(".dw-note").forEach(b=>b.classList.toggle("nt-on",!!(p&&p.o)));
+  if(!p||!p.o){ntHide();return}
+  let w=$("ntWin");
+  if(w&&w.dataset.id===id&&!force)return;
+  if(w&&w.dataset.id===id&&document.activeElement===w.querySelector(".nt-ta")){return}   /* jangan timpa ketikan yang sedang berjalan */
+  if(w)w.remove();
+  const n=NT[id]&&!NT[id].d?NT[id]:{t:chCur.t,m:chCur.mk,x:""};
+  const wd=Math.min(260,innerWidth-24);
+  if(p.x==null){p.w=wd;p.h=190;p.x=innerWidth-wd-16-(document.body.classList.contains("wl-on")&&innerWidth>=900?(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--wlw"))||340):0);p.y=innerWidth<700?150:120}
+  ntClamp(p);
+  w=document.createElement("div");w.id="ntWin";w.className="nt-win"+(p.lk?" lk":"");w.dataset.id=id;
+  w.style.cssText="left:"+p.x+"px;top:"+p.y+"px;width:"+p.w+"px;height:"+p.h+"px";
+  w.innerHTML='<div class="nt-h"><i class="bi bi-sticky-fill"></i><b>'+esc(ntLabel({t:chCur.t,m:chCur.mk}))+'</b><button type="button" class="nt-lk" title="'+(p.lk?"Buka kunci posisi":"Kunci posisi")+'" aria-label="Kunci posisi"><i class="bi bi-'+(p.lk?"lock-fill":"unlock")+'"></i></button><button type="button" class="nt-x" title="Tutup (note tetap tersimpan)" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div>'
+    +'<textarea class="nt-ta" placeholder="Tulis catatan untuk '+esc(ntLabel({t:chCur.t,m:chCur.mk}))+'..." maxlength="2000" spellcheck="false"></textarea>'
+    +'<div class="nt-f"><span class="nt-tm"></span><button type="button" class="nt-del" title="Hapus note ini" aria-label="Hapus note"><i class="bi bi-trash"></i></button></div><div class="nt-rs"></div>';
+  document.body.appendChild(w);
+  const ta=w.querySelector(".nt-ta"),tm=w.querySelector(".nt-tm");
+  ta.value=n.x||"";tm.textContent=n.u?ntAgo(n.u):"";
+  ta.addEventListener("input",()=>{
+    const v=ta.value,cur=NT[id];
+    NT[id]={id,t:chCur.t,m:chCur.mk,x:v,u:Date.now(),d:0};
+    if(!v.trim()&&!cur){delete NT[id]}
+    ntSaveL();tm.textContent="tersimpan";ntLater();
+  });
+  w.querySelector(".nt-x").onclick=()=>{p.o=0;ntSaveP();ntShow()};
+  w.querySelector(".nt-lk").onclick=()=>{p.lk=!p.lk;ntSaveP();ntShow(!0)};
+  w.querySelector(".nt-del").onclick=()=>{
+    if(NT[id]&&String(NT[id].x||"").trim()&&!confirm("Hapus note "+ntLabel({t:chCur.t,m:chCur.mk})+"?"))return;
+    if(NT[id]){NT[id]={id,t:NT[id].t,m:NT[id].m,x:"",u:Date.now(),d:1};ntSaveL();ntLater()}
+    p.o=0;ntSaveP();ntShow();ntListDraw();
+  };
+  /* geser (header) dan ubah ukuran (pojok kanan bawah); terkunci = posisi & ukuran tidak berubah */
+  const hd=w.querySelector(".nt-h"),rs=w.querySelector(".nt-rs");
+  hd.addEventListener("pointerdown",e=>{
+    if(p.lk||e.target.closest("button"))return;
+    e.preventDefault();hd.setPointerCapture(e.pointerId);
+    const sx=e.clientX-p.x,sy=e.clientY-p.y;
+    hd.onpointermove=m=>{p.x=m.clientX-sx;p.y=m.clientY-sy;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px"};
+    hd.onpointerup=hd.onpointercancel=()=>{hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;ntSaveP()};
+  });
+  rs.addEventListener("pointerdown",e=>{
+    if(p.lk)return;e.preventDefault();e.stopPropagation();rs.setPointerCapture(e.pointerId);
+    const sx=e.clientX,sy=e.clientY,w0=p.w,h0=p.h;
+    rs.onpointermove=m=>{p.w=w0+m.clientX-sx;p.h=h0+m.clientY-sy;ntClamp(p);w.style.width=p.w+"px";w.style.height=p.h+"px"};
+    rs.onpointerup=rs.onpointercancel=()=>{rs.onpointermove=rs.onpointerup=rs.onpointercancel=null;ntSaveP()};
+  });
+  w.addEventListener("pointerdown",e=>e.stopPropagation());
+  if(force!==!0&&!n.x)setTimeout(()=>{try{ta.focus()}catch(e){}},50);
+}
+window.bcNoteBtn=function(){
+  if(!SES||!chCur||!chCur.t)return;
+  if(ntFor!==ntUk())ntLoad();
+  const id=ntId(chCur.t,chCur.mk),p=NTP[id]=NTP[id]||{};
+  p.o=p.o?0:1;ntSaveP();ntShow();
+};
+setInterval(()=>{if(!SES)return;const k=(chCur&&chCur.t?chCur.mk+":"+chCur.t:"")+"|"+(SES.u||"");if(k!==ntKey){ntKey=k;ntShow()}},400);
+setInterval(()=>{if(SES&&!document.hidden)ntSync()},9e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SES)ntSync()});
+addEventListener("resize",()=>{const w=$("ntWin");if(!w)return;const p=NTP[w.dataset.id];if(!p)return;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"});
+/* All Note: seluruh note milik akun ini */
+function ntListDraw(){
+  const box=$("ntList");if(!box)return;
+  const q=($("ntQ")&&$("ntQ").value||"").trim().toUpperCase();
+  const L=ntList().filter(n=>!q||ntLabel(n).toUpperCase().indexOf(q)>=0||String(n.x).toUpperCase().indexOf(q)>=0).sort((a,b)=>(b.u||0)-(a.u||0));
+  const sm=$("ntSum");if(sm)sm.textContent=ntList().length+" note";
+  box._l=L;
+  box.innerHTML=L.length?L.map((n,i)=>'<div class="nta-r" data-i="'+i+'"><span class="tx"><b>'+esc(ntLabel(n))+'</b><span class="nta-p">'+esc(n.x)+'</span><span class="nta-t">'+esc(n.u?ntAgo(n.u):"")+'</span></span><button type="button" class="nta-x" data-d="'+i+'" title="Hapus note" aria-label="Hapus note"><i class="bi bi-trash"></i></button></div>').join(""):'<div class="fv-empty">'+(q?"Tidak ada note yang cocok.":"Belum ada note.<br>Buka chart, lalu tekan ikon note di toolbar gambar (kiri chart).")+'</div>';
+}
+function ntAllDlg(){
+  if(!SES||$("ntOv"))return;
+  if(ntFor!==ntUk())ntLoad();
+  const ov=document.createElement("div");ov.id="ntOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.innerHTML='<div class="lim-box adm-box" style="max-width:460px"><div class="adm-top"><h3><i class="bi bi-journal-text"></i> All Note</h3><button type="button" class="adm-x" id="ntX" title="Tutup">&times;</button></div><input type="search" class="nt-q" id="ntQ" placeholder="Cari ticker atau isi note" autocomplete="off" spellcheck="false"><div class="al-note" id="ntSum" style="margin:0 0 8px"></div><div id="ntList"></div></div>';
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()};
+  $("ntX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
+  $("ntQ").oninput=ntListDraw;
+  $("ntList").addEventListener("click",e=>{
+    const rm=e.target.closest("[data-d]"),row=e.target.closest(".nta-r"),box=$("ntList");
+    if(rm){e.stopPropagation();const n=box._l[+rm.dataset.d];if(!n||!confirm("Hapus note "+ntLabel(n)+"?"))return;const id=ntId(n.t,n.m);NT[id]={id,t:n.t,m:n.m,x:"",u:Date.now(),d:1};if(NTP[id]){NTP[id].o=0;ntSaveP()}ntSaveL();ntLater();ntShow();ntListDraw();return}
+    if(row){
+      const n=box._l[+row.dataset.i];if(!n)return;
+      const id=ntId(n.t,n.m),p=NTP[id]=NTP[id]||{};p.o=1;ntSaveP();close();
+      if(chCur&&chCur.t===n.t&&chCur.mk===n.m)ntShow(!0);else{chSetTicker(n.t,n.m,!1);try{chRemember(n.t,n.m)}catch(er){}renderArd()}
+    }
+  });
+  ntListDraw();ntSync();
+}
+$("ntAllBtn").onclick=ntAllDlg;
+
 
 const fdt=ms=>ms?new Date(ms).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!1}):"-";
 const fdur=ms=>{ms=Math.max(0,Math.round(ms/1e3));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60);return h?h+" j "+m+" m":m?m+" m":ms+" d"};
