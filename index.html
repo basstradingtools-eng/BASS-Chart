@@ -375,7 +375,7 @@ body.hd-off #hdTg{opacity:.8;background:#131a2bd9}
 
 /* ===== Note per ticker ===== */
 .dw-bar button.dw-note.nt-on{background:#f5c518;color:#1a1400}
-.nt-win{position:fixed;z-index:7000;display:flex;flex-direction:column;min-width:170px;min-height:110px;background:#fff6b8;color:#3b3200;border:1px solid #d9c34a;border-radius:8px;box-shadow:0 8px 24px #000a;overflow:hidden;touch-action:none}
+.nt-win{position:fixed;z-index:7000;will-change:transform;contain:layout;display:flex;flex-direction:column;min-width:170px;min-height:110px;background:#fff6b8;color:#3b3200;border:1px solid #d9c34a;border-radius:8px;box-shadow:0 8px 24px #000a;overflow:hidden;touch-action:none}
 .nt-h{display:flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 8px;background:#f3df72;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;flex:none}
 .nt-win.lk .nt-h{cursor:default}
 .nt-h b{flex:1 1 auto;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3763,13 +3763,14 @@ function ntClamp(p,b){
   p.w=Math.max(Math.min(170,W-8),Math.min(p.w||250,W-8));p.h=Math.max(Math.min(110,H-8),Math.min(p.h||200,H-8));
   p.x=Math.max(b.l+4,Math.min(p.x,b.r-p.w-4));p.y=Math.max(b.t+4,Math.min(p.y,b.b-p.h-4));
 }
-function ntFit(w){const p=NTP[w.dataset.id];if(!p||p.x==null)return;ntClamp(p,ntBounds(w._el));w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"}
+function ntFit(w){if(w._drag)return;const p=NTP[w.dataset.id];if(!p||p.x==null)return;ntClamp(p,ntBounds(w._el));w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"}
 /* Slot layout: [0] = grafik utama (layout 1), [1..] = panel Split Layout (layout 2, 3, 4). Tiap slot punya ticker sendiri. */
 function ntSlots(){
   const a=[];if(chCur&&chCur.t)a.push({t:chCur.t,m:chCur.mk,el:$("chBox")});
   try{(window.__spSlots?window.__spSlots():[]).forEach(x=>{if(x.t)a.push({t:x.t,m:x.mk,el:x.el})})}catch(e){}
   return a;
 }
+let ntZ=0;
 const ntWinOf=id=>[].slice.call(document.querySelectorAll(".nt-win")).filter(w=>w.dataset.id===id)[0]||null;
 const NT_DIRS=["n","s","e","w","nw","sw"];
 function ntShow(force){
@@ -3823,9 +3824,21 @@ function ntWinDraw(id,sl,force){
   hd.addEventListener("pointerdown",e=>{
     if(p.lk||e.target.closest("button"))return;
     e.preventDefault();hd.setPointerCapture(e.pointerId);
-    const sx=e.clientX-p.x,sy=e.clientY-p.y;
-    hd.onpointermove=m=>{p.x=m.clientX-sx;p.y=m.clientY-sy;ntClamp(p,ntBounds(w._el));w.style.left=p.x+"px";w.style.top=p.y+"px"};
-    hd.onpointerup=hd.onpointercancel=()=>{hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;ntSaveP()};
+    /* ringan: batas diukur sekali, selama geser hanya transform (tanpa layout ulang), satu pembaruan per frame */
+    const b=ntBounds(w._el),x0=p.x,y0=p.y,sx=e.clientX,sy=e.clientY;
+    const minX=b.l+4-x0,maxX=b.r-p.w-4-x0,minY=b.t+4-y0,maxY=b.b-p.h-4-y0;
+    let dx=0,dy=0,raf=0;w._drag=1;
+    const paint=()=>{raf=0;w.style.transform="translate3d("+dx+"px,"+dy+"px,0)"};
+    hd.onpointermove=m=>{
+      m.stopPropagation();
+      dx=Math.max(minX,Math.min(maxX>minX?maxX:minX,m.clientX-sx));dy=Math.max(minY,Math.min(maxY>minY?maxY:minY,m.clientY-sy));
+      if(!raf)raf=requestAnimationFrame(paint);
+    };
+    hd.onpointerup=hd.onpointercancel=()=>{
+      hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;
+      if(raf){cancelAnimationFrame(raf);raf=0}
+      p.x=x0+dx;p.y=y0+dy;w.style.transform="";w.style.left=p.x+"px";w.style.top=p.y+"px";w._drag=0;ntSaveP();
+    };
   });
   /* ubah ukuran: tarik border mana pun (n/s/e/w) atau sudutnya; di HP tahan lalu geser */
   w.querySelectorAll(".nt-e").forEach(hn=>{
@@ -3833,21 +3846,22 @@ function ntWinDraw(id,sl,force){
     hn.addEventListener("pointerdown",e=>{
       if(p.lk)return;e.preventDefault();e.stopPropagation();hn.setPointerCapture(e.pointerId);
       const sx=e.clientX,sy=e.clientY,x0=p.x,y0=p.y,w0=p.w,h0=p.h,R=x0+w0,B=y0+h0;
-      hn.onpointermove=m=>{
-        const b=ntBounds(w._el),dx=m.clientX-sx,dy=m.clientY-sy;
+      const b=ntBounds(w._el);let mv=null,raf=0;w._drag=1;
+      const paint=()=>{
+        raf=0;if(!mv)return;const dx=mv.clientX-sx,dy=mv.clientY-sy;
         let nw=w0,nh=h0;
         if(d.indexOf("e")>=0)nw=Math.min(w0+dx,b.r-4-x0);else if(d.indexOf("w")>=0)nw=Math.min(w0-dx,R-(b.l+4));
         if(d.indexOf("s")>=0)nh=Math.min(h0+dy,b.b-4-y0);else if(d.indexOf("n")>=0)nh=Math.min(h0-dy,B-(b.t+4));
         nw=Math.max(170,nw);nh=Math.max(110,nh);
-        p.w=nw;p.h=nh;
-        p.x=d.indexOf("w")>=0?R-nw:x0;p.y=d.indexOf("n")>=0?B-nh:y0;
-        ntClamp(p,b);
-        w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px";
+        p.w=nw;p.h=nh;p.x=d.indexOf("w")>=0?R-nw:x0;p.y=d.indexOf("n")>=0?B-nh:y0;
+        w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=nw+"px";w.style.height=nh+"px";
       };
-      hn.onpointerup=hn.onpointercancel=()=>{hn.onpointermove=hn.onpointerup=hn.onpointercancel=null;ntSaveP()};
+      hn.onpointermove=m=>{m.stopPropagation();mv=m;if(!raf)raf=requestAnimationFrame(paint)};
+      hn.onpointerup=hn.onpointercancel=()=>{hn.onpointermove=hn.onpointerup=hn.onpointercancel=null;if(raf){cancelAnimationFrame(raf);raf=0;paint()}w._drag=0;ntSaveP()};
     });
   });
-  w.addEventListener("pointerdown",e=>{e.stopPropagation();document.body.appendChild(w)});   /* ketuk note = tampil paling depan */
+  w.addEventListener("pointerdown",e=>{e.stopPropagation();if(w._z!==ntZ){w._z=++ntZ;w.style.zIndex=7000+(ntZ%900)}});   /* ketuk note = tampil paling depan (z-index; elemen tidak dipindah agar geser tidak putus) */
+  w.addEventListener("mousemove",e=>e.stopPropagation());   /* gerak mouse di atas note tidak diteruskan ke chart (crosshair / sinkron) */
   if(force!==!0&&!n.x)setTimeout(()=>{try{ta.focus()}catch(e){}},50);
 }
 /* Ikon note: klik 1x = note layout 1, klik lagi = note layout 2, dst. Setelah semua layout terbuka, klik berikutnya menutup semuanya.
