@@ -3752,11 +3752,18 @@ function ntAgo(ts){
   return (m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu")+" · "+w.getDate()+"/"+(w.getMonth()+1)+" "+p(w.getHours())+":"+p(w.getMinutes());
 }
 function ntHide(){document.querySelectorAll(".nt-win").forEach(w=>w.remove());document.querySelectorAll(".dw-note").forEach(b=>b.classList.remove("nt-on"))}
-function ntClamp(p){
-  const W=innerWidth,H=innerHeight;
-  p.w=Math.max(170,Math.min(p.w||250,W-8));p.h=Math.max(110,Math.min(p.h||200,H-8));
-  p.x=Math.max(4,Math.min(p.x,W-p.w-4));p.y=Math.max(4,Math.min(p.y,H-p.h-4));
+/* Batas gerak note: di Split Layout = area layout (panel) milik ticker-nya, bukan seluruh layar. */
+function ntBounds(el){
+  try{if(el&&el.isConnected&&window.__spSlots&&window.__spSlots().length){const r=el.getBoundingClientRect();if(r.width>60&&r.height>60)return{l:r.left,t:r.top,r:r.right,b:r.bottom}}}catch(e){}
+  return{l:0,t:0,r:innerWidth,b:innerHeight};
 }
+function ntClamp(p,b){
+  b=b||{l:0,t:0,r:innerWidth,b:innerHeight};
+  const W=b.r-b.l,H=b.b-b.t;
+  p.w=Math.max(Math.min(170,W-8),Math.min(p.w||250,W-8));p.h=Math.max(Math.min(110,H-8),Math.min(p.h||200,H-8));
+  p.x=Math.max(b.l+4,Math.min(p.x,b.r-p.w-4));p.y=Math.max(b.t+4,Math.min(p.y,b.b-p.h-4));
+}
+function ntFit(w){const p=NTP[w.dataset.id];if(!p||p.x==null)return;ntClamp(p,ntBounds(w._el));w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"}
 /* Slot layout: [0] = grafik utama (layout 1), [1..] = panel Split Layout (layout 2, 3, 4). Tiap slot punya ticker sendiri. */
 function ntSlots(){
   const a=[];if(chCur&&chCur.t)a.push({t:chCur.t,m:chCur.mk,el:$("chBox")});
@@ -3771,7 +3778,7 @@ function ntShow(force){
   const S=ntSlots(),want={};let cnt=0;
   S.forEach((x,i)=>{const id=ntId(x.t,x.m),p=NTP[id];if(p&&p.o&&!want[id]){want[id]=x;x.i=i;cnt++}});
   document.querySelectorAll(".dw-note").forEach(b=>b.classList.toggle("nt-on",cnt>0));
-  document.querySelectorAll(".nt-win").forEach(w=>{if(!want[w.dataset.id])w.remove()});
+  document.querySelectorAll(".nt-win").forEach(w=>{const x=want[w.dataset.id];if(!x){w.remove();return}if(w._el!==x.el){w._el=x.el;ntFit(w)}});
   Object.keys(want).forEach(id=>ntWinDraw(id,want[id],force));
 }
 function ntWinDraw(id,sl,force){
@@ -3788,8 +3795,8 @@ function ntWinDraw(id,sl,force){
     if(rc&&rc.width>wd+30){p.x=rc.right-wd-12;p.y=rc.top+44}   /* Split Layout: muncul di dalam layout-nya */
     else{p.x=innerWidth-wd-16-(document.body.classList.contains("wl-on")&&innerWidth>=900?(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--wlw"))||340):0);p.y=innerWidth<700?150:120}
   }
-  ntClamp(p);
-  w=document.createElement("div");w.className="nt-win"+(p.lk?" lk":"");w.dataset.id=id;
+  ntClamp(p,ntBounds(sl.el));
+  w=document.createElement("div");w._el=sl.el;w.className="nt-win"+(p.lk?" lk":"");w.dataset.id=id;
   w.style.cssText="left:"+p.x+"px;top:"+p.y+"px;width:"+p.w+"px;height:"+p.h+"px";
   w.innerHTML='<div class="nt-h"><i class="bi bi-sticky-fill"></i><b>'+esc(lab)+'</b><button type="button" class="nt-lk" title="'+(p.lk?"Buka kunci posisi":"Kunci posisi")+'" aria-label="Kunci posisi"><i class="bi bi-'+(p.lk?"lock-fill":"unlock")+'"></i></button><button type="button" class="nt-x" title="Tutup (note tetap tersimpan)" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div>'
     +'<textarea class="nt-ta" placeholder="Tulis catatan untuk '+esc(lab)+'..." maxlength="2000" spellcheck="false"></textarea>'
@@ -3817,7 +3824,7 @@ function ntWinDraw(id,sl,force){
     if(p.lk||e.target.closest("button"))return;
     e.preventDefault();hd.setPointerCapture(e.pointerId);
     const sx=e.clientX-p.x,sy=e.clientY-p.y;
-    hd.onpointermove=m=>{p.x=m.clientX-sx;p.y=m.clientY-sy;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px"};
+    hd.onpointermove=m=>{p.x=m.clientX-sx;p.y=m.clientY-sy;ntClamp(p,ntBounds(w._el));w.style.left=p.x+"px";w.style.top=p.y+"px"};
     hd.onpointerup=hd.onpointercancel=()=>{hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;ntSaveP()};
   });
   /* ubah ukuran: tarik border mana pun (n/s/e/w) atau sudutnya; di HP tahan lalu geser */
@@ -3827,14 +3834,14 @@ function ntWinDraw(id,sl,force){
       if(p.lk)return;e.preventDefault();e.stopPropagation();hn.setPointerCapture(e.pointerId);
       const sx=e.clientX,sy=e.clientY,x0=p.x,y0=p.y,w0=p.w,h0=p.h,R=x0+w0,B=y0+h0;
       hn.onpointermove=m=>{
-        const dx=m.clientX-sx,dy=m.clientY-sy;
+        const b=ntBounds(w._el),dx=m.clientX-sx,dy=m.clientY-sy;
         let nw=w0,nh=h0;
-        if(d.indexOf("e")>=0)nw=w0+dx;else if(d.indexOf("w")>=0)nw=w0-dx;
-        if(d.indexOf("s")>=0)nh=h0+dy;else if(d.indexOf("n")>=0)nh=h0-dy;
-        nw=Math.max(170,Math.min(nw,innerWidth-8));nh=Math.max(110,Math.min(nh,innerHeight-8));
+        if(d.indexOf("e")>=0)nw=Math.min(w0+dx,b.r-4-x0);else if(d.indexOf("w")>=0)nw=Math.min(w0-dx,R-(b.l+4));
+        if(d.indexOf("s")>=0)nh=Math.min(h0+dy,b.b-4-y0);else if(d.indexOf("n")>=0)nh=Math.min(h0-dy,B-(b.t+4));
+        nw=Math.max(170,nw);nh=Math.max(110,nh);
         p.w=nw;p.h=nh;
         p.x=d.indexOf("w")>=0?R-nw:x0;p.y=d.indexOf("n")>=0?B-nh:y0;
-        ntClamp(p);
+        ntClamp(p,b);
         w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px";
       };
       hn.onpointerup=hn.onpointercancel=()=>{hn.onpointermove=hn.onpointerup=hn.onpointercancel=null;ntSaveP()};
@@ -3855,10 +3862,10 @@ window.bcNoteBtn=function(){
   else S.forEach(x=>{const pp=NTP[ntId(x.t,x.m)];if(pp)pp.o=0});
   ntSaveP();ntShow();
 };
-setInterval(()=>{if(!SES)return;const k=ntSlots().map(x=>x.m+":"+x.t).join(",")+"|"+(SES.u||"");if(k!==ntKey){ntKey=k;ntShow()}},400);
+setInterval(()=>{if(!SES)return;const k=ntSlots().map(x=>x.m+":"+x.t).join(",")+"|"+(SES.u||"");if(k!==ntKey){ntKey=k;ntShow()}document.querySelectorAll(".nt-win").forEach(ntFit)},400);
 setInterval(()=>{if(SES&&!document.hidden)ntSync()},9e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SES)ntSync()});
-addEventListener("resize",()=>{document.querySelectorAll(".nt-win").forEach(w=>{const p=NTP[w.dataset.id];if(!p)return;ntClamp(p);w.style.left=p.x+"px";w.style.top=p.y+"px";w.style.width=p.w+"px";w.style.height=p.h+"px"})});
+addEventListener("resize",()=>{document.querySelectorAll(".nt-win").forEach(ntFit)});
 /* All Note: seluruh note milik akun ini */
 function ntListDraw(){
   const box=$("ntList");if(!box)return;
