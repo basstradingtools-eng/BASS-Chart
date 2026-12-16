@@ -3,7 +3,7 @@
    - manifest / ikon: server dulu (maks. 2,5 detik), lalu cache; ikon tidak lagi tampil usang dan tidak hilang bila jaringan gagal
    - pustaka grafik & bootstrap-icons (berversi): cache-first
    - logo ticker / bendera / koin: cache per minggu (seperti sebelumnya) */
-var VER = 'v30';
+var VER = 'v32';
 var APP_CACHE = 'app-' + VER, LIB_CACHE = 'lib-' + VER;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

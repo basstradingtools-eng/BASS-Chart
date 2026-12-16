@@ -2722,7 +2722,7 @@ function qFetch(list){
   list.forEach(x=>{const k=x.m+":"+x.t;if(seen[k]||qBusy[k])return;seen[k]=1;L.push({t:x.t,m:x.m})});
   if(!L.length)return Promise.resolve();
   L.slice(0,100).forEach(x=>qBusy[x.m+":"+x.t]=1);
-  return favReq("quotes",{list:L.slice(0,100)}).then(r=>{qApply(r&&r.q)}).catch(()=>{}).then(()=>{
+  return favReq("quotes",{list:L.slice(0,100),nm:1}).then(r=>{qApply(r&&r.q)}).catch(()=>{}).then(()=>{
     const now=Date.now();L.slice(0,100).forEach(x=>{const k=x.m+":"+x.t;delete qBusy[k];qTried[k]=now});
     if(!sgRc&&sgItems.length)sgRender();
   });
@@ -3181,9 +3181,10 @@ const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION
    Ticker dibagi rata ke server tambahan berdasarkan hash; bila satu server gagal / tidak melengkapi, sisanya dicoba di server tambahan berikutnya,
    dan server utama TIDAK dipakai sebagai cadangan (bila semua server tambahan gagal, tampil galat). */
 function srvIdxW(t,mk){let n=0;const s=mk+":"+String(t).toUpperCase();for(let i=0;i<s.length;i++)n+=s.charCodeAt(i);return n%APIS.length}
+function srvIdxA(){const u=String(SES&&SES.u||"");let n=0;for(let i=0;i<u.length;i++)n+=u.charCodeAt(i)*(i+1);return n%APIS.length}
 function quotes2(args){
   const kunci=x=>(x.m==="US"||x.m==="GL"?x.m:"IDX")+":"+String(x.t).toUpperCase();
-  const G=APIS.map(()=>[]);args.list.forEach(x=>G[srvIdxW(x.t,x.m)].push(x));
+  const G=APIS.map(()=>[]);G[srvIdxA()]=args.list.slice();   /* seluruh daftar satu akun ke SATU server tambahan, supaya server bisa mengambilnya dalam satu panggilan Yahoo (maks. 20 ticker per panggilan) */
   const coba=(B,urut)=>{
     if(!B.length)return Promise.resolve({q:{}});
     if(!urut.length)return Promise.reject(new Error("Layanan terlalu sering diminta: semua server tambahan sedang tidak tersedia."));   /* server utama TIDAK dipakai */
